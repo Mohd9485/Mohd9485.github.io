@@ -1,0 +1,22 @@
+# Talks and posters with no slides or poster PDF on the site (so no talk page), CLAUDE.md §3 and §8.
+# The Talks page (talks/index.qmd) lists these together with the talk pages in talks/*/index.qmd.
+# Source: Mohammad's résumé (shared 2026-12-11). Fields as on the talk pages: title, date, type, event, city, paper.
+# type: invited | conference | lecture | seminar | poster
+# The Prime Video deck stays off the site until Mohammad's team approves it; the talk itself may be listed (Mohammad, 2026-12-11).
+
+- title: "Generative Models for Sequential Inference: Learning Bayes’ Law with Triangular Transport"
+  date: 2026-12
+  type: invited
+  event: "Prime Video, Amazon"
+
+- title: "Towards Accurate and Fast Nonlinear Filtering using Optimal Transport"
+  date: 2025-05
+  type: lecture
+  event: "Estimation and System Identification (AA/ME/EE 549), University of Washington"
+
+- title: "Nonlinear Filtering with Brenier Optimal Transport Maps"
+  date: 2024-06
+  type: poster
+  event: "NSF Computational Mathematics PI Meeting"
+  city: "Seattle, WA"
+  paper: "https://proceedings.mlr.press/v235/al-jarrah24a.html"

@@ -1,0 +1,32 @@
+---
+title: "Optimal Transport Particle Filters"
+description: "Slides from Mohammad Al-Jarrah's paper presentation at the 62nd IEEE Conference on Decision and Control (CDC), Singapore, December 2023."
+date: 2023-12-15
+type: conference
+event: "62nd IEEE Conference on Decision and Control (CDC)"
+city: "Singapore"
+slides: slides.pdf
+paper: "https://doi.org/10.1109/CDC49753.2023.10383337"
+---
+
+::: {.talk-page}
+
+::: {.talk-meta}
+Paper presentation · 62nd IEEE Conference on Decision and Control (CDC) · Singapore · December 15, 2023
+:::
+
+::: {.talk-thumb}
+[![](thumb.webp){fig-alt="Title slide: Optimal Transport Particle Filters, presented at the IEEE Conference on Decision and Control, Singapore, December 2023." width="1280" height="960"}](slides.pdf)
+:::
+
+::: {.talk-actions}
+[Slides (PDF, 73 pages)](slides.pdf)[·]{.sep aria-hidden="true"}[Paper (DOI)](https://doi.org/10.1109/CDC49753.2023.10383337)[·]{.sep aria-hidden="true"}[arXiv](https://arxiv.org/abs/2304.00392)
+:::
+
+Joint work with Bamdad Hosseini and Amirhossein Taghvaei.
+
+## Abstract
+
+This paper is concerned with the theoretical and computational development of a new class of nonlinear filtering algorithms called the optimal transport particle filters (OTPF). The algorithm is based on a recently introduced variational formulation of the Bayes' rule, which aims to find the Brenier optimal transport map between the prior and the posterior distributions as the solution to a stochastic optimization problem. On the theoretical side, the existing methods for the error analysis of particle filters and stability results for optimal transport map estimation are combined to obtain uniform error bounds for the filter's performance in terms of the optimization gap in solving the variational problem. The error analysis reveals a bias-variance trade-off that can ultimately be used to understand if/when the curse of dimensionality can be avoided in these filters. On the computational side, the proposed algorithm is evaluated on a nonlinear filtering example in comparison with the ensemble Kalman filter (EnKF) and the sequential importance resampling (SIR) particle filter.
+
+:::

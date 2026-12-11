@@ -1,0 +1,47 @@
+```{=html}
+<%
+/* Talks listing (talks/index.qmd), CLAUDE.md §3 and §8. Items are the talk pages (talks/<slug>/index.qmd) plus data/talks.yml,
+   which holds talks with no slides or poster on the site. Quarto sorts them by date, newest first.
+   Two groups: talks (invited, conference, lecture, seminar), then posters.
+   Quarto renders this with lodash templates, whose interpolation tag is raw (unescaped), so every value goes through esc(). */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ym = (d) => {
+  if (d instanceof Date && !isNaN(d)) return [d.getFullYear(), d.getMonth() + 1];
+  const m = /^(\d{4})-(\d{2})/.exec(String(d || ''));
+  return m ? [Number(m[1]), Number(m[2])] : null;
+};
+const KIND = { invited: 'Invited talk', conference: 'Paper presentation', lecture: 'Guest lecture', seminar: 'Seminar', poster: 'Poster' };
+// Links in a talk page's front matter are relative to that page; make them relative to this listing.
+const resolve = (it, u) => {
+  if (!u) return '';
+  if (/^([a-z]+:|\/|#)/i.test(u) || !it.path) return u;
+  return String(it.path).replace(/[^\/]*$/, '') + u;
+};
+const row = (it) => {
+  const d = ym(it.date);
+  let h = '<li class="talk-item">';
+  h += d ? '<time class="talk-date" datetime="' + d[0] + '-' + String(d[1]).padStart(2, '0') + '">' + MONTHS[d[1] - 1] + ' ' + d[0] + '</time>'
+         : '<span class="talk-date"></span>';
+  h += '<div class="talk-body">';
+  h += '<p class="talk-title">' + (it.path ? '<a href="' + esc(it.path) + '">' + esc(it.title) + '</a>' : esc(it.title)) + '</p>';
+  const event = it.event ? (it.event_bold ? '<strong>' + esc(it.event) + '</strong>' : esc(it.event)) : '';  // event_bold: ICML
+  const ev = [esc(KIND[it.type] || ''), event, esc(it.city)].filter(Boolean).join(' · ');
+  if (ev) h += '<p class="talk-event">' + ev + '</p>';
+  const links = [];
+  if (it.slides) links.push('<a href="' + esc(resolve(it, it.slides)) + '">Slides</a>');
+  if (it.poster) links.push('<a href="' + esc(resolve(it, it.poster)) + '">Poster</a>');
+  if (it.paper) links.push('<a href="' + esc(it.paper) + '">Paper</a>');
+  if (links.length) h += '<p class="talk-links">' + links.join('') + '</p>';
+  return h + '</div></li>';
+};
+const groups = [['Talks', 'talks', items.filter((it) => it.type !== 'poster')],
+                ['Posters', 'posters', items.filter((it) => it.type === 'poster')]];
+let out = '';
+for (const [label, id, list] of groups) {
+  if (!list.length) continue;
+  out += '<h2 class="pub-group" id="' + id + '">' + label + '</h2><ul class="talk-list">' + list.map(row).join('') + '</ul>';
+}
+%>
+<%= out %>
+```

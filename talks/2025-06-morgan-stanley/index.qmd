@@ -1,0 +1,29 @@
+---
+title: "Towards Accurate and Fast Nonlinear Filtering using Optimal Transport Theory"
+description: "Slides from Mohammad Al-Jarrah's invited talk in the Machine Learning Research Series at Morgan Stanley, New York, June 2025."
+date: 2025-06-18
+type: invited
+event: "Machine Learning Research Series, Morgan Stanley"
+city: "New York, NY"
+slides: slides.pdf
+---
+
+::: {.talk-page}
+
+::: {.talk-meta}
+Invited talk · Machine Learning Research Series, Morgan Stanley · New York, NY · June 18, 2025
+:::
+
+::: {.talk-thumb}
+[![](thumb.webp){fig-alt="Title slide: Towards Accurate and Fast Nonlinear Filtering using Optimal Transport Theory, a Machine Learning Research Talk at Morgan Stanley, New York, June 2025." width="1280" height="960"}](slides.pdf)
+:::
+
+::: {.talk-actions}
+[Slides (PDF, 130 pages)](slides.pdf)
+:::
+
+## About the talk
+
+An invited talk in Morgan Stanley's Machine Learning Research Series, given to the firm's teams and clients worldwide, on accurate and fast nonlinear filtering with optimal transport theory.
+
+:::

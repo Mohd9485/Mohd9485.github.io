@@ -1,0 +1,17 @@
+---
+title: "Talks and posters"
+description: "Talks and posters by Mohammad Al-Jarrah: conference presentations and invited talks on nonlinear filtering with optimal transport, with slides, posters, and papers."
+listing:
+  id: all-talks
+  contents:
+    - "*/index.qmd"
+    - "../data/talks.yml"
+  template: ../assets/listings/talks.ejs
+  sort: "date desc"
+  date-format: "YYYY-MM"
+---
+
+Conference presentations, invited talks, and posters, newest first. Slides and posters open as PDFs.
+
+::: {#all-talks}
+:::

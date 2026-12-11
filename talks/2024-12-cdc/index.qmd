@@ -1,0 +1,34 @@
+---
+title: "Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps"
+description: "Slides from Mohammad Al-Jarrah's paper presentation at the 63rd IEEE Conference on Decision and Control (CDC), Milan, December 2024. The paper received the Outstanding Student Paper Award."
+date: 2024-12-17
+type: conference
+event: "63rd IEEE Conference on Decision and Control (CDC)"
+city: "Milan, Italy"
+slides: slides.pdf
+paper: "https://doi.org/10.1109/CDC56724.2024.10886712"
+---
+
+::: {.talk-page}
+
+::: {.talk-meta}
+Paper presentation · 63rd IEEE Conference on Decision and Control (CDC) · Milan, Italy · December 17, 2024
+:::
+
+::: {.talk-thumb}
+[![](thumb.webp){fig-alt="Title slide: Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps, presented at the 63rd IEEE Conference on Decision and Control, Milan, December 2024." width="1280" height="960"}](slides.pdf)
+:::
+
+::: {.talk-actions}
+[Slides (PDF, 75 pages)](slides.pdf)[·]{.sep aria-hidden="true"}[Paper (DOI)](https://doi.org/10.1109/CDC56724.2024.10886712)[·]{.sep aria-hidden="true"}[arXiv](https://arxiv.org/abs/2403.15630)
+:::
+
+The paper received the Outstanding Student Paper Award at CDC 2024. A poster version was presented at [SIAM MDS24](../2024-10-siam-mds/index.qmd) in Atlanta, October 2024.
+
+Joint work with Bamdad Hosseini and Amirhossein Taghvaei.
+
+## Abstract
+
+The nonlinear filtering problem is concerned with finding the conditional probability distribution (posterior) of the state of a stochastic dynamical system, given a history of partial and noisy observations. This paper presents a data-driven nonlinear filtering algorithm for the case when the state and observation processes are stationary. The posterior is approximated as the push-forward of an optimal transport (OT) map from a given distribution, that is easy to sample from, to the posterior conditioned on a truncated observation window. The OT map is obtained as the solution to a stochastic optimization problem that is solved offline using recorded trajectory data from the state and observations. An error analysis of the algorithm is presented under the stationarity and filter stability assumptions, which decomposes the error into two parts related to the truncation window during training and the error due to the optimization procedure. The performance of the proposed method, referred to as optimal transport data-driven filter (OT-DDF), is evaluated for several numerical examples, highlighting its significant computational efficiency during the online stage while maintaining the flexibility and accuracy of OT methods in nonlinear filtering.
+
+:::

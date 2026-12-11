@@ -1,0 +1,35 @@
+---
+title: "Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps"
+description: "Poster by Mohammad Al-Jarrah at the SIAM Conference on Mathematics of Data Science (MDS24), Atlanta, October 2024."
+date: 2024-10
+date-format: "MMMM YYYY"   # month only: the poster session day is not recorded
+type: poster
+event: "SIAM Conference on Mathematics of Data Science (MDS24)"
+city: "Atlanta, GA"
+poster: poster.pdf
+paper: "https://doi.org/10.1109/CDC56724.2024.10886712"
+---
+
+::: {.talk-page}
+
+::: {.talk-meta}
+Poster · SIAM Conference on Mathematics of Data Science (MDS24) · Atlanta, GA · October 2024
+:::
+
+::: {.talk-thumb}
+[![](thumb.webp){fig-alt="The SIAM MDS24 poster: Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps." width="1280" height="905"}](poster.pdf)
+:::
+
+::: {.talk-actions}
+[Poster (PDF, 1 page)](poster.pdf)[·]{.sep aria-hidden="true"}[Paper (DOI)](https://doi.org/10.1109/CDC56724.2024.10886712)[·]{.sep aria-hidden="true"}[arXiv](https://arxiv.org/abs/2403.15630)
+:::
+
+The paper was presented at CDC 2024 in Milan, where it received the Outstanding Student Paper Award ([slides](../2024-12-cdc/index.qmd)).
+
+Joint work with Bamdad Hosseini and Amirhossein Taghvaei.
+
+## Abstract
+
+The nonlinear filtering problem is concerned with finding the conditional probability distribution (posterior) of the state of a stochastic dynamical system, given a history of partial and noisy observations. This paper presents a data-driven nonlinear filtering algorithm for the case when the state and observation processes are stationary. The posterior is approximated as the push-forward of an optimal transport (OT) map from a given distribution, that is easy to sample from, to the posterior conditioned on a truncated observation window. The OT map is obtained as the solution to a stochastic optimization problem that is solved offline using recorded trajectory data from the state and observations. An error analysis of the algorithm is presented under the stationarity and filter stability assumptions, which decomposes the error into two parts related to the truncation window during training and the error due to the optimization procedure. The performance of the proposed method, referred to as optimal transport data-driven filter (OT-DDF), is evaluated for several numerical examples, highlighting its significant computational efficiency during the online stage while maintaining the flexibility and accuracy of OT methods in nonlinear filtering.
+
+:::

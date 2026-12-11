@@ -1,0 +1,34 @@
+---
+title: "Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps"
+description: "Slides from Mohammad Al-Jarrah's paper presentation at the 64th IEEE Conference on Decision and Control (CDC), Rio de Janeiro, December 2025."
+date: 2025-12-10
+type: conference
+event: "64th IEEE Conference on Decision and Control (CDC)"
+city: "Rio de Janeiro, Brazil"
+slides: slides.pdf
+paper: "https://doi.org/10.1109/LCSYS.2025.3583326"
+---
+
+::: {.talk-page}
+
+::: {.talk-meta}
+Paper presentation · 64th IEEE Conference on Decision and Control (CDC) · Rio de Janeiro, Brazil · December 10, 2025
+:::
+
+::: {.talk-thumb}
+[![](thumb.webp){fig-alt="Title slide: Fast filtering of non-Gaussian models using Amortized Optimal Transport Maps, presented at the 64th IEEE Conference on Decision and Control, Rio de Janeiro, December 2025." width="1280" height="960"}](slides.pdf)
+:::
+
+::: {.talk-actions}
+[Slides (PDF, 63 pages)](slides.pdf)[·]{.sep aria-hidden="true"}[Paper (DOI)](https://doi.org/10.1109/LCSYS.2025.3583326)[·]{.sep aria-hidden="true"}[arXiv](https://arxiv.org/abs/2503.12633)
+:::
+
+The paper appeared in *IEEE Control Systems Letters* (L-CSS), vol. 9, 2025, and was presented at CDC 2025.
+
+Joint work with Bamdad Hosseini and Amirhossein Taghvaei.
+
+## Abstract
+
+In this paper, we present the amortized optimal transport filter (A-OTF) designed to mitigate the computational burden associated with the real-time training of optimal transport filters (OTFs). OTFs can perform accurate non-Gaussian Bayesian updates in the filtering procedure, but they require training at every time step, which makes them expensive. The proposed A-OTF framework exploits the similarity between OTF maps during an initial/offline training stage in order to reduce the cost of inference during online calculations. More precisely, we use clustering algorithms to select relevant subsets of pre-trained maps whose weighted average is used to compute the A-OTF model akin to a mixture of experts. A series of numerical experiments validate that A-OTF achieves substantial computational savings during online inference while preserving the inherent flexibility and accuracy of OTF.
+
+:::
