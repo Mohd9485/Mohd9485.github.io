@@ -1,0 +1,134 @@
+---
+pagetitle: "Mohammad Al-Jarrah"
+description: "Mohammad Al-Jarrah, Ph.D. candidate in Aeronautics and Astronautics at the University of Washington. He designs nonlinear filters built on optimal transport and generative models."
+page-layout: custom   # the page wraps itself in <div role="main">: inside <main>, Quarto would move the h1 into a title block
+section-divs: false
+listing:
+  - id: featured-pubs
+    contents: data/publications.yml
+    template: assets/listings/pubs.ejs
+    include:
+      featured: true
+    sort: false
+    template-params:
+      group: false
+  - id: latest-news
+    contents: data/news.yml
+    template: assets/listings/news.ejs
+    sort: false
+    date-format: "YYYY-MM"   # the template turns this into "Dec 2026"
+    max-items: 6
+---
+
+```{=html}
+<div class="ms-home" role="main">
+<div class="ms-band">
+<div class="ms-hero">
+<div class="ms-intro">
+<div class="ms-id">
+<img class="ms-photo" src="assets/img/headshot-280.webp" width="140" height="158" alt="Portrait of Mohammad Al-Jarrah">
+<div class="ms-who">
+<h1 class="ms-name">Mohammad Al-Jarrah</h1>
+<p class="ms-role">Ph.D. Candidate, Aeronautics &amp; Astronautics<br>University of Washington<span class="ms-dot"> · </span><span class="ms-exp">Expected June 2027</span></p>
+</div>
+</div>
+<p class="ms-lede">I design nonlinear filters, built on <em>optimal transport</em> and <em>generative models</em>, that stay accurate when uncertainty is non-Gaussian or high-dimensional.</p>
+</div>
+<figure class="ms-figure">
+<dl class="otmap-setup">
+<dt>Model</dt><dd><i>Y</i> = ½<i>X</i>² + <i>σW</i>, with <i>X</i>, <i>W</i> ~ N(0, 1)</dd>
+<dt>Goal</dt><dd>find <b class="otmap-P">P</b><sub><i>X</i>|<i>Y</i>=<i>y</i>*</sub></dd>
+</dl>
+<div class="otmap" data-otmap>
+<div class="otmap-stage"><noscript><img src="assets/img/otmap-static.svg" width="460" height="420" alt="For the model Y = X squared over 2 plus sigma W, an optimal transport map T(·, y*) carries samples of the Gaussian prior, P sub X, drawn along the bottom, to the bimodal posterior, P sub X given Y equals y*, drawn along the left side, shown at noise sigma 0.1."></noscript></div>
+<div class="otmap-controls"><noscript><p class="otmap-nojs">Static view at noise <i>σ</i> = 0.10. Turn on JavaScript to animate it.</p></noscript></div>
+</div>
+<figcaption><strong>Figure 1.</strong> An illustrative example: the optimal transport map <em>T</em> carries samples of a Gaussian prior (bottom) to a bimodal posterior (left). As the noise <em>σ</em> shrinks, the map jumps between the two modes. Related paper: <a href="https://arxiv.org/abs/2310.13886">ICML 2024</a>. <a href="assets/js/otmap.js">Code</a>.</figcaption>
+</figure>
+</div>
+</div>
+<script src="assets/js/otmap.js" defer></script>
+```
+
+::: {.ms-main}
+
+::: {.ms-aside}
+
+## Contact
+
+```{=html}
+<dl>
+<dt>Email</dt>
+<dd><a href="mailto:mohd9485@uw.edu">mohd9485@uw.edu</a></dd>
+<dt>Office</dt>
+<dd>Guggenheim Hall 217.12</dd>
+<dt>CV</dt>
+<dd><a href="cv.html">Web</a><span class="sep" aria-hidden="true">·</span><a href="assets/cv.pdf">PDF</a></dd>
+<dt>Resume</dt>
+<dd><a href="assets/resume.pdf">PDF</a></dd>
+</dl>
+<p class="ms-links-row"><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><span class="sep" aria-hidden="true">/</span><a href="https://github.com/Mohd9485">GitHub</a><span class="sep" aria-hidden="true">/</span><a href="https://orcid.org/0009-0006-0433-9230">ORCID</a><span class="sep" aria-hidden="true">/</span><a href="https://www.linkedin.com/in/mohammad-al-jarrah-69b056134">LinkedIn</a></p>
+```
+
+## Interests
+
+::: {.ms-interests}
+Nonlinear filtering\
+Optimal transport\
+Generative models\
+Uncertainty quantification
+:::
+
+:::
+
+::: {.ms-col}
+
+## About
+
+I am a Ph.D. candidate in the William E. Boeing Department of Aeronautics and Astronautics at the University of Washington (UW), co-advised by Amirhossein Taghvaei and Bamdad Hosseini. I began my Ph.D. in January 2023 and am completing a concurrent M.Sc. in Applied Mathematics. I also hold an M.S. in Aeronautics and Astronautics from the same department (2020), with a focus on control theory. I earned my B.S. in Aeronautical Engineering from the Jordan University of Science and Technology in 2018, graduating first in my class of 47 while serving as a candidate officer in the Royal Jordanian Air Force, and came to UW that year as the first recipient of the Geda and Phil Condit Endowed Fellowship.
+
+Autonomous aerospace systems act on estimates of their state drawn from noisy, incomplete measurements. My research develops transport-based algorithms for nonlinear filtering and data assimilation (DA), the tools that produce these estimates and quantify their uncertainty. The celebrated Kalman filter (KF) assumes linear dynamics and Gaussian noise, and particle filters, which avoid those assumptions, suffer from weight degeneracy in high dimensions. I combine the theory of optimal transport (OT) with deep generative models to build filters that move samples from the prior to the posterior instead of reweighting them, so they stay accurate when uncertainty is multimodal and scale to high-dimensional states, in a mathematically principled manner. I have extended these tools to conditional sampling and to imitation learning in robotics.
+
+I have published at leading venues in machine learning and control, including the International Conference on Machine Learning (ICML), the IEEE Conference on Decision and Control (CDC), the Learning for Dynamics and Control Conference (L4DC), and IEEE Control Systems Letters; my CDC 2024 paper received the Outstanding Student Paper Award. In summer 2025, I was a Machine Learning Research Ph.D. Intern at Morgan Stanley in New York, where I applied generative-model-based filters to financial modeling. In 2026, I designed and taught AE 598, a graduate course on machine learning, deep learning, and generative AI, to more than 140 students in a professional master's program. I aim to advance the intersection of machine learning, generative models, optimal transport, and control through theory-driven computational research.
+
+::: {.ms-head}
+## Honors
+:::
+
+```{=html}
+<ul class="news-list honors-list">
+<li class="news-item"><span class="news-date">2026</span><span class="news-text">UW Amazon Robotics Award</span></li>
+<li class="news-item"><span class="news-date">2024–2026</span><span class="news-text">UW SPEEA Aerospace Career Enhancement (ACE) Fellowship, awarded for 2024–25 and 2025–26</span></li>
+<li class="news-item"><span class="news-date">2024</span><span class="news-text">Outstanding Student Paper Award, IEEE Conference on Decision and Control (CDC), Milan</span></li>
+<li class="news-item"><span class="news-date">2024</span><span class="news-text">A&amp;A Student Excellence Award, UW (sole doctoral recipient)</span></li>
+<li class="news-item"><span class="news-date">2024</span><span class="news-text">Sarchin Fellowship, UW</span></li>
+<li class="news-item"><span class="news-date">2018–2020</span><span class="news-text">Geda and Phil Condit Endowed Fellowship, UW (first recipient)</span></li>
+<li class="news-item"><span class="news-date">2018</span><span class="news-text">First in class (1st of 47), B.S. in Aeronautical Engineering, Jordan University of Science and Technology (JUST)</span></li>
+</ul>
+```
+
+::: {.ms-head}
+## Selected publications
+
+[All publications](publications.qmd)
+:::
+
+::: {#featured-pubs}
+:::
+
+::: {.ms-head}
+## News
+
+[All news](news.qmd)
+:::
+
+::: {#latest-news}
+:::
+
+:::
+
+:::
+
+```{=html}
+</div>
+```

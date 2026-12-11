@@ -1,0 +1,13 @@
+---
+title: "News"
+description: "News from Mohammad Al-Jarrah: papers, talks, awards, and teaching."
+listing:
+  id: all-news
+  contents: data/news.yml
+  template: assets/listings/news.ejs
+  sort: false
+  date-format: "YYYY-MM"   # the template turns this into "Dec 2026"
+---
+
+::: {#all-news}
+:::

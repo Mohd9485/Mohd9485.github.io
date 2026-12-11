@@ -1,0 +1,68 @@
+# News items, newest first (CLAUDE.md §4). Home shows the latest 6; news.qmd shows all.
+# Sources (2026-12-10): the news list on the old Google Site home page, plus its News
+# Archive links to UW A&A articles; "Prime Video" comes from the CV (2026-12-09).
+# Old-site wording was paraphrased; titles follow data/publications.yml (the CV wins).
+# date: month precision, YYYY-MM. text: Markdown; links and *emphasis* are supported.
+
+- date: 2026-12
+  text: 'Our paper “[Generative models for simulation based filtering: Formulations and Empirical Comparisons](https://arxiv.org/abs/2609.16317)” was accepted in *IEEE Control Systems Letters* (L-CSS).'
+
+- date: 2026-12
+  text: 'Invited talk at Prime Video, Amazon.'
+
+- date: 2026-11
+  text: 'New preprint: “[Conditional Optimal Transport and Triangular Maps for Imitation Learning](https://arxiv.org/abs/2611.19815)”.'
+
+- date: 2026-09
+  text: 'New preprint: “[Generative models for simulation based filtering: Formulations and Empirical Comparisons](https://arxiv.org/abs/2609.16317)”.'
+
+- date: 2026-07
+  text: 'Received the UW Amazon Robotics Award for 2026–2027.'
+
+- date: 2026-07
+  text: 'Our paper “[Conditional Sampling via Wasserstein Autoencoders and Triangular Transport](https://arxiv.org/abs/2604.02644)” was accepted at the IEEE Conference on Decision and Control (CDC 2026).'
+
+- date: 2026-04
+  text: 'New preprint: “[Conditional Sampling via Wasserstein Autoencoders and Triangular Transport](https://arxiv.org/abs/2604.02644)”.'
+
+- date: 2026-03
+  text: 'Taught AE 598, *Introduction to AI for Aerospace Engineers*, to more than 140 students.'
+
+- date: 2026-03
+  text: 'Received the UW SPEEA Aerospace Career Enhancement (ACE) Fellowship for 2025–2026.'
+
+- date: 2025-12
+  text: 'Presented “[Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps](https://arxiv.org/abs/2503.12633)” at IEEE CDC 2025 in Rio de Janeiro.'
+
+- date: 2025-12
+  text: 'Passed my general exam.'
+
+- date: 2025-10
+  text: 'New preprint: “[Error analysis of triangular optimal transport maps for filtering](https://arxiv.org/abs/2510.19283)”.'
+
+- date: 2025-06
+  text: 'Invited talk in the Machine Learning Research Series at Morgan Stanley, New York.'
+
+- date: 2025-06
+  text: 'Our paper “[Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps](https://arxiv.org/abs/2503.12633)” was accepted in *IEEE Control Systems Letters* (L-CSS).'
+
+- date: 2025-06
+  text: 'Started a summer internship as a Machine Learning Research Ph.D. Intern at Morgan Stanley, New York.'
+
+- date: 2025-05
+  text: 'Guest lecture in Estimation and System Identification (AA/ME/EE 549), taught by Amirhossein Taghvaei.'
+
+- date: 2025-03
+  text: 'Our paper “[Flow matching for stochastic linear control systems](https://arxiv.org/abs/2412.00617)” was accepted at the Learning for Dynamics and Control Conference (L4DC 2025).'
+
+- date: 2025-03
+  text: 'New preprint: “[Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps](https://arxiv.org/abs/2503.12633)”.'
+
+- date: 2025-01
+  text: 'UW A&A news: “[A&A takes top student awards at major controls conference](https://www.aa.washington.edu/news/article/2025-01-13/aa-takes-top-student-awards-major-controls-conference)”.'
+
+- date: 2024-10
+  text: 'UW A&A news: “[Combining machine learning with a mathematical theory to enhance autonomy](https://www.aa.washington.edu/news/article/2024-10-22/combining-machine-learning-mathematical-theory-enhance-autonomy)”.'
+
+- date: 2019-11
+  text: 'UW A&A news: “[Journey from Jordan: An A&A student’s uncharted exit from the Royal Jordanian Air Force](https://www.aa.washington.edu/news/article/2019-11-05/journey-jordan-condit)”.'

@@ -1,0 +1,162 @@
+---
+title: "Curriculum Vitae / Resume"
+description: "CV and resume of Mohammad Al-Jarrah, Ph.D. candidate in Aeronautics and Astronautics at the University of Washington."
+css: assets/cv.css
+---
+
+**Mohammad Al-Jarrah**, Ph.D. Candidate, William E. Boeing Department of Aeronautics and Astronautics, University of Washington, Seattle, WA
+
+::: {.cv-header-links}
+[mohd9485@uw.edu](mailto:mohd9485@uw.edu)[+1 (253) 600-6319](tel:+12536006319)[Google Scholar](https://scholar.google.com/citations?user=dflm_C4AAAAJ)[GitHub](https://github.com/Mohd9485)[LinkedIn](https://www.linkedin.com/in/mohammad-al-jarrah-69b056134)[ORCID](https://orcid.org/0009-0006-0433-9230)
+:::
+
+Office: Guggenheim Hall 217.12, 3940 Benton Ln NE, Seattle, WA 98195
+
+::: {.cv-downloads}
+[Download the CV (PDF, 2 pages)](assets/cv.pdf){.btn .btn-outline-primary download="Al-Jarrah_CV.pdf"}
+[Download the resume (PDF, 2 pages)](assets/resume.pdf){.btn .btn-outline-primary download="Al-Jarrah_Resume.pdf"}
+:::
+
+## Research Interests
+
+Nonlinear filtering, optimal transport, generative models, and uncertainty quantification.
+
+## Education
+
+::: {.cv-entry}
+[**Ph.D., Aeronautics and Astronautics**]{} [Expected June 2027]{.cv-date}
+
+University of Washington, Seattle, WA; co-advisors: Amirhossein Taghvaei and Bamdad Hosseini
+
+Dissertation: *Transport-Based Nonlinear Filtering: Optimal Transport, Generative Models, and Data-Driven Data Assimilation*
+:::
+
+::: {.cv-entry}
+[**M.Sc., Applied Mathematics (concurrent degree)**]{} [Expected June 2027]{.cv-date}
+
+University of Washington, Seattle, WA
+:::
+
+::: {.cv-entry}
+[**M.S., Aeronautics and Astronautics**]{} [2018 – 2020]{.cv-date}
+
+University of Washington, Seattle, WA; control theory; advisor: Mehran Mesbahi
+:::
+
+::: {.cv-entry}
+[**B.S., Aeronautical Engineering**]{} [2013 – 2018]{.cv-date}
+
+Jordan University of Science and Technology, Irbid, Jordan; first in class (1st of 47)
+:::
+
+## Publications
+
+### Journal articles
+
+::: {.cv-pubs}
+- **[J1]** **M. Al-Jarrah**, W. Deng, B. Hosseini, and A. Taghvaei. "Generative models for simulation based filtering: Formulations and Empirical Comparisons." *IEEE Control Systems Letters* (2026). [[DOI](https://doi.org/10.1109/LCSYS.2026.3761387)] [[arXiv](https://arxiv.org/abs/2609.16317)]
+- **[J2]** **M. Al-Jarrah**, B. Hosseini, and A. Taghvaei. "Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps." *IEEE Control Systems Letters* 9 (2025), pp. 1670–1675. [[DOI](https://doi.org/10.1109/LCSYS.2025.3583326)] [[arXiv](https://arxiv.org/abs/2503.12633)]
+- **[J3]** D. Grange, **M. Al-Jarrah**, R. Baptista, A. Taghvaei, T. T. Georgiou, S. Phillips, and A. Tannenbaum. "Computational Optimal Transport and Filtering on Riemannian Manifolds." *IEEE Control Systems Letters* 7 (2023), pp. 3495–3500. [[DOI](https://doi.org/10.1109/LCSYS.2023.3331834)] [[arXiv](https://arxiv.org/abs/2309.08847)]
+:::
+
+### Conference papers
+
+::: {.cv-pubs}
+- **[C1]** **M. Al-Jarrah**, M. Martino, M. Yim, B. Hosseini, and A. Taghvaei. "Conditional Sampling via Wasserstein Autoencoders and Triangular Transport." arXiv:2604.02644 (2026). Accepted to the 65th IEEE Conference on Decision and Control (2026). [[arXiv](https://arxiv.org/abs/2604.02644)]
+- **[C2]** Y. Mei, **M. Al-Jarrah**, A. Taghvaei, and Y. Chen. "Flow matching for stochastic linear control systems." *7th Annual Learning for Dynamics and Control Conference (L4DC)*. PMLR, 2025, pp. 484–496. [[PMLR](https://proceedings.mlr.press/v283/mei25a.html)] [[arXiv](https://arxiv.org/abs/2412.00617)]
+- **[C3]** **M. Al-Jarrah**, B. Hosseini, and A. Taghvaei. "Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps." *2024 IEEE 63rd Conference on Decision and Control (CDC)*. 2024, pp. 2727–2733. **Outstanding Student Paper Award.** [[DOI](https://doi.org/10.1109/CDC56724.2024.10886712)] [[arXiv](https://arxiv.org/abs/2403.15630)]
+- **[C4]** **M. Al-Jarrah**, N. Jin, B. Hosseini, and A. Taghvaei. "Nonlinear Filtering with Brenier Optimal Transport Maps." *41st **International Conference on Machine Learning (ICML)***. PMLR, 2024, pp. 813–839. [[PMLR](https://proceedings.mlr.press/v235/al-jarrah24a.html)] [[arXiv](https://arxiv.org/abs/2310.13886)]
+- **[C5]** **M. Al-Jarrah**, B. Hosseini, and A. Taghvaei. "Optimal Transport Particle Filters." *2023 62nd IEEE Conference on Decision and Control (CDC)*. 2023, pp. 6798–6805. [[DOI](https://doi.org/10.1109/CDC49753.2023.10383337)] [[arXiv](https://arxiv.org/abs/2304.00392)]
+:::
+
+### Submitted
+
+::: {.cv-pubs}
+- **[S1]** **M. Al-Jarrah**, Y. Mei, K. Leung, B. Hosseini, and A. Taghvaei. "Conditional Optimal Transport and Triangular Maps for Imitation Learning." arXiv:2611.19815 (2026). Submitted to the 2027 Learning for Dynamics and Control Conference (L4DC). [[arXiv](https://arxiv.org/abs/2611.19815)]
+- **[S2]** **M. Al-Jarrah**, B. Hosseini, N. Jin, M. Martino, and A. Taghvaei. "Error analysis of triangular optimal transport maps for filtering." arXiv:2510.19283 (2025). Submitted to the SIAM Journal on Uncertainty Quantification. [[arXiv](https://arxiv.org/abs/2510.19283)]
+:::
+
+## Fellowships and Awards
+
+::: {.cv-entry}
+[Outstanding Student Paper Award, IEEE Conference on Decision and Control]{} [2024]{.cv-date}
+:::
+
+::: {.cv-entry}
+[UW Amazon Robotics Award]{} [2026]{.cv-date}
+:::
+
+::: {.cv-entry}
+[UW SPEEA Aerospace Career Enhancement (ACE) Fellowship]{} [2024 – 2026]{.cv-date}
+:::
+
+::: {.cv-entry}
+[A&A Student Excellence Award (sole doctoral recipient), University of Washington]{} [2024]{.cv-date}
+:::
+
+::: {.cv-entry}
+[Sarchin Fellowship, University of Washington]{} [2024]{.cv-date}
+:::
+
+::: {.cv-entry}
+[Geda and Phil Condit Endowed Fellowship (first recipient), University of Washington]{} [2018 – 2020]{.cv-date}
+:::
+
+::: {.cv-entry}
+[Travel awards: IEEE CDC (2023), SIAM MDS (2024), UW Graduate School (2024)]{}
+:::
+
+## Research and Professional Experience
+
+::: {.cv-entry}
+[**Research Assistant, University of Washington**]{} [2022 – present]{.cv-date}
+
+Optimal transport and generative models for nonlinear filtering
+:::
+
+::: {.cv-entry}
+[**Machine Learning Research Ph.D. Intern, Morgan Stanley, New York, NY**]{} [2025]{.cv-date}
+
+- Designed and implemented high-dimensional nonlinear filtering algorithms based on generative models (Schrödinger bridges, flow matching, and rectified flow).
+- Collaborated with senior researchers to deploy these filters in financial modeling, improving mid-price estimation for European corporate bonds.
+:::
+
+::: {.cv-entry}
+[**Research Engineer, University of Washington**]{} [2020 – 2021]{.cv-date}
+:::
+
+::: {.cv-entry}
+[**Candidate Officer, Royal Jordanian Air Force (during the B.S.)**]{} [2012 – 2018]{.cv-date}
+:::
+
+## Teaching
+
+::: {.cv-entry}
+[**Predoctoral Instructor, AE 598, University of Washington**]{} [2026]{.cv-date}
+
+Designed and taught a graduate course on machine learning, deep learning, and generative AI for a professional master's cohort of over 140 students.
+:::
+
+::: {.cv-entry}
+[**Guest Lecturer, Estimation and System Identification (AA 549), University of Washington**]{} [2025]{.cv-date}
+:::
+
+## Talks and Presentations
+
+Slides and posters are on the [Talks](talks/index.qmd) page.
+
+::: {.cv-entry}
+[Invited talk, Prime Video, Amazon]{} [Dec 2026]{.cv-date}
+:::
+
+::: {.cv-entry}
+[Invited talk, Machine Learning Research Series, Morgan Stanley, New York, NY]{} [Jun 2025]{.cv-date}
+:::
+
+::: {.cv-entry}
+[Paper presentations, IEEE CDC: Rio de Janeiro (2025), Milan (2024), Singapore (2023)]{} [2023 – 2025]{.cv-date}
+:::
+
+::: {.cv-entry}
+[Posters: ICML, Vienna; SIAM MDS, Atlanta; NSF PI Meeting, Seattle]{} [2024]{.cv-date}
+:::
