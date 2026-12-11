@@ -1,1 +1,6 @@
 .DS_Store
+CLAUDE.md
+materials/
+_site/
+.quarto/
+.venv/
