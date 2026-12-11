@@ -1,0 +1,492 @@
+/*-- scss:defaults --*/
+// Direction A, "Manuscript": typography and layout shared by the light and dark themes.
+// Colors ($ms-*) come from light.scss or dark.scss.
+$font-family-sans-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+$font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+$font-size-root: 18px;
+$line-height-base: 1.6;
+$headings-font-weight: 600;
+$headings-line-height: 1.2;
+$grid-body-width: 640px;
+
+/*-- scss:rules --*/
+
+// ---- Fonts: Source Serif 4 (SIL Open Font License, see assets/fonts/OFL.txt), self-hosted ----
+$ms-latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+$ms-latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+$ms-greek: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+
+@each $style, $file in (normal: "Roman", italic: "Italic") {
+  @font-face {
+    font-family: "Source Serif 4";
+    font-style: $style;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("assets/fonts/SourceSerif4-#{$file}-latin.woff2") format("woff2");
+    unicode-range: $ms-latin;
+  }
+  @font-face {
+    font-family: "Source Serif 4";
+    font-style: $style;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("assets/fonts/SourceSerif4-#{$file}-latinext.woff2") format("woff2");
+    unicode-range: $ms-latin-ext;
+  }
+  @font-face {
+    font-family: "Source Serif 4";
+    font-style: $style;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("assets/fonts/SourceSerif4-#{$file}-greek.woff2") format("woff2");
+    unicode-range: $ms-greek;
+  }
+}
+
+// Palette as custom properties, for the figure script and page-level CSS (cv.css).
+:root {
+  --ms-bg: #{$ms-bg};
+  --ms-band: #{$ms-band};
+  --ms-ink: #{$ms-ink};
+  --ms-mut: #{$ms-mut};
+  --ms-rule: #{$ms-rule};
+  --ms-acc: #{$ms-acc};
+}
+
+// ---- Base typography ----
+@media (max-width: 575.98px) {
+  html { font-size: 17px; }
+}
+body {
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+main.content p,
+main.content li {
+  max-width: 33em;   // about 66 characters per line
+}
+h1, h2, h3 { letter-spacing: -0.01em; }
+.quarto-title h1.title {
+  font-size: 2.2rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.quarto-title-block .description { display: none; }
+.nowrap { white-space: nowrap; }
+::selection { background: rgba($ms-acc, 0.22); }
+
+// ---- Navbar: the band color, a hairline below, links on the right ----
+#quarto-header .navbar {
+  border-bottom: 1px solid $ms-rule;
+  box-shadow: none;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+#quarto-header .navbar > .navbar-container,
+#quarto-header .navbar > .container-fluid {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 40px;
+}
+#quarto-header .navbar-title {
+  font-weight: 600;
+  font-size: 1.06rem;
+  letter-spacing: -0.005em;
+}
+#quarto-header .navbar .nav-link {
+  font-size: 0.89rem;
+  padding: 10px 12px;
+}
+#quarto-header .navbar .nav-link.active { color: $ms-acc; }
+// The light/dark toggle draws its icon as a background image. Its empty ::before still asks for the
+// Bootstrap icon font (176 KB), so give it the page font instead.
+.quarto-color-scheme-toggle .bi::before { font-family: inherit !important; }
+@media (max-width: 767.98px) {
+  #quarto-header .navbar > .navbar-container,
+  #quarto-header .navbar > .container-fluid { padding-inline: 8px; }
+}
+
+// ---- Footer ----
+footer.footer { border-top: 1px solid $ms-rule; }
+footer.footer .nav-footer {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 24px 40px;
+  border-top: 0;
+  font-size: 0.83rem;
+  color: $ms-mut;
+}
+.nav-footer-left { flex: 3 1 auto; }
+.nav-footer-center { flex: 0 1 0; min-height: 0; }
+@media (max-width: 767.98px) {
+  footer.footer .nav-footer { padding: 20px; }
+}
+
+// ---- Home: masthead band ----
+#quarto-content > .ms-home { padding-top: 0; }   // Quarto pads every child of #quarto-content by 14px
+.ms-band {
+  background: $ms-band;
+  border-bottom: 1px solid $ms-rule;
+}
+.ms-hero {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 40px 56px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 56px;
+}
+.ms-intro { flex: 999 1 500px; min-width: 0; }
+.ms-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+}
+.ms-photo {
+  display: block;
+  flex: none;
+  width: 140px;
+  height: auto;
+  aspect-ratio: 280 / 315;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid $ms-rule;
+}
+.ms-who { flex: 1 1 260px; min-width: 0; }
+.ms-name {
+  margin: 0;
+  font-size: 2.556rem;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.ms-role {
+  margin: 10px 0 0;
+  color: $ms-mut;
+  font-size: 0.944rem;
+  line-height: 1.5;
+}
+.ms-intro p.ms-lede {
+  margin: 28px 0 0;
+  max-width: 22em;
+  font-size: 1.722rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ms-figure {
+  flex: 0 1 400px;
+  min-width: 0;
+  margin: 0;
+}
+.ms-figure figcaption {
+  margin-top: 10px;
+  font-size: 0.806rem;
+  line-height: 1.5;
+  color: $ms-mut;
+}
+.ms-figure figcaption strong { color: $ms-ink; font-weight: 600; }
+.ms-figure noscript img { display: block; width: 100%; height: auto; }
+
+// ---- Home: contact column and reading column ----
+.ms-main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 64px 40px 96px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 72px;
+  align-items: flex-start;
+}
+.ms-aside {
+  flex: 1 1 250px;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ms-col { flex: 999 1 540px; min-width: 0; max-width: 640px; }
+.ms-col > p { max-width: 33em; }
+.ms-main h2 {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid $ms-rule;
+  font-size: 0.722rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $ms-acc;
+}
+.ms-aside h2 + * { margin-top: 0; }
+.ms-aside dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  row-gap: 8px;
+  column-gap: 12px;
+  font-size: 0.889rem;
+  line-height: 1.45;
+}
+.ms-aside dt {
+  color: $ms-mut;
+  font-weight: 400;
+  font-size: 0.667rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-top: 3px;
+}
+.ms-aside dd { margin: 0; }
+.ms-aside p { margin: 0; font-size: 0.889rem; }
+.ms-aside .ms-links-row { line-height: 1.9; }
+.ms-aside .ms-links-row a { white-space: nowrap; }
+.ms-aside .sep { color: $ms-mut; padding: 0 6px; }
+.ms-aside h2:not(:first-child) { margin-top: 14px; }
+.ms-interests p { line-height: 1.75; color: $ms-mut; }
+.ms-col > h2 { margin-bottom: 18px; }
+.ms-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 64px;
+  border-bottom: 1px solid $ms-rule;
+  padding-bottom: 10px;
+}
+.ms-head h2 { border: 0; padding: 0; }
+.ms-head p { margin: 0; font-size: 0.833rem; }
+.ms-head a { color: $ms-mut; }
+
+@media (max-width: 767.98px) {
+  .ms-hero { padding: 28px 20px 36px; gap: 32px; }
+  .ms-photo { width: 112px; }
+  .ms-role .ms-dot { display: none; }
+  .ms-role .ms-exp { display: block; }
+  .ms-name { font-size: 1.882rem; }
+  .ms-intro p.ms-lede { font-size: 1.412rem; }
+  .ms-figure { flex: 1 1 100%; }
+  .ms-main { padding: 32px 20px 56px; gap: 40px; }
+  .ms-aside { max-width: 100%; }
+}
+
+// ---- Figure 1: transport map (drawn by assets/js/otmap.js) ----
+// The model and the goal, set above the figure.
+.otmap-setup {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+  align-items: baseline;
+  margin: 0 0 6px;
+  font-size: 0.889rem;
+  line-height: 1.55;
+  color: $ms-ink;
+}
+.otmap-setup dt {
+  font-weight: 400;
+  font-size: 0.722rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $ms-mut;
+}
+.otmap-setup dd { margin: 0; }
+.otmap-setup .otmap-P { font-weight: 700; }
+.otmap-stage { aspect-ratio: 460 / 420; }
+.otmap-svg { display: block; width: 100%; height: auto; }
+.otmap-nojs { margin: 0; font-size: 0.806rem; color: $ms-mut; }
+.otmap-svg .om-id { fill: none; stroke: $ms-mut; stroke-opacity: 0.5; stroke-width: 1; stroke-dasharray: 3 5; }
+.otmap-svg .om-guides { fill: none; stroke: $ms-mut; stroke-opacity: 0.32; stroke-width: 0.9; }
+.otmap-svg .om-prior-fill { fill: $ms-mut; fill-opacity: 0.12; }
+.otmap-svg .om-prior { fill: none; stroke: $ms-mut; stroke-width: 1.5; stroke-linejoin: round; }
+.otmap-svg .om-post-fill { fill: $ms-acc; fill-opacity: 0.16; }
+.otmap-svg .om-post { fill: none; stroke: $ms-acc; stroke-width: 1.5; stroke-linejoin: round; }
+.otmap-svg .om-axes { fill: none; stroke: $ms-mut; stroke-width: 1; }
+.otmap-svg .om-map { fill: none; stroke: $ms-acc; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.otmap-svg .om-prior-dots { fill: $ms-mut; }
+.otmap-svg .om-post-dots { fill: $ms-acc; }
+.otmap-svg .om-map-dots { fill: $ms-acc; stroke: $ms-band; stroke-width: 1.6; }
+.otmap-svg .om-label { font-family: $font-family-sans-serif; font-size: 15px; }
+.otmap-svg .om-acc { fill: $ms-acc; }
+.otmap-svg .om-mut { fill: $ms-mut; }
+.otmap-svg .om-t { font-size: 17px; }
+.otmap-svg .om-i { font-style: italic; }
+.otmap-svg .om-m { font-size: 18px; }     // P with its subscript
+.otmap-svg .om-b { font-weight: 700; }
+.otmap-svg .om-sub { font-size: 13px; }
+.otmap-controls { display: flex; align-items: center; gap: 12px; margin-top: 6px; min-height: 44px; }
+.otmap-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 1px solid $ms-rule;
+  border-radius: 3px;
+  color: $ms-ink;
+  cursor: pointer;
+}
+.otmap-play:hover { border-color: $ms-mut; }
+.otmap-play:focus-visible,
+.otmap-slider input:focus-visible { outline: 2px solid $ms-acc; outline-offset: 2px; }
+.otmap-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.833rem;
+  color: $ms-mut;
+}
+.otmap-slider label { flex: none; margin: 0; }
+.otmap-slider input { flex: 1 1 auto; min-width: 0; height: 44px; margin: 0; accent-color: $ms-acc; cursor: pointer; }
+.otmap-slider output { flex: none; min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; color: $ms-ink; }
+
+// ---- Publications (assets/listings/pubs.ejs) ----
+.pub-list { list-style: none; margin: 0; padding: 0; }
+main.content .pub-list > li { max-width: none; }
+.pub { padding: 22px 0; border-bottom: 1px solid $ms-rule; }
+.pub p { margin: 0; }
+.pub-label {
+  font-size: 0.694rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $ms-mut;
+}
+.pub-label .pub-award { color: $ms-acc; }
+.pub p.pub-title {
+  margin-top: 4px;
+  font-size: 1.083rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.pub-authors { margin-top: 6px !important; font-size: 0.889rem; color: $ms-mut; }
+.pub-authors strong { color: $ms-ink; font-weight: 600; }
+.pub-venue { margin-top: 2px !important; font-size: 0.889rem; color: $ms-mut; }
+.pub-venue strong { color: $ms-ink; font-weight: 600; }   // venue_bold (ICML)
+.pub-links {
+  margin-top: 6px;
+  font-size: 0.889rem;
+  line-height: 1.75;
+}
+.pub-links > a,
+.pub-links > .pub-bib { margin-right: 16px; }
+.pub-links > :last-child { margin-right: 0; }
+.pub-bib summary {
+  display: inline;
+  cursor: pointer;
+  color: $ms-acc;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  list-style: none;
+}
+.pub-bib summary::-webkit-details-marker { display: none; }
+.pub-bib summary:focus-visible { outline: 2px solid $ms-acc; outline-offset: 2px; }
+.pub-bib { display: inline; }
+.pub-bib pre {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  background: $ms-band;
+  border: 1px solid $ms-rule;
+  border-radius: 3px;
+  color: $ms-ink;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.pub-group {
+  margin: 44px 0 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid $ms-rule;
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pub-group:first-child { margin-top: 8px; }
+
+// ---- News (assets/listings/news.ejs) ----
+.news-list { list-style: none; margin: 0; padding: 0; }
+main.content .news-list > li { max-width: none; }
+.news-item {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 2px;
+  padding: 14px 0;
+  border-bottom: 1px solid $ms-rule;
+}
+.news-date {
+  flex: 0 0 84px;
+  font-size: 0.722rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $ms-mut;
+  padding-top: 4px;
+}
+.news-text { flex: 1 1 260px; min-width: 0; font-size: 0.944rem; line-height: 1.5; }
+
+// ---- Talks (talks/index.qmd with assets/listings/talks.ejs, and the talk pages talks/*/index.qmd) ----
+.talk-list { list-style: none; margin: 0; padding: 0; }
+main.content .talk-list > li { max-width: none; }
+.talk-item {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 2px;
+  padding: 18px 0;
+  border-bottom: 1px solid $ms-rule;
+}
+.talk-date {
+  flex: 0 0 84px;
+  font-size: 0.722rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $ms-mut;
+  padding-top: 5px;
+}
+.talk-body { flex: 1 1 300px; min-width: 0; }
+.talk-body p { margin: 0; }
+.talk-body p.talk-title { font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.talk-title a { color: $ms-ink; font-weight: inherit; text-decoration-color: $ms-rule; }   // Quarto sets links to 400
+.talk-title a:hover { color: $ms-acc; text-decoration-color: currentColor; }
+.talk-body p.talk-event { margin-top: 3px; font-size: 0.889rem; color: $ms-mut; }
+.talk-event strong { color: $ms-ink; font-weight: 600; }   // event_bold (ICML)
+.talk-body p.talk-links { margin-top: 5px; font-size: 0.889rem; }
+.talk-links a + a { margin-left: 16px; }
+
+// A talk page shows its own line of event, place, and date, so Quarto's date line is hidden.
+main:has(.talk-page) .quarto-title-meta { display: none !important; }   // Quarto's own rule uses the title block's id
+.talk-page .talk-meta p { color: $ms-mut; font-size: 0.944rem; margin-top: -0.5rem; }
+.talk-page .talk-thumb { margin: 1.75rem 0 0.75rem; }
+.talk-page .talk-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid $ms-rule;
+  border-radius: 3px;
+}
+.talk-page .talk-thumb a:focus-visible { outline: 2px solid $ms-acc; outline-offset: 3px; }
+.talk-page .talk-actions p { font-size: 0.944rem; }
+.talk-page .talk-actions .sep { color: $ms-mut; padding: 0 6px; }
+.talk-page h2 {
+  margin-top: 2.5rem;
+  padding-bottom: 10px;
+  border-bottom: 1px solid $ms-rule;
+  font-size: 0.722rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $ms-acc;
+}

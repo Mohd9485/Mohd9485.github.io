@@ -4,3 +4,6 @@ materials/
 _site/
 .quarto/
 .venv/
+
+/.quarto/
+**/*.quarto_ipynb

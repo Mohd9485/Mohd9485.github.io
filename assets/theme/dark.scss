@@ -1,0 +1,25 @@
+/*-- scss:defaults --*/
+// Direction A, "Manuscript": dark palette. Shared rules live in manuscript.scss.
+// Contrast (WCAG AA) checked for ink, muted, and accent on both the background and the band color.
+$ms-bg: #171511;
+$ms-band: #1E1B16;
+$ms-ink: #ECE6DC;
+$ms-mut: #ABA396;
+$ms-rule: #2F2B25;
+$ms-acc: #EBA09B;
+$ms-acc-hover: #F6C7C3;
+
+$body-bg: $ms-bg;
+$body-color: $ms-ink;
+$link-color: $ms-acc;
+$link-hover-color: $ms-acc-hover;
+$primary: $ms-acc;
+$secondary: $ms-mut;
+$text-muted: $ms-mut;
+$border-color: $ms-rule;
+$navbar-bg: $ms-band;
+$navbar-fg: $ms-ink;
+$navbar-hl: $ms-acc;
+$footer-bg: $ms-bg;
+$footer-fg: $ms-mut;
+$code-color: $ms-acc;

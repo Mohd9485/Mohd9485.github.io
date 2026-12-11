@@ -1,0 +1,25 @@
+/*-- scss:defaults --*/
+// Direction A, "Manuscript": light palette. Shared rules live in manuscript.scss.
+// Contrast (WCAG AA) checked for ink, muted, and accent on both the paper and the band color.
+$ms-bg: #FBF9F4;        // paper
+$ms-band: #F3EEE3;      // masthead and navbar band
+$ms-ink: #1E1C19;       // text
+$ms-mut: #5C574F;       // secondary text
+$ms-rule: #E5DFD3;      // hairlines
+$ms-acc: #8E2A33;       // oxblood accent: links, labels, the transport map
+$ms-acc-hover: #6B1F26;
+
+$body-bg: $ms-bg;
+$body-color: $ms-ink;
+$link-color: $ms-acc;
+$link-hover-color: $ms-acc-hover;
+$primary: $ms-acc;
+$secondary: $ms-mut;
+$text-muted: $ms-mut;
+$border-color: $ms-rule;
+$navbar-bg: $ms-band;
+$navbar-fg: $ms-ink;
+$navbar-hl: $ms-acc;
+$footer-bg: $ms-bg;
+$footer-fg: $ms-mut;
+$code-color: $ms-acc;

@@ -1,0 +1,60 @@
+project:
+  type: website
+  output-dir: _site
+  # Render site pages only. materials/ holds Mohammad's raw inputs (read-only, never published).
+  render:
+    - "*.qmd"
+    - "talks/**/*.qmd"
+    - "!materials/"
+  resources:
+    - assets/fonts/OFL.txt
+    - assets/js/
+    - assets/img/
+    - assets/favicon.svg
+    - assets/cv.pdf
+    - assets/resume.pdf
+
+execute:
+  freeze: auto
+
+website:
+  title: "Mohammad Al-Jarrah"
+  description: "Mohammad Al-Jarrah, Ph.D. candidate in Aeronautics and Astronautics at the University of Washington: nonlinear filtering with optimal transport and generative models."
+  site-url: https://mohd9485.github.io
+  favicon: assets/favicon.svg
+  # Link-preview card: a capture of the home-page masthead (1200x630). Re-capture it if the masthead changes.
+  image: assets/img/og-card.jpg
+  image-alt: "Mohammad Al-Jarrah's home page: portrait, research summary, and a figure of an optimal transport map from a Gaussian prior to a bimodal posterior."
+  search: false
+  open-graph: true
+  twitter-card: true
+  navbar:
+    title: "Mohammad Al-Jarrah"
+    right:
+      - href: publications.qmd
+        text: Publications
+      - href: talks/index.qmd
+        text: Talks
+      - href: cv.qmd
+        text: CV/Resume
+    # Research is added in Phase 3, when that page exists.
+    # CV/Resume: one item for the CV page, which offers both PDFs (Mohammad, 2026-12-11).
+    # Teaching is off for now (Mohammad, 2026-12-10).
+  page-footer:
+    left: "Mohammad Al-Jarrah · Guggenheim Hall 217.12, University of Washington, Seattle, WA 98195"
+    right: "Built with [Quarto](https://quarto.org)"
+
+format:
+  html:
+    theme:
+      light: [assets/theme/light.scss, assets/theme/manuscript.scss]
+      dark: [assets/theme/dark.scss, assets/theme/manuscript.scss]
+    respect-user-color-scheme: true
+    html-math-method:
+      method: katex
+      url: "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/"   # pinned (what @latest resolved to on 2026-12-10)
+    toc: false
+    anchor-sections: false
+    smooth-scroll: false
+    link-external-icon: false
+    link-external-newwindow: false
