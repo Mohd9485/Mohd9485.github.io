@@ -1,0 +1,77 @@
+/* CV page only (loaded from cv.qmd). Colors come from the theme's custom properties
+   (--ms-*, defined in assets/theme/manuscript.scss), so light and dark both work. */
+
+/* Section labels, as on the home page */
+main.content h2 {
+  margin-top: 3rem;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ms-rule);
+  font-size: 0.722rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ms-acc);
+}
+main.content h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Header: contact links separated by middots; a line breaks only between links */
+.cv-header-links > p {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  max-width: none;
+}
+.cv-header-links a { white-space: nowrap; }
+.cv-header-links a:not(:last-child)::after {
+  content: "·";
+  display: inline-block;
+  margin: 0 0.55rem;
+  color: var(--ms-mut);
+}
+
+/* Entries: title on the left, date on the right */
+.cv-entry { margin-top: 0.9rem; }
+main.content .cv-entry > p { max-width: none; margin-bottom: 0.15rem; }
+.cv-entry > p:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.cv-entry .cv-date {
+  flex: none;
+  white-space: nowrap;
+  color: var(--ms-mut);
+  font-size: 0.889rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+main.content .cv-entry ul { margin-top: 0.35rem; }
+.cv-sub { margin: 0.1rem 0 0; }
+
+.cv-pubs li { margin-bottom: 0.6rem; }
+.cv-pubs ul { padding-left: 1.1rem; }
+
+main.content .btn {
+  border-radius: 3px;
+}
+/* The CV and resume buttons sit side by side (the paragraph is wider than the usual text measure). */
+main.content .cv-downloads > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: none;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .cv-entry > p:first-child {
+    flex-direction: column;
+    gap: 0;
+  }
+}
