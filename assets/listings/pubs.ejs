@@ -1,0 +1,82 @@
+```{=html}
+<%
+/* Publications listing (data/publications.yml), CLAUDE.md §4.
+   Quarto renders this with lodash templates, whose interpolation tag is raw (unescaped), so every value goes through esc().
+   templateParams.group: "type" groups into journal articles, conference papers, and papers under review (the Publications page,
+   Mohammad 2026-12-11); "year" groups by year; anything else lists without groups (the home page). Newest first within a group. */
+const tp = templateParams || {};
+const group = String(tp.group || '');
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const isMe = (n) => /^(M\.|Mohammad)\s*Al[-\s]?Jarrah$/i.test(String(n).trim());
+const authorsHtml = (a) => {
+  const arr = (Array.isArray(a) ? a : String(a || '').split(/\s*,\s*/)).map((n) => isMe(n) ? '<strong>' + esc(n) + '</strong>' : esc(n));
+  if (arr.length <= 2) return arr.join(' and ');
+  return arr.slice(0, -1).join(', ') + ', and ' + arr[arr.length - 1];
+};
+const statusText = { 'accepted': 'Accepted', 'under review': 'Under review', 'preprint': 'Preprint' };
+// The publisher version (links.pdf) comes first; a doi.org link is labeled DOI and a PMLR page PMLR.
+const linkKinds = [['pdf', 'PDF'], ['arxiv', 'arXiv'], ['code', 'Code'], ['slides', 'Slides'], ['poster', 'Poster'], ['video', 'Video']];
+const linkLabel = (k, u, label) => {
+  if (k !== 'pdf') return label;
+  if (/doi\.org\//.test(u)) return 'DOI';
+  if (/proceedings\.mlr\.press\//.test(u)) return 'PMLR';
+  return label;
+};
+const SECTIONS = [['journal', 'Journal articles', 'journal-articles'], ['conference', 'Conference papers', 'conference-papers'],
+                  ['review', 'Under review', 'under-review'], ['preprint', 'Preprints', 'preprints']];
+const sectionOf = (it) => it.status === 'under review' ? 'review'
+  : it.type === 'journal' ? 'journal'
+  : (it.type === 'conference' || it.type === 'workshop') ? 'conference' : 'preprint';
+const sorted = items.map((it, i) => [it, i]).sort((a, b) => (Number(b[0].year) - Number(a[0].year)) || (a[1] - b[1])).map((x) => x[0]);
+const venueHtml = (it) => {
+  let v = esc(it.venue);
+  const b = it.venue_bold ? esc(it.venue_bold) : '';
+  if (b && v.indexOf(b) >= 0) v = v.replace(b, '<strong>' + b + '</strong>');
+  return v;
+};
+const pubHtml = (it, inSection) => {
+  const links = it.links || {};
+  const formal = it.status === 'published' || it.status === 'accepted';
+  let h = '<li class="pub" id="' + esc(it.id) + '">';
+  h += '<p class="pub-label">' + esc(it.venue_short) + ' ' + esc(it.year);
+  if (statusText[it.status] && !(inSection === 'review' && it.status === 'under review')) h += ' · ' + statusText[it.status];
+  if (it.award) h += ' · <span class="pub-award">' + esc(it.award) + '</span>';
+  h += '</p>';
+  h += '<p class="pub-title">' + esc(it.title) + '</p>';
+  h += '<p class="pub-authors">' + authorsHtml(it.authors) + '</p>';
+  h += '<p class="pub-venue">' + (formal ? '<em>' + venueHtml(it) + '</em>' : venueHtml(it)) + '</p>';
+  const parts = [];
+  for (const [k, label] of linkKinds) {
+    if (links[k]) parts.push('<a href="' + esc(links[k]) + '">' + linkLabel(k, links[k], label) + '</a>');
+  }
+  if (it.bibtex) {
+    parts.push('<details class="pub-bib"><summary>BibTeX</summary><pre><code>' + esc(String(it.bibtex).trim()) + '</code></pre></details>');
+  }
+  if (parts.length) h += '<div class="pub-links">' + parts.join('') + '</div>';
+  return h + '</li>';
+};
+let out = '';
+if (group === 'type') {
+  for (const [key, label, id] of SECTIONS) {
+    const list = sorted.filter((it) => sectionOf(it) === key);
+    if (!list.length) continue;
+    out += '<h2 class="pub-group" id="' + id + '">' + label + '</h2><ol class="pub-list">';
+    out += list.map((it) => pubHtml(it, key)).join('') + '</ol>';
+  }
+} else if (group === 'year' || group === 'true') {
+  let year = null;
+  for (const it of sorted) {
+    if (String(it.year) !== year) {
+      if (year !== null) out += '</ol>';
+      year = String(it.year);
+      out += '<h2 class="pub-group" id="year-' + esc(year) + '">' + esc(year) + '</h2><ol class="pub-list">';
+    }
+    out += pubHtml(it, null);
+  }
+  if (year !== null) out += '</ol>';
+} else {
+  out = '<ol class="pub-list">' + sorted.map((it) => pubHtml(it, null)).join('') + '</ol>';
+}
+%>
+<%= out %>
+```

@@ -1,0 +1,16 @@
+---
+title: "Publications"
+description: "Publications of Mohammad Al-Jarrah on nonlinear filtering, optimal transport, and generative models: journal articles, conference papers, and papers under review."
+listing:
+  id: all-pubs
+  contents: data/publications.yml
+  template: assets/listings/pubs.ejs
+  sort: false
+  template-params:
+    group: type
+---
+
+Journal articles, conference papers, and papers under review, each newest first. The full list is also on [Google Scholar](https://scholar.google.com/citations?user=dflm_C4AAAAJ), and the [CV](cv.qmd) has the same entries in print form.
+
+::: {#all-pubs}
+:::

@@ -1,0 +1,253 @@
+# Single source of truth for publications (CLAUDE.md §4).
+# Built 2026-12-10 from the two-page CV (2026-12-09) and cross-checked against
+# Google Scholar (user dflm_C4AAAAJ). Where they differ, the CV wins.
+# bibtex: written 2026-12-10 from these fields only (author initials as on the CV);
+#   TODO(Mohammad): replace with entries from your own .bib (materials/publications.bib) when convenient.
+# links.pdf is the publisher version: a DOI link (doi.org), labeled "DOI", or a PMLR page, labeled "PMLR".
+#   DOIs checked against Crossref and doi.org, and PMLR pages against the volume indexes (v235, v283), on 2026-12-11.
+#   The CDC 2026 paper gets its DOI when the proceedings appear.
+# links.slides / links.poster point to the PDFs on the talk pages (talks/).
+# venue_bold: part of the venue set in bold (Mohammad, 2026-12-11: ICML).
+# Featured papers chosen by Mohammad 2026-12-10.
+
+- id: alj2026generative
+  title: "Generative models for simulation based filtering: Formulations and Empirical Comparisons"
+  authors: [M. Al-Jarrah, W. Deng, B. Hosseini, A. Taghvaei]
+  venue: IEEE Control Systems Letters
+  venue_short: IEEE L-CSS
+  year: 2026
+  status: published   # early access 2026-12-08; no volume/pages yet
+  type: journal
+  links:
+    pdf: https://doi.org/10.1109/LCSYS.2026.3761387
+    arxiv: https://arxiv.org/abs/2609.16317
+  featured: true
+  bibtex: |
+    @article{alj2026generative,
+      title         = {Generative models for simulation based filtering: Formulations and Empirical Comparisons},
+      author        = {Al-Jarrah, M. and Deng, W. and Hosseini, B. and Taghvaei, A.},
+      journal       = {IEEE Control Systems Letters},
+      year          = {2026},
+      doi           = {10.1109/LCSYS.2026.3761387},
+      eprint        = {2609.16317},
+      archivePrefix = {arXiv}
+    }
+
+- id: alj2025fast
+  title: "Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps"
+  authors: [M. Al-Jarrah, B. Hosseini, A. Taghvaei]
+  venue: "IEEE Control Systems Letters, vol. 9, pp. 1670–1675"
+  venue_short: IEEE L-CSS
+  year: 2025
+  status: published
+  type: journal
+  links:
+    pdf: https://doi.org/10.1109/LCSYS.2025.3583326
+    arxiv: https://arxiv.org/abs/2503.12633
+    slides: talks/2025-12-cdc/slides.pdf
+  featured: false
+  bibtex: |
+    @article{alj2025fast,
+      title         = {Fast Filtering of Non-{G}aussian Models Using Amortized Optimal Transport Maps},
+      author        = {Al-Jarrah, M. and Hosseini, B. and Taghvaei, A.},
+      journal       = {IEEE Control Systems Letters},
+      volume        = {9},
+      pages         = {1670--1675},
+      year          = {2025},
+      doi           = {10.1109/LCSYS.2025.3583326},
+      eprint        = {2503.12633},
+      archivePrefix = {arXiv}
+    }
+
+- id: grange2023computational
+  title: "Computational Optimal Transport and Filtering on Riemannian Manifolds"
+  authors: [D. Grange, M. Al-Jarrah, R. Baptista, A. Taghvaei, T. T. Georgiou, S. Phillips, A. Tannenbaum]
+  venue: "IEEE Control Systems Letters, vol. 7, pp. 3495–3500"
+  venue_short: IEEE L-CSS
+  year: 2023
+  status: published
+  type: journal
+  links:
+    pdf: https://doi.org/10.1109/LCSYS.2023.3331834
+    arxiv: https://arxiv.org/abs/2309.08847
+  featured: false
+  bibtex: |
+    @article{grange2023computational,
+      title         = {Computational Optimal Transport and Filtering on {R}iemannian Manifolds},
+      author        = {Grange, D. and Al-Jarrah, M. and Baptista, R. and Taghvaei, A. and Georgiou, T. T. and Phillips, S. and Tannenbaum, A.},
+      journal       = {IEEE Control Systems Letters},
+      volume        = {7},
+      pages         = {3495--3500},
+      year          = {2023},
+      doi           = {10.1109/LCSYS.2023.3331834},
+      eprint        = {2309.08847},
+      archivePrefix = {arXiv}
+    }
+
+- id: alj2026conditional
+  title: "Conditional Sampling via Wasserstein Autoencoders and Triangular Transport"
+  authors: [M. Al-Jarrah, M. Martino, M. Yim, B. Hosseini, A. Taghvaei]
+  venue: 65th IEEE Conference on Decision and Control
+  venue_short: CDC
+  year: 2026
+  status: accepted
+  type: conference
+  links:
+    arxiv: https://arxiv.org/abs/2604.02644
+  featured: false
+  bibtex: |
+    @inproceedings{alj2026conditional,
+      title         = {Conditional Sampling via {W}asserstein Autoencoders and Triangular Transport},
+      author        = {Al-Jarrah, M. and Martino, M. and Yim, M. and Hosseini, B. and Taghvaei, A.},
+      booktitle     = {65th IEEE Conference on Decision and Control (CDC)},
+      year          = {2026},
+      note          = {Accepted},
+      eprint        = {2604.02644},
+      archivePrefix = {arXiv}
+    }
+
+- id: mei2025flow
+  title: "Flow matching for stochastic linear control systems"
+  authors: [Y. Mei, M. Al-Jarrah, A. Taghvaei, Y. Chen]
+  venue: "7th Annual Learning for Dynamics and Control Conference (L4DC), PMLR, pp. 484–496"
+  venue_short: L4DC
+  year: 2025
+  status: published
+  type: conference
+  links:
+    pdf: https://proceedings.mlr.press/v283/mei25a.html
+    arxiv: https://arxiv.org/abs/2412.00617
+  featured: false
+  bibtex: |
+    @inproceedings{mei2025flow,
+      title         = {Flow matching for stochastic linear control systems},
+      author        = {Mei, Y. and Al-Jarrah, M. and Taghvaei, A. and Chen, Y.},
+      booktitle     = {7th Annual Learning for Dynamics and Control Conference (L4DC)},
+      series        = {Proceedings of Machine Learning Research},
+      publisher     = {PMLR},
+      pages         = {484--496},
+      year          = {2025},
+      url           = {https://proceedings.mlr.press/v283/mei25a.html},
+      eprint        = {2412.00617},
+      archivePrefix = {arXiv}
+    }
+
+- id: alj2024datadriven
+  title: "Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps"
+  authors: [M. Al-Jarrah, B. Hosseini, A. Taghvaei]
+  venue: "2024 IEEE 63rd Conference on Decision and Control (CDC), pp. 2727–2733"
+  venue_short: CDC
+  year: 2024
+  status: published
+  type: conference
+  award: Outstanding Student Paper Award
+  links:
+    pdf: https://doi.org/10.1109/CDC56724.2024.10886712
+    arxiv: https://arxiv.org/abs/2403.15630
+    slides: talks/2024-12-cdc/slides.pdf
+    poster: talks/2024-10-siam-mds/poster.pdf
+  featured: true
+  bibtex: |
+    @inproceedings{alj2024datadriven,
+      title         = {Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps},
+      author        = {Al-Jarrah, M. and Hosseini, B. and Taghvaei, A.},
+      booktitle     = {2024 IEEE 63rd Conference on Decision and Control (CDC)},
+      pages         = {2727--2733},
+      year          = {2024},
+      doi           = {10.1109/CDC56724.2024.10886712},
+      eprint        = {2403.15630},
+      archivePrefix = {arXiv}
+    }
+
+- id: alj2024brenier
+  title: "Nonlinear Filtering with Brenier Optimal Transport Maps"
+  authors: [M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei]
+  venue: "41st International Conference on Machine Learning (ICML), PMLR, pp. 813–839"
+  venue_short: ICML
+  venue_bold: "International Conference on Machine Learning (ICML)"
+  year: 2024
+  status: published
+  type: conference
+  links:
+    pdf: https://proceedings.mlr.press/v235/al-jarrah24a.html
+    arxiv: https://arxiv.org/abs/2310.13886
+    poster: talks/2024-07-icml/poster.pdf
+  featured: true
+  bibtex: |
+    @inproceedings{alj2024brenier,
+      title         = {Nonlinear Filtering with {B}renier Optimal Transport Maps},
+      author        = {Al-Jarrah, M. and Jin, N. and Hosseini, B. and Taghvaei, A.},
+      booktitle     = {41st International Conference on Machine Learning (ICML)},
+      series        = {Proceedings of Machine Learning Research},
+      publisher     = {PMLR},
+      pages         = {813--839},
+      year          = {2024},
+      url           = {https://proceedings.mlr.press/v235/al-jarrah24a.html},
+      eprint        = {2310.13886},
+      archivePrefix = {arXiv}
+    }
+
+- id: alj2023otpf
+  title: "Optimal Transport Particle Filters"
+  authors: [M. Al-Jarrah, B. Hosseini, A. Taghvaei]
+  venue: "2023 62nd IEEE Conference on Decision and Control (CDC), pp. 6798–6805"
+  venue_short: CDC
+  year: 2023
+  status: published
+  type: conference
+  links:
+    pdf: https://doi.org/10.1109/CDC49753.2023.10383337
+    arxiv: https://arxiv.org/abs/2304.00392
+    slides: talks/2023-12-cdc/slides.pdf
+  featured: false
+  bibtex: |
+    @inproceedings{alj2023otpf,
+      title         = {Optimal Transport Particle Filters},
+      author        = {Al-Jarrah, M. and Hosseini, B. and Taghvaei, A.},
+      booktitle     = {2023 62nd IEEE Conference on Decision and Control (CDC)},
+      pages         = {6798--6805},
+      year          = {2023},
+      doi           = {10.1109/CDC49753.2023.10383337},
+      eprint        = {2304.00392},
+      archivePrefix = {arXiv}
+    }
+
+- id: alj2026imitation
+  title: "Conditional Optimal Transport and Triangular Maps for Imitation Learning"
+  authors: [M. Al-Jarrah, Y. Mei, K. Leung, B. Hosseini, A. Taghvaei]
+  venue: "Submitted to the 2027 Learning for Dynamics and Control Conference (L4DC)"
+  venue_short: arXiv
+  year: 2026
+  status: under review
+  type: preprint
+  links:
+    arxiv: https://arxiv.org/abs/2611.19815
+  featured: false
+  bibtex: |
+    @misc{alj2026imitation,
+      title         = {Conditional Optimal Transport and Triangular Maps for Imitation Learning},
+      author        = {Al-Jarrah, M. and Mei, Y. and Leung, K. and Hosseini, B. and Taghvaei, A.},
+      year          = {2026},
+      eprint        = {2611.19815},
+      archivePrefix = {arXiv}
+    }
+
+- id: alj2025error
+  title: "Error analysis of triangular optimal transport maps for filtering"
+  authors: [M. Al-Jarrah, B. Hosseini, N. Jin, M. Martino, A. Taghvaei]
+  venue: "Submitted to the SIAM Journal on Uncertainty Quantification"
+  venue_short: arXiv
+  year: 2025
+  status: under review
+  type: preprint
+  links:
+    arxiv: https://arxiv.org/abs/2510.19283
+  featured: false
+  bibtex: |
+    @misc{alj2025error,
+      title         = {Error analysis of triangular optimal transport maps for filtering},
+      author        = {Al-Jarrah, M. and Hosseini, B. and Jin, N. and Martino, M. and Taghvaei, A.},
+      year          = {2025},
+      eprint        = {2510.19283},
+      archivePrefix = {arXiv}
+    }
