@@ -47,9 +47,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-9918acda184065c732b488ee28b18a50.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-5d8d2d9151f58c645d7ca780cc8d76e2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-2378c6711c7a2e644cf7e437741aace8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-5d8d2d9151f58c645d7ca780cc8d76e2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2f670fbd37817372f2d0a3537a57d87a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9233faacfbb75a6743081bad10569b96.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-2f670fbd37817372f2d0a3537a57d87a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
@@ -75,9 +75,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-id','listing-title','listing-authors','listing-venue','listing-venue_short','listing-year','listing-status','listing-type','listing-links','listing-featured','listing-abstract','listing-bibtex','listing-award','listing-venue_bold',{ data: ['index'] },{ data: ['categories'] }],
+      valueNames: ['listing-id','listing-title','listing-authors','listing-venue','listing-venue_short','listing-year','listing-status','listing-type','listing-links','listing-featured','listing-takeaway','listing-thumb','listing-thumb_alt','listing-abstract','listing-bibtex','listing-award','listing-venue_bold','listing-thumb_invert',{ data: ['index'] },{ data: ['categories'] }],
       
-      searchColumns: ["listing-id","listing-title","listing-authors","listing-venue","listing-venue_short","listing-year","listing-status","listing-type","listing-links","listing-featured","listing-abstract","listing-bibtex","listing-award","listing-venue_bold"],
+      searchColumns: ["listing-id","listing-title","listing-authors","listing-venue","listing-venue_short","listing-year","listing-status","listing-type","listing-links","listing-featured","listing-takeaway","listing-thumb","listing-thumb_alt","listing-abstract","listing-bibtex","listing-award","listing-venue_bold","listing-thumb_invert"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -97,9 +97,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-date','listing-text',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] }],
+      valueNames: ['listing-date','listing-text','listing-home',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] }],
       
-      searchColumns: ["listing-date","listing-text"],
+      searchColumns: ["listing-date","listing-text","listing-home"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -374,6 +374,10 @@ window.Quarto = {
 <span class="menu-text">Talks</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="./teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="./cv.html"> 
 <span class="menu-text">CV/Resume</span></a>
   </li>  
@@ -407,6 +411,7 @@ window.Quarto = {
 </div>
 </div>
 <p class="ms-lede">I design nonlinear filters, built on <em>optimal transport</em> and <em>generative models</em>, that stay accurate when uncertainty is non-Gaussian or high-dimensional.</p>
+<p class="ms-avail">I am on the job market for postdoctoral, faculty, and industry research positions: <a href="mailto:mohd9485@uw.edu">mohd9485@uw.edu</a></p>
 <p class="ms-hero-links"><a href="https://github.com/Mohd9485">Code on GitHub</a><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><a href="assets/cv.pdf">CV (PDF)</a></p>
 </div>
 <figure class="ms-figure figure">
@@ -417,14 +422,118 @@ window.Quarto = {
 <div class="otmap-stage"><noscript><img src="assets/img/otmap-static.svg" width="460" height="436" alt="For the model Y = X squared over 2 plus sigma W, at noise sigma 0.04. Top left: samples of the joint distribution of X and Y, sliced at the observed value y*; the slice is the bimodal posterior. Top right: the optimal transport map T(·, y*) carries samples of the Gaussian prior onto that slice. Bottom: 20 particles from the transport map cover both modes of the exact posterior, while sequential importance resampling (SIR) collapses onto a few particles in one mode." class="figure-img"></noscript></div>
 <div class="otmap-controls"><noscript><p class="otmap-nojs">Static view at noise <i>σ</i> = 0.04. Turn on JavaScript to animate it.</p></noscript></div>
 </div>
-<figcaption><strong>Figure 1.</strong> Filtering is conditioning: slice the joint at the observed <em>y</em>* to get the posterior. The optimal transport (OT) map <em>T</em> moves prior samples onto that slice. Sequential importance resampling (SIR) reweights them instead, so as the noise <em>σ</em> shrinks it collapses onto a few particles in one mode. Outlines: exact posterior. A 20-particle toy example with the exact map, not a paper result. Related paper: <a href="https://arxiv.org/abs/2310.13886">ICML 2024</a>. <a href="assets/js/otmap.js">Code</a>.</figcaption>
+<figcaption><strong>Figure 1.</strong> The optimal transport (OT) map <em>T</em> moves prior samples onto the slice of the joint at the observed <em>y</em>*. Sequential importance resampling (SIR) reweights them and, at low noise <em>σ</em>, collapses onto one mode. Toy example, 20 particles. <a href="https://arxiv.org/abs/2310.13886">Paper</a>, <a href="assets/js/otmap.js">code</a>.</figcaption>
 </figure>
 </div>
 </div>
 <script src="assets/js/otmap.js" defer=""></script>
+<script src="assets/js/video.js" defer=""></script>
+<div class="ms-results">
+<section id="selected-results" class="ms-head">
+<h2>Selected results</h2>
+</section>
+<div class="ms-result ms-wide">
+<section id="tracking-a-chaotic-system" class="ms-result-text">
+<h3>Tracking a chaotic system</h3>
+<p>Lorenz 63, a simplified model of atmospheric convection, is a standard test of whether a filter can track chaos. Here only the third variable is measured, so two mirror-image states fit the data equally well. The optimal transport filter (OTF) recovers both modes at all times, unlike sequential importance resampling (SIR) and the ensemble Kalman filter (EnKF).</p>
+<p><a href="https://arxiv.org/abs/2510.19283">Paper</a><a href="https://github.com/Mohd9485/OTF_SIAM">Code</a></p>
+</section>
+<figure class="figure">
+<div data-video="" data-light="assets/media/lorenz63-light.mp4" data-dark="assets/media/lorenz63-dark.mp4" data-rate="0.6" data-end="15" data-still="10.2">
+<div class="ms-video-stage">
+<img class="light-content figure-img" src="assets/img/lorenz63-light.webp" width="1440" height="810" loading="lazy" alt="Three panels show the particles of the EnKF, SIR, and the OTF over the two wings of the Lorenz attractor at time 10.2. The true state is on one wing and its mirror image on the other. The EnKF particles are smeared between the two, the SIR particles sit on the mirror image only, and the OTF particles cover both. Below, the error of each filter over time.">
+<img class="dark-content figure-img" src="assets/img/lorenz63-dark.webp" width="1440" height="810" loading="lazy" alt="Three panels show the particles of the EnKF, SIR, and the OTF over the two wings of the Lorenz attractor at time 10.2. The true state is on one wing and its mirror image on the other. The EnKF particles are smeared between the two, the SIR particles sit on the mirror image only, and the OTF particles cover both. Below, the error of each filter over time.">
+</div>
+<div class="otmap-controls"><noscript><p class="otmap-nojs"><a href="assets/media/lorenz63-light.mp4">Watch the video</a> (MP4, 2.7 MB)</p></noscript></div>
+</div>
+<figcaption><strong>Figure 2.</strong> The two unmeasured variables, estimated with 1,000 particles by the EnKF, SIR, and the OTF. The crosses mark the true state and its mirror image. The curve shows the error of each filter over time.</figcaption>
+</figure>
+</div>
+<div class="ms-pair">
+<div class="ms-result">
+<section id="completing-a-hidden-image" class="ms-result-text">
+<h3>Completing a hidden image</h3>
+<p>A filter sees one small window of a handwritten digit at a time and estimates the whole image, through the 100-dimensional latent code of a pre-trained generative model. The OTF concentrates on 0, 2, 3, and 8, all of which fit what was seen. The EnKF settles on 0 and SIR on 2, each too sure of one answer.</p>
+<p><a href="https://arxiv.org/abs/2310.13886">Paper</a><a href="https://github.com/Mohd9485/Filtering-with-Optimal-Transport">Code</a></p>
+</section>
+<figure class="figure">
+<div class="mnist-row">
+<div><img src="assets/img/mnist-true.webp" width="218" height="218" loading="lazy" alt="The true image, a handwritten 2." class="figure-img"><p><strong>True image</strong></p></div>
+<div><img src="assets/img/mnist-observed.webp" width="218" height="218" loading="lazy" alt="The part of the digit that was observed, with a small red square around the current window." class="figure-img"><p><strong>Observed part</strong></p></div>
+</div>
+<div class="mnist-row">
+<div><img src="assets/img/mnist-enkf.webp" width="450" height="450" loading="lazy" alt="Sixteen EnKF particles: zeros, except one that looks like a six." class="figure-img"><p><strong class="ms-m-enkf">EnKF</strong> mostly 0</p></div>
+<div><img src="assets/img/mnist-sir.webp" width="450" height="450" loading="lazy" alt="Sixteen SIR particles, all of them twos." class="figure-img"><p><strong class="ms-m-sir">SIR</strong> only 2</p></div>
+<div><img src="assets/img/mnist-ot.webp" width="450" height="450" loading="lazy" alt="Sixteen OTF particles: mostly zeros, twos, threes, and eights." class="figure-img"><p><strong class="ms-m-ot">OTF</strong> mostly 0, 2, 3, 8</p></div>
+</div>
+<figcaption><strong>Figure 3.</strong> Sixteen random particles from each filter after the last of 15 observations. The red square is the 3 × 3 window seen at one step.</figcaption>
+</figure>
+</div>
+<div class="ms-result">
+<section id="a-robot-policy-in-one-step" class="ms-result-text">
+<h3>A robot policy in one step</h3>
+<p>The same transport maps can drive a robot. Trained on 206 human demonstrations, the optimal transport (OT) policy pushes a <span class="nowrap">T-shaped</span> block onto its target. It computes each short sequence of moves with one evaluation of a 0.23-million-parameter network; Diffusion Policy uses 100 evaluations of a 65.8-million-parameter network. Their mean scores are 0.943 and 0.915.</p>
+<p><a href="https://arxiv.org/abs/2611.19815">Paper</a><a href="https://github.com/Mohd9485/transport-policies">Code</a></p>
+</section>
+<figure class="figure">
+<!-- Written by scripts/pusht_figure.py; edit that file instead. -->
+<svg class="pt-svg pt-episode" viewbox="0 0 520 124" role="img" aria-label="Five stills of one Push-T test episode of the optimal transport policy. The robot, a round tip, turns the T-shaped block and pushes it onto the T-shaped target, where it ends exactly in place.">
+<path class="pt-target" d="M52.8 43L73.6 63.8L68.4 69L60.6 61.2L45 76.8L39.8 71.6L55.4 56L47.6 48.2Z"></path><path class="pt-block" d="M40.2 34.7L11.1 30.7L12.1 23.5L23 24.9L25.9 3.1L33.2 4.1L30.3 25.9L41.2 27.4Z"></path><circle class="pt-robot" cx="71.7" cy="76.3" r="3.7"></circle><rect class="pt-frame" x="0.5" y="0.5" width="97" height="97" rx="3"></rect><text class="pt-text pt-mut" x="49" y="117" text-anchor="middle">step 1</text>
+<path class="pt-target" d="M158.3 43L179.1 63.8L173.9 69L166.1 61.2L150.5 76.8L145.3 71.6L160.9 56L153.1 48.2Z"></path><path class="pt-block" d="M151.3 27.6L137.5 53.6L131 50.1L136.2 40.4L116.7 30.1L120.2 23.6L139.7 33.9L144.8 24.2Z"></path><circle class="pt-robot" cx="115.1" cy="24.7" r="3.7"></circle><rect class="pt-frame" x="106" y="0.5" width="97" height="97" rx="3"></rect><text class="pt-text pt-mut" x="154.5" y="117" text-anchor="middle">step 59</text>
+<path class="pt-target" d="M263.8 43L284.6 63.8L279.4 69L271.6 61.2L256 76.8L250.8 71.6L266.4 56L258.6 48.2Z"></path><path class="pt-block" d="M275.9 43.4L276.1 72.8L268.7 72.8L268.7 61.8L246.6 61.9L246.6 54.5L268.6 54.4L268.6 43.4Z"></path><circle class="pt-robot" cx="252" cy="50.2" r="3.7"></circle><rect class="pt-frame" x="211.5" y="0.5" width="97" height="97" rx="3"></rect><text class="pt-text pt-mut" x="260" y="117" text-anchor="middle">step 117</text>
+<path class="pt-target" d="M369.3 43L390.1 63.8L384.9 69L377.1 61.2L361.5 76.8L356.3 71.6L371.9 56L364.1 48.2Z"></path><path class="pt-block" d="M369.3 44.1L388.1 66.7L382.4 71.4L375.4 62.9L358.4 77L353.7 71.3L370.7 57.3L363.7 48.8Z"></path><circle class="pt-robot" cx="369.9" cy="91.3" r="3.7"></circle><rect class="pt-frame" x="317" y="0.5" width="97" height="97" rx="3"></rect><text class="pt-text pt-mut" x="365.5" y="117" text-anchor="middle">step 175</text>
+<path class="pt-target" d="M474.8 43L495.6 63.8L490.4 69L482.6 61.2L467 76.8L461.8 71.6L477.4 56L469.6 48.2Z"></path><path class="pt-block" d="M474.7 43.1L495.5 63.8L490.3 69L482.5 61.3L467 76.9L461.8 71.7L477.3 56.1L469.5 48.3Z"></path><circle class="pt-robot" cx="483.9" cy="47.5" r="3.7"></circle><rect class="pt-frame" x="422.5" y="0.5" width="97" height="97" rx="3"></rect><text class="pt-text pt-mut" x="471" y="117" text-anchor="middle">step 233</text>
+</svg>
+<svg class="pt-svg pt-chart" viewbox="0 0 520 214" role="img" aria-label="Mean score against time per episode, log scale. Optimal transport policy: 0.943 at 0.12 s; Flow matching policy: 0.947 at 3.74 s; Stochastic interpolant policy: 0.965 at 2.1 s; Knothe–Rosenblatt policy: 0.914 at 1.25 s; Diffusion Policy: 0.915 at 5.4 s; Diffusion Policy with a residual network: 0.963 at 2.84 s; Consistency Policy, 1 step: 0.938 at 0.17 s; Consistency Policy, 3 steps: 0.940 at 0.29 s.">
+<path class="pt-axes" d="M46 24V186H502"></path>
+<text class="pt-text pt-mut" x="0" y="13">Mean score</text>
+<text class="pt-text pt-mut" x="175.8" y="206" text-anchor="middle">Time per episode</text>
+<text class="pt-text pt-mut" x="38" y="190.5" text-anchor="end">0.90</text>
+<text class="pt-text pt-mut" x="38" y="147.3" text-anchor="end">0.92</text>
+<path class="pt-grid" d="M46 142.8H502"></path>
+<text class="pt-text pt-mut" x="38" y="104.1" text-anchor="end">0.94</text>
+<path class="pt-grid" d="M46 99.6H502"></path>
+<text class="pt-text pt-mut" x="38" y="60.9" text-anchor="end">0.96</text>
+<path class="pt-grid" d="M46 56.4H502"></path>
+<path class="pt-axes" d="M67.1 186v5"></path>
+<text class="pt-text pt-mut" x="67.1" y="206" text-anchor="middle">0.1 s</text>
+<path class="pt-axes" d="M284.5 186v5"></path>
+<text class="pt-text pt-mut" x="284.5" y="206" text-anchor="middle">1 s</text>
+<path class="pt-axes" d="M502 186v5"></path>
+<text class="pt-text pt-mut" x="502" y="206" text-anchor="middle">10 s</text>
+<path class="pt-bar pt-otp" d="M84.3 103.9V82.3"></path>
+<circle class="pt-dot pt-otp" cx="84.3" cy="93.1" r="5.5"></circle>
+<text class="pt-text pt-name pt-otp" x="93.3" y="84.1" text-anchor="start">OT policy</text>
+<path class="pt-bar pt-ours" d="M409.1 93.1V75.8"></path>
+<circle class="pt-dot pt-ours" cx="409.1" cy="84.5" r="4.5"></circle>
+<text class="pt-text pt-name pt-ours" x="399.1" y="89.5" text-anchor="end">Flow matching</text>
+<path class="pt-bar pt-ours" d="M354.6 54.2V37"></path>
+<circle class="pt-dot pt-ours" cx="354.6" cy="45.6" r="4.5"></circle>
+<text class="pt-text pt-name pt-ours" x="344.6" y="50.6" text-anchor="end">Stochastic interpolant</text>
+<path class="pt-bar pt-base" d="M305.6 168.7V142.8"></path>
+<circle class="pt-dot pt-base" cx="305.6" cy="155.8" r="4.5"></circle>
+<text class="pt-text pt-name pt-base" x="295.6" y="160.8" text-anchor="end">Knothe–Rosenblatt</text>
+<path class="pt-bar pt-base" d="M443.8 168.7V138.5"></path>
+<circle class="pt-dot pt-base" cx="443.8" cy="153.6" r="4.5"></circle>
+<text class="pt-text pt-name pt-base" x="443.8" y="131.6" text-anchor="middle">Diffusion Policy</text>
+<path class="pt-bar pt-base" d="M383.1 58.6V41.3"></path>
+<circle class="pt-dot pt-base" cx="383.1" cy="49.9" r="4.5"></circle>
+<text class="pt-text pt-name pt-base" x="394.1" y="47.9" text-anchor="start">Diffusion,<tspan x="394.1" dy="1.15em">residual net</tspan></text>
+<path class="pt-bar pt-base" d="M117.2 116.9V91"></path>
+<circle class="pt-dot pt-base" cx="117.2" cy="103.9" r="4.5"></circle>
+<text class="pt-text pt-name pt-base" x="123.2" y="127.9" text-anchor="start">Consistency Policy, 1 step</text>
+<path class="pt-bar pt-base" d="M167.6 112.6V86.6"></path>
+<circle class="pt-dot pt-base" cx="167.6" cy="99.6" r="4.5"></circle>
+<text class="pt-text pt-name pt-base" x="177.6" y="104.6" text-anchor="start">3 steps</text>
+</svg>
+<figcaption><strong>Figure 4.</strong> Top: one completed test episode of the OT policy, redrawn from its recording; the robot is the dot. Bottom: mean score over 1,500 episodes against time per episode, with standard errors. Filled points are policies proposed in the paper.</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <div class="ms-main">
-<div class="ms-aside">
-<h2 id="contact">Contact</h2>
+<section id="contact" class="ms-aside">
+<h2>Contact</h2>
 <dl>
 <dt>Email</dt>
 <dd><a href="mailto:mohd9485@uw.edu">mohd9485@uw.edu</a></dd>
@@ -435,21 +544,14 @@ window.Quarto = {
 <dt>Resume</dt>
 <dd><a href="assets/resume.pdf">PDF</a></dd>
 </dl>
-<p class="ms-links-row"><a href="https://github.com/Mohd9485">GitHub</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://orcid.org/0009-0006-0433-9230">ORCID</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://www.linkedin.com/in/mohammad-al-jarrah-69b056134">LinkedIn</a></p>
-<h2 id="interests">Interests</h2>
-<div class="ms-interests">
-<p>Nonlinear filtering<br>
-Optimal transport<br>
-Generative models<br>
-Uncertainty quantification</p>
-</div>
-</div>
+<p class="ms-links-row"><a href="https://github.com/Mohd9485">GitHub</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://www.linkedin.com/in/mohammad-al-jarrah-69b056134">LinkedIn</a></p>
+</section>
 <div class="ms-col">
 <section id="about" class="ms-head">
 <h2>About</h2>
 <p><a href="./bio.html">Full bio</a></p>
 </section>
-<p>My research combines optimal transport (OT) with generative models to build filters that move samples from the prior to the posterior instead of reweighting them, so they stay accurate when uncertainty is multimodal and high-dimensional. My work appears at ICML, CDC, L4DC, and IEEE Control Systems Letters, and my CDC 2024 paper received the Outstanding Student Paper Award. In 2025, I applied these filters to financial modeling as a Machine Learning Research Ph.D.&nbsp;Intern at Morgan Stanley. I am on the job market for postdoctoral, faculty, and industry research positions.</p>
+<p>My research combines optimal transport (OT) with generative models to build filters that move samples from the prior to the posterior instead of reweighting them, so they stay accurate when uncertainty is multimodal and high-dimensional. My work appears at ICML, CDC, L4DC, and IEEE Control Systems Letters, and my CDC 2024 paper received the Outstanding Student Paper Award. In 2025, I applied these filters to financial modeling as a Machine Learning Research Ph.D.&nbsp;Intern at Morgan Stanley.</p>
 <section id="honors" class="ms-head">
 <h2>Honors</h2>
 </section>
@@ -462,32 +564,13 @@ Uncertainty quantification</p>
 <li class="news-item"><span class="news-date">2018–2020</span><span class="news-text">Geda and Phil Condit Endowed Fellowship, UW (first recipient)</span></li>
 <li class="news-item"><span class="news-date">2018</span><span class="news-text">First in class (1st of 47), B.S. in Aeronautical Engineering, Jordan University of Science and Technology (JUST)</span></li>
 </ul>
-<section id="education" class="ms-head">
-<h2>Education</h2>
-</section>
-<ul class="news-list honors-list">
-<li class="news-item"><span class="news-date">2027</span><span class="news-text">Ph.D., Aeronautics &amp; Astronautics, University of Washington (expected June 2027); co-advised by Amirhossein Taghvaei and Bamdad Hosseini</span></li>
-<li class="news-item"><span class="news-date">2027</span><span class="news-text">M.Sc., Applied Mathematics (concurrent), University of Washington (expected June 2027)</span></li>
-<li class="news-item"><span class="news-date">2020</span><span class="news-text">M.S., Aeronautics &amp; Astronautics, University of Washington; control theory</span></li>
-<li class="news-item"><span class="news-date">2018</span><span class="news-text">B.S., Aeronautical Engineering, Jordan University of Science and Technology, Irbid, Jordan; first in class (1st of 47)</span></li>
-</ul>
-<section id="experience" class="ms-head">
-<h2>Experience</h2>
-</section>
-<ul class="news-list honors-list">
-<li class="news-item"><span class="news-date">2026</span><span class="news-text">Predoctoral Instructor, AE 598, University of Washington: designed and taught a graduate course on machine learning, deep learning, and generative AI to over 140 students</span></li>
-<li class="news-item"><span class="news-date">2025</span><span class="news-text">Machine Learning Research Ph.D. Intern, Morgan Stanley, New York, NY: generative-model-based filters for financial modeling</span></li>
-<li class="news-item"><span class="news-date">2022–now</span><span class="news-text">Research Assistant, University of Washington</span></li>
-<li class="news-item"><span class="news-date">2020–2021</span><span class="news-text">Research Engineer, University of Washington</span></li>
-<li class="news-item"><span class="news-date">2012–2018</span><span class="news-text">Candidate Officer, Royal Jordanian Air Force (during the B.S.)</span></li>
-</ul>
 <section id="selected-publications" class="ms-head">
 <h2>Selected publications</h2>
 <p><a href="./publications.html">All publications</a></p>
 </section>
 <div id="listing-featured-pubs" class="quarto-listing quarto-listing-container-custom">
 
-<ol class="pub-list"><li class="pub" id="alj2026generative"><p class="pub-label">IEEE L-CSS 2026</p><p class="pub-title">Generative models for simulation based filtering: Formulations and Empirical Comparisons</p><p class="pub-authors"><strong>M. Al-Jarrah</strong>, W. Deng, B. Hosseini, and A. Taghvaei</p><p class="pub-venue"><em>IEEE Control Systems Letters</em></p><div class="pub-links"><a href="https://doi.org/10.1109/LCSYS.2026.3761387">DOI</a><a href="https://arxiv.org/abs/2609.16317">arXiv</a><a href="https://github.com/Mohd9485/Generative_Filters">GitHub</a><details class="pub-more"><summary>Abstract</summary><p class="pub-abstract">This letter presents a unified formulation and a controlled numerical comparison of generative-model approaches to the nonlinear filtering problem. Under this formulation the analysis step is realized by a transport of the forecast distribution to the posterior, the approaches differing only in how that transport is selected and learned. We derive three new filters, based on stochastic interpolants, their deterministic flow-matching limit, and Schrödinger bridges realized through forward–backward SDEs. We develop a two-stage tuning procedure that separates the training of the generative model from its online refinement. The resulting methods are compared against the optimal transport filter (OTF), the Knothe–Rosenblatt filter (KRF), the sequential importance resampling (SIR) particle filter and the ensemble Kalman filter (EnKF), in terms of accuracy, computational time, and sensitivity to ensemble size and state dimension. The results indicate that the generative filters resolve multimodal posteriors that the EnKF and SIR do not, that no single generative framework dominates, the preferred method being set by the available online budget and ensemble size, and that the filters differ in the regularity of the particle trajectories they produce.</p></details><details class="pub-more"><summary>BibTeX</summary><pre><code>@article{alj2026generative,
+<ol class="pub-list"><li class="pub" id="alj2026generative"><p class="pub-label">IEEE L-CSS 2026</p><p class="pub-title">Generative models for simulation based filtering: Formulations and Empirical Comparisons</p><p class="pub-takeaway">Derives three new filters from generative models and shows that generative filters resolve multimodal posteriors that the EnKF and SIR do not.</p><p class="pub-authors"><strong>M. Al-Jarrah</strong>, W. Deng, B. Hosseini, and A. Taghvaei</p><p class="pub-venue"><em>IEEE Control Systems Letters</em></p><div class="pub-links"><a href="https://doi.org/10.1109/LCSYS.2026.3761387">DOI</a><a href="https://arxiv.org/abs/2609.16317">arXiv</a><a href="https://github.com/Mohd9485/Generative_Filters">GitHub</a><details class="pub-more"><summary>Abstract</summary><p class="pub-abstract">This letter presents a unified formulation and a controlled numerical comparison of generative-model approaches to the nonlinear filtering problem. Under this formulation the analysis step is realized by a transport of the forecast distribution to the posterior, the approaches differing only in how that transport is selected and learned. We derive three new filters, based on stochastic interpolants, their deterministic flow-matching limit, and Schrödinger bridges realized through forward–backward SDEs. We develop a two-stage tuning procedure that separates the training of the generative model from its online refinement. The resulting methods are compared against the optimal transport filter (OTF), the Knothe–Rosenblatt filter (KRF), the sequential importance resampling (SIR) particle filter and the ensemble Kalman filter (EnKF), in terms of accuracy, computational time, and sensitivity to ensemble size and state dimension. The results indicate that the generative filters resolve multimodal posteriors that the EnKF and SIR do not, that no single generative framework dominates, the preferred method being set by the available online budget and ensemble size, and that the filters differ in the regularity of the particle trajectories they produce.</p></details><details class="pub-more"><summary>BibTeX</summary><pre><code>@article{alj2026generative,
   title         = {Generative models for simulation based filtering: Formulations and Empirical Comparisons},
   author        = {Al-Jarrah, M. and Deng, W. and Hosseini, B. and Taghvaei, A.},
   journal       = {IEEE Control Systems Letters},
@@ -495,7 +578,7 @@ Uncertainty quantification</p>
   doi           = {10.1109/LCSYS.2026.3761387},
   eprint        = {2609.16317},
   archivePrefix = {arXiv}
-}</code></pre></details></div></li><li class="pub" id="alj2024datadriven"><p class="pub-label">CDC 2024 · <span class="pub-award">Outstanding Student Paper Award</span></p><p class="pub-title">Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps</p><p class="pub-authors"><strong>M. Al-Jarrah</strong>, B. Hosseini, and A. Taghvaei</p><p class="pub-venue"><em>2024 IEEE 63rd Conference on Decision and Control (CDC), pp. 2727–2733</em></p><div class="pub-links"><a href="https://doi.org/10.1109/CDC56724.2024.10886712">DOI</a><a href="https://arxiv.org/abs/2403.15630">arXiv</a><a href="https://github.com/Mohd9485/OT-DDF">GitHub</a><a href="talks/2024-12-cdc/slides.pdf">Slides</a><a href="talks/2024-10-siam-mds/poster.pdf">Poster</a><details class="pub-more"><summary>Abstract</summary><p class="pub-abstract">The nonlinear filtering problem is concerned with finding the conditional probability distribution (posterior) of the state of a stochastic dynamical system, given a history of partial and noisy observations. This paper presents a data-driven nonlinear filtering algorithm for the case when the state and observation processes are stationary. The posterior is approximated as the push-forward of an optimal transport (OT) map from a given distribution, that is easy to sample from, to the posterior conditioned on a truncated observation window. The OT map is obtained as the solution to a stochastic optimization problem that is solved offline using recorded trajectory data from the state and observations. An error analysis of the algorithm is presented under the stationarity and filter stability assumptions, which decomposes the error into two parts related to the truncation window during training and the error due to the optimization procedure. The performance of the proposed method, referred to as optimal transport data-driven filter (OT-DDF), is evaluated for several numerical examples, highlighting its significant computational efficiency during the online stage while maintaining the flexibility and accuracy of OT methods in nonlinear filtering.</p></details><details class="pub-more"><summary>BibTeX</summary><pre><code>@inproceedings{alj2024datadriven,
+}</code></pre></details></div></li><li class="pub" id="alj2024datadriven"><p class="pub-label">CDC 2024 · <span class="pub-award">Outstanding Student Paper Award</span></p><p class="pub-title">Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps</p><p class="pub-takeaway">Learns the filter once, offline, from recorded trajectories, so each online update is a single fast evaluation of a map.</p><p class="pub-authors"><strong>M. Al-Jarrah</strong>, B. Hosseini, and A. Taghvaei</p><p class="pub-venue"><em>2024 IEEE 63rd Conference on Decision and Control (CDC), pp. 2727–2733</em></p><div class="pub-links"><a href="https://doi.org/10.1109/CDC56724.2024.10886712">DOI</a><a href="https://arxiv.org/abs/2403.15630">arXiv</a><a href="https://github.com/Mohd9485/OT-DDF">GitHub</a><a href="talks/2024-12-cdc/slides.pdf">Slides</a><a href="talks/2024-10-siam-mds/poster.pdf">Poster</a><details class="pub-more"><summary>Abstract</summary><p class="pub-abstract">The nonlinear filtering problem is concerned with finding the conditional probability distribution (posterior) of the state of a stochastic dynamical system, given a history of partial and noisy observations. This paper presents a data-driven nonlinear filtering algorithm for the case when the state and observation processes are stationary. The posterior is approximated as the push-forward of an optimal transport (OT) map from a given distribution, that is easy to sample from, to the posterior conditioned on a truncated observation window. The OT map is obtained as the solution to a stochastic optimization problem that is solved offline using recorded trajectory data from the state and observations. An error analysis of the algorithm is presented under the stationarity and filter stability assumptions, which decomposes the error into two parts related to the truncation window during training and the error due to the optimization procedure. The performance of the proposed method, referred to as optimal transport data-driven filter (OT-DDF), is evaluated for several numerical examples, highlighting its significant computational efficiency during the online stage while maintaining the flexibility and accuracy of OT methods in nonlinear filtering.</p></details><details class="pub-more"><summary>BibTeX</summary><pre><code>@inproceedings{alj2024datadriven,
   title         = {Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps},
   author        = {Al-Jarrah, M. and Hosseini, B. and Taghvaei, A.},
   booktitle     = {2024 IEEE 63rd Conference on Decision and Control (CDC)},
@@ -504,7 +587,7 @@ Uncertainty quantification</p>
   doi           = {10.1109/CDC56724.2024.10886712},
   eprint        = {2403.15630},
   archivePrefix = {arXiv}
-}</code></pre></details></div></li><li class="pub" id="alj2024brenier"><p class="pub-label">ICML 2024</p><p class="pub-title">Nonlinear Filtering with Brenier Optimal Transport Maps</p><p class="pub-authors"><strong>M. Al-Jarrah</strong>, N. Jin, B. Hosseini, and A. Taghvaei</p><p class="pub-venue"><em>41st <strong>International Conference on Machine Learning (ICML)</strong>, PMLR, pp. 813–839</em></p><div class="pub-links"><a href="https://proceedings.mlr.press/v235/al-jarrah24a.html">PMLR</a><a href="https://arxiv.org/abs/2310.13886">arXiv</a><a href="https://github.com/Mohd9485/Filtering-with-Optimal-Transport">GitHub</a><a href="talks/2024-07-icml/poster.pdf">Poster</a><details class="pub-more"><summary>Abstract</summary><p class="pub-abstract">This paper is concerned with the problem of nonlinear filtering, i.e., computing the conditional distribution of the state of a stochastic dynamical system given a history of noisy partial observations. Conventional sequential importance resampling (SIR) particle filters suffer from fundamental limitations, in scenarios involving degenerate likelihoods or high-dimensional states, due to the weight degeneracy issue. In this paper, we explore an alternative method, which is based on estimating the Brenier optimal transport (OT) map from the current prior distribution of the state to the posterior distribution at the next time step. Unlike SIR particle filters, the OT formulation does not require the analytical form of the likelihood. Moreover, it allows us to harness the approximation power of neural networks to model complex and multi-modal distributions and employ stochastic optimization algorithms to enhance scalability. Extensive numerical experiments are presented that compare the OT method to the SIR particle filter and the ensemble Kalman filter, evaluating the performance in terms of sample efficiency, high-dimensional scalability, and the ability to capture complex and multi-modal distributions.</p></details><details class="pub-more"><summary>BibTeX</summary><pre><code>@inproceedings{alj2024brenier,
+}</code></pre></details></div></li><li class="pub" id="alj2024brenier"><p class="pub-label">ICML 2024</p><p class="pub-title">Nonlinear Filtering with Brenier Optimal Transport Maps</p><p class="pub-takeaway">Replaces the weights of a particle filter with a transport map learned from samples, and needs no formula for the likelihood.</p><p class="pub-authors"><strong>M. Al-Jarrah</strong>, N. Jin, B. Hosseini, and A. Taghvaei</p><p class="pub-venue"><em>41st <strong>International Conference on Machine Learning (ICML)</strong>, PMLR, pp. 813–839</em></p><div class="pub-links"><a href="https://proceedings.mlr.press/v235/al-jarrah24a.html">PMLR</a><a href="https://arxiv.org/abs/2310.13886">arXiv</a><a href="https://github.com/Mohd9485/Filtering-with-Optimal-Transport">GitHub</a><a href="talks/2024-07-icml/poster.pdf">Poster</a><details class="pub-more"><summary>Abstract</summary><p class="pub-abstract">This paper is concerned with the problem of nonlinear filtering, i.e., computing the conditional distribution of the state of a stochastic dynamical system given a history of noisy partial observations. Conventional sequential importance resampling (SIR) particle filters suffer from fundamental limitations, in scenarios involving degenerate likelihoods or high-dimensional states, due to the weight degeneracy issue. In this paper, we explore an alternative method, which is based on estimating the Brenier optimal transport (OT) map from the current prior distribution of the state to the posterior distribution at the next time step. Unlike SIR particle filters, the OT formulation does not require the analytical form of the likelihood. Moreover, it allows us to harness the approximation power of neural networks to model complex and multi-modal distributions and employ stochastic optimization algorithms to enhance scalability. Extensive numerical experiments are presented that compare the OT method to the SIR particle filter and the ensemble Kalman filter, evaluating the performance in terms of sample efficiency, high-dimensional scalability, and the ability to capture complex and multi-modal distributions.</p></details><details class="pub-more"><summary>BibTeX</summary><pre><code>@inproceedings{alj2024brenier,
   title         = {Nonlinear Filtering with {B}renier Optimal Transport Maps},
   author        = {Al-Jarrah, M. and Jin, N. and Hosseini, B. and Taghvaei, A.},
   booktitle     = {41st International Conference on Machine Learning (ICML)},
@@ -524,9 +607,30 @@ Uncertainty quantification</p>
 </section>
 <div id="listing-latest-news" class="quarto-listing quarto-listing-container-custom">
 
-<ul class="news-list"><li class="news-item"><time class="news-date" datetime="2026-12">Dec 2026</time><span class="news-text">Our paper “<a href="https://arxiv.org/abs/2609.16317">Generative models for simulation based filtering: Formulations and Empirical Comparisons</a>” was accepted in <em>IEEE Control Systems Letters</em> (L-CSS).</span></li><li class="news-item"><time class="news-date" datetime="2026-12">Dec 2026</time><span class="news-text">Invited talk at Prime Video, Amazon.</span></li><li class="news-item"><time class="news-date" datetime="2026-11">Nov 2026</time><span class="news-text">New preprint: “<a href="https://arxiv.org/abs/2611.19815">Conditional Optimal Transport and Triangular Maps for Imitation Learning</a>”.</span></li><li class="news-item"><time class="news-date" datetime="2026-09">Sep 2026</time><span class="news-text">New preprint: “<a href="https://arxiv.org/abs/2609.16317">Generative models for simulation based filtering: Formulations and Empirical Comparisons</a>”.</span></li><li class="news-item"><time class="news-date" datetime="2026-07">Jul 2026</time><span class="news-text">Received the UW Amazon Robotics Award for 2026–2027.</span></li><li class="news-item"><time class="news-date" datetime="2026-07">Jul 2026</time><span class="news-text">Our paper “<a href="https://arxiv.org/abs/2604.02644">Conditional Sampling via Wasserstein Autoencoders and Triangular Transport</a>” was accepted at the IEEE Conference on Decision and Control (CDC 2026).</span></li></ul>
+<ul class="news-list"><li class="news-item"><time class="news-date" datetime="2026-12">Dec 2026</time><span class="news-text">Interactive poster for the Meet the Faculty Candidates session at IEEE CDC 2026 in Honolulu: “<a href="talks/2026-12-cdc-faculty/index.html">Conditioning via Transport Maps</a>”.</span></li><li class="news-item"><time class="news-date" datetime="2026-12">Dec 2026</time><span class="news-text">Our paper “<a href="https://arxiv.org/abs/2609.16317">Generative models for simulation based filtering: Formulations and Empirical Comparisons</a>” was accepted in <em>IEEE Control Systems Letters</em> (L-CSS).</span></li><li class="news-item"><time class="news-date" datetime="2026-12">Dec 2026</time><span class="news-text">Invited talk at Prime Video, Amazon: “<a href="talks/2026-12-prime-video/index.html">Generative Models for Sequential Inference</a>”.</span></li><li class="news-item"><time class="news-date" datetime="2026-11">Nov 2026</time><span class="news-text">New preprint: “<a href="https://arxiv.org/abs/2611.19815">Conditional Optimal Transport and Triangular Maps for Imitation Learning</a>”.</span></li><li class="news-item"><time class="news-date" datetime="2026-07">Jul 2026</time><span class="news-text">Received the UW Amazon Robotics Award for 2026–2027.</span></li><li class="news-item"><time class="news-date" datetime="2026-07">Jul 2026</time><span class="news-text">Our paper “<a href="https://arxiv.org/abs/2604.02644">Conditional Sampling via Wasserstein Autoencoders and Triangular Transport</a>” was accepted at the IEEE Conference on Decision and Control (CDC 2026).</span></li></ul>
 <div class="listing-no-matching d-none">No matching items</div>
 </div>
+<section id="experience" class="ms-head">
+<h2>Experience</h2>
+<p><a href="./teaching.html">Teaching</a></p>
+</section>
+<ul class="news-list honors-list">
+<li class="news-item"><span class="news-date">2027</span><span class="news-text">Teaching Assistant, AE 510, University of Washington: graduate course on linear systems theory (winter quarter)</span></li>
+<li class="news-item"><span class="news-date">2026</span><span class="news-text">Predoctoral Instructor, AE 598, University of Washington: designed and taught a graduate course on machine learning, deep learning, and generative AI to over 140 students</span></li>
+<li class="news-item"><span class="news-date">2025</span><span class="news-text">Machine Learning Research Ph.D. Intern, Morgan Stanley, New York, NY: generative-model-based filters for financial modeling</span></li>
+<li class="news-item"><span class="news-date">2022–now</span><span class="news-text">Research Assistant, University of Washington</span></li>
+<li class="news-item"><span class="news-date">2020–2021</span><span class="news-text">Research Engineer, University of Washington</span></li>
+<li class="news-item"><span class="news-date">2012–2018</span><span class="news-text">Candidate Officer, Royal Jordanian Air Force (during the B.S.)</span></li>
+</ul>
+<section id="education" class="ms-head">
+<h2>Education</h2>
+</section>
+<ul class="news-list honors-list">
+<li class="news-item"><span class="news-date">Exp. 2027</span><span class="news-text">Ph.D., Aeronautics &amp; Astronautics, University of Washington; co-advised by Amirhossein Taghvaei and Bamdad Hosseini</span></li>
+<li class="news-item"><span class="news-date">Exp. 2027</span><span class="news-text">M.Sc., Applied Mathematics (concurrent), University of Washington</span></li>
+<li class="news-item"><span class="news-date">2020</span><span class="news-text">M.S., Aeronautics &amp; Astronautics, University of Washington; control theory</span></li>
+<li class="news-item"><span class="news-date">2018</span><span class="news-text">B.S., Aeronautical Engineering, Jordan University of Science and Technology, Irbid, Jordan</span></li>
+</ul>
 </div>
 </div>
 </div>

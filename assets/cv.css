@@ -21,7 +21,7 @@ main.content h3 {
 }
 
 /* Header: contact links separated by middots; a line breaks only between links */
-.cv-header-links > p {
+main.content .cv-header-links > p {
   display: flex;
   flex-wrap: wrap;
   row-gap: 2px;
@@ -31,7 +31,7 @@ main.content h3 {
 .cv-header-links a:not(:last-child)::after {
   content: "·";
   display: inline-block;
-  margin: 0 0.55rem;
+  margin: 0 0.4rem;
   color: var(--ms-mut);
 }
 
@@ -68,6 +68,8 @@ main.content .cv-downloads > p {
   max-width: none;
   margin-top: 0.25rem;
 }
+/* Quarto removes the space above the first section heading; add it here, as wide as above the other headings. */
+main.content .cv-downloads { margin-bottom: 3rem; }
 
 @media (max-width: 575.98px) {
   .cv-entry > p:first-child {

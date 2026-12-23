@@ -1,5 +1,17 @@
 [
   {
+    "listing": "/publications.html",
+    "items": []
+  },
+  {
+    "listing": "/index.html",
+    "items": []
+  },
+  {
+    "listing": "/news.html",
+    "items": []
+  },
+  {
     "listing": "/talks/index.html",
     "items": [
       "/talks/2026-12-cdc-faculty/index.html",
@@ -11,17 +23,5 @@
       "/talks/2024-07-icml/index.html",
       "/talks/2023-12-cdc/index.html"
     ]
-  },
-  {
-    "listing": "/news.html",
-    "items": []
-  },
-  {
-    "listing": "/index.html",
-    "items": []
-  },
-  {
-    "listing": "/publications.html",
-    "items": []
   }
 ]
