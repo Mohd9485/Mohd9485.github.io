@@ -7,6 +7,9 @@ event: "62nd IEEE Conference on Decision and Control (CDC)"
 city: "Singapore"
 slides: slides.pdf
 paper: "https://doi.org/10.1109/CDC49753.2023.10383337"
+thumb: thumb-small.webp   # small picture on the Talks page (scripts/thumbs.py)
+thumb_height: 276   # at 368 px wide
+thumb_alt: "Slide: an optimal transport map turns samples of a Gaussian prior into samples of a posterior with two peaks."
 ---
 
 ::: {.talk-page}

@@ -8,6 +8,9 @@ event: "SIAM Conference on Mathematics of Data Science (MDS24)"
 city: "Atlanta, GA"
 poster: poster.pdf
 paper: "https://doi.org/10.1109/CDC56724.2024.10886712"
+thumb: thumb-small.webp   # small picture on the Talks page (scripts/thumbs.py)
+thumb_height: 260   # at 368 px wide
+thumb_alt: "The poster, in three columns: the problem, the data-driven filter, and the numerical results."
 ---
 
 ::: {.talk-page}

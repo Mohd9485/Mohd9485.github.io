@@ -12,6 +12,10 @@
 # abstract: word for word from arXiv (2026-12-21); $...$ holds simple math, set by assets/listings/pubs.ejs.
 # venue_bold: part of the venue set in bold (Mohammad, 2026-12-11: ICML).
 # Featured papers chosen by Mohammad 2026-12-10.
+# takeaway: one sentence for the home page, on the featured papers only.
+# thumb, thumb_alt: small picture for the Publications page and its alt text, made by scripts/thumbs.py (368x276).
+#   thumb_invert: false keeps the picture's colors in dark mode (the others are inverted to sit on the dark page).
+#   mei2025flow has none: its experiments are in a coauthor's repository. TODO(Mohammad): name a figure if you want one.
 
 - id: alj2026generative
   title: "Generative models for simulation based filtering: Formulations and Empirical Comparisons"
@@ -26,6 +30,9 @@
     arxiv: https://arxiv.org/abs/2609.16317
     code: https://github.com/Mohd9485/Generative_Filters
   featured: true
+  takeaway: "Derives three new filters from generative models and shows that generative filters resolve multimodal posteriors that the EnKF and SIR do not."
+  thumb: assets/img/pubs/alj2026generative.webp
+  thumb_alt: "Estimated densities over time in nine panels: the reference and most of the generative filters follow two branches, while the ensemble Kalman filter and the particle filter follow one."
   abstract: >-
     This letter presents a unified formulation and a controlled numerical comparison of generative-model approaches to the nonlinear filtering problem. Under this formulation the analysis step is realized by a transport of the forecast distribution to the posterior, the approaches differing only in how that transport is selected and learned. We derive three new filters, based on stochastic interpolants, their deterministic flow-matching limit, and Schrödinger bridges realized through forward–backward SDEs. We develop a two-stage tuning procedure that separates the training of the generative model from its online refinement. The resulting methods are compared against the optimal transport filter (OTF), the Knothe–Rosenblatt filter (KRF), the sequential importance resampling (SIR) particle filter and the ensemble Kalman filter (EnKF), in terms of accuracy, computational time, and sensitivity to ensemble size and state dimension. The results indicate that the generative filters resolve multimodal posteriors that the EnKF and SIR do not, that no single generative framework dominates, the preferred method being set by the available online budget and ensemble size, and that the filters differ in the regularity of the particle trajectories they produce.
   bibtex: |
@@ -53,6 +60,8 @@
     code: https://github.com/Mohd9485/A-OTF
     slides: talks/2025-12-cdc/slides.pdf
   featured: false
+  thumb: assets/img/pubs/alj2025fast.webp
+  thumb_alt: "Particle paths over time for three filters on the Lorenz 63 model: the two transport filters keep two branches, while the particle filter mostly follows one."
   abstract: >-
     In this paper, we present the amortized optimal transport filter (A-OTF) designed to mitigate the computational burden associated with the real-time training of optimal transport filters (OTFs). OTFs can perform accurate non-Gaussian Bayesian updates in the filtering procedure, but they require training at every time step, which makes them expensive. The proposed A-OTF framework exploits the similarity between OTF maps during an initial/offline training stage in order to reduce the cost of inference during online calculations. More precisely, we use clustering algorithms to select relevant subsets of pre-trained maps whose weighted average is used to compute the A-OTF model akin to a mixture of experts. A series of numerical experiments validate that A-OTF achieves substantial computational savings during online inference while preserving the inherent flexibility and accuracy of OTF.
   bibtex: |
@@ -81,6 +90,8 @@
     arxiv: https://arxiv.org/abs/2309.08847
     code: https://github.com/Dan-Grange/OTManifold
   featured: false
+  thumb: assets/img/pubs/grange2023computational.webp
+  thumb_alt: "Flow lines of a learned optimal transport map between a cluster of points and the edges of a triangle."
   abstract: >-
     In this paper we extend recent developments in computational optimal transport to the setting of Riemannian manifolds. In particular, we show how to learn optimal transport maps from samples that relate probability distributions defined on manifolds. Specializing these maps for sampling conditional probability distributions provides an ensemble approach for solving nonlinear filtering problems defined on such geometries. The proposed computational methodology is illustrated with examples of transport and nonlinear filtering on Lie groups, including the circle $S^1$, the special Euclidean group $SE(2)$, and the special orthogonal group $SO(3)$.
   bibtex: |
@@ -108,6 +119,8 @@
     arxiv: https://arxiv.org/abs/2604.02644
     code: https://github.com/Mohd9485/CWAE
   featured: false
+  thumb: assets/img/pubs/alj2026conditional.webp
+  thumb_alt: "Samples of a posterior concentrated on a circle: those of the new method trace the circle, while those of the low-rank ensemble Kalman filter scatter across the plane."
   abstract: >-
     We present Conditional Wasserstein Autoencoders (CWAEs), a framework for conditional simulation that exploits low-dimensional structure in both the conditioned and the conditioning variables. The key idea is to modify a Wasserstein autoencoder to use a (block-) triangular decoder and impose an appropriate independence assumption on the latent variables. We show that the resulting model gives an autoencoder that can exploit low-dimensional structure while simultaneously the decoder can be used for conditional simulation. We explore various theoretical properties of CWAEs, including their connections to conditional optimal transport (OT) problems. We also present alternative formulations that lead to three architectural variants forming the foundation of our algorithms. We present a series of numerical experiments that demonstrate that our different CWAE variants achieve substantial reductions in approximation error relative to the low-rank ensemble Kalman filter (LREnKF), particularly in problems where the support of the conditional measures is truly low-dimensional.
   bibtex: |
@@ -166,6 +179,9 @@
     slides: talks/2024-12-cdc/slides.pdf
     poster: talks/2024-10-siam-mds/poster.pdf
   featured: true
+  takeaway: "Learns the filter once, offline, from recorded trajectories, so each online update is a single fast evaluation of a map."
+  thumb: assets/img/pubs/alj2024datadriven.webp
+  thumb_alt: "Particle paths over time for three filters: the two transport filters keep both branches of the posterior, while the ensemble Kalman filter settles on one."
   abstract: >-
     The nonlinear filtering problem is concerned with finding the conditional probability distribution (posterior) of the state of a stochastic dynamical system, given a history of partial and noisy observations. This paper presents a data-driven nonlinear filtering algorithm for the case when the state and observation processes are stationary. The posterior is approximated as the push-forward of an optimal transport (OT) map from a given distribution, that is easy to sample from, to the posterior conditioned on a truncated observation window. The OT map is obtained as the solution to a stochastic optimization problem that is solved offline using recorded trajectory data from the state and observations. An error analysis of the algorithm is presented under the stationarity and filter stability assumptions, which decomposes the error into two parts related to the truncation window during training and the error due to the optimization procedure. The performance of the proposed method, referred to as optimal transport data-driven filter (OT-DDF), is evaluated for several numerical examples, highlighting its significant computational efficiency during the online stage while maintaining the flexibility and accuracy of OT methods in nonlinear filtering.
   bibtex: |
@@ -195,6 +211,10 @@
     code: https://github.com/Mohd9485/Filtering-with-Optimal-Transport
     poster: talks/2024-07-icml/poster.pdf
   featured: true
+  takeaway: "Replaces the weights of a particle filter with a transport map learned from samples, and needs no formula for the likelihood."
+  thumb: assets/img/pubs/alj2024brenier.webp
+  thumb_alt: "Twelve handwritten digits generated by the optimal transport filter, among them 0, 2, 3, and 8."
+  thumb_invert: false   # a dark picture already
   abstract: >-
     This paper is concerned with the problem of nonlinear filtering, i.e., computing the conditional distribution of the state of a stochastic dynamical system given a history of noisy partial observations. Conventional sequential importance resampling (SIR) particle filters suffer from fundamental limitations, in scenarios involving degenerate likelihoods or high-dimensional states, due to the weight degeneracy issue. In this paper, we explore an alternative method, which is based on estimating the Brenier optimal transport (OT) map from the current prior distribution of the state to the posterior distribution at the next time step. Unlike SIR particle filters, the OT formulation does not require the analytical form of the likelihood. Moreover, it allows us to harness the approximation power of neural networks to model complex and multi-modal distributions and employ stochastic optimization algorithms to enhance scalability. Extensive numerical experiments are presented that compare the OT method to the SIR particle filter and the ensemble Kalman filter, evaluating the performance in terms of sample efficiency, high-dimensional scalability, and the ability to capture complex and multi-modal distributions.
   bibtex: |
@@ -225,6 +245,8 @@
     code: https://github.com/Mohd9485/OTPF
     slides: talks/2023-12-cdc/slides.pdf
   featured: false
+  thumb: assets/img/pubs/alj2023otpf.webp
+  thumb_alt: "Particle paths over time for three filters: the transport filter keeps both branches of the posterior, while the particle filter loses the one with the true state."
   abstract: >-
     This paper is concerned with the theoretical and computational development of a new class of nonlinear filtering algorithms called the optimal transport particle filters (OTPF). The algorithm is based on a recently introduced variational formulation of the Bayes' rule, which aims to find the Brenier optimal transport map between the prior and the posterior distributions as the solution to a stochastic optimization problem. On the theoretical side, the existing methods for the error analysis of particle filters and stability results for optimal transport map estimation are combined to obtain uniform error bounds for the filter's performance in terms of the optimization gap in solving the variational problem. The error analysis reveals a bias-variance trade-off that can ultimately be used to understand if/when the curse of dimensionality can be avoided in these filters. On the computational side, the proposed algorithm is evaluated on a nonlinear filtering example in comparison with the ensemble Kalman filter (EnKF) and the sequential importance resampling (SIR) particle filter.
   bibtex: |
@@ -251,6 +273,8 @@
     arxiv: https://arxiv.org/abs/2611.19815
     code: https://github.com/Mohd9485/transport-policies
   featured: false
+  thumb: assets/img/pubs/alj2026imitation.webp
+  thumb_alt: "One episode of the optimal transport policy on the Push-T task: the moves of the robot, colored by score, take a T-shaped block to its target."
   abstract: >-
     We introduce a unified formulation of imitation learning from demonstrations as a conditional sampling problem solved by triangular transport: a policy is the second block of a triangular map that transports a reference distribution to the conditional distribution of the action chunk given the observation history. Unlike in Diffusion Policy, where it is a fixed Gaussian, the reference becomes a design variable; we take it to be the empirical distribution of the demonstrated action chunks and introduce three instances of the formulation: an optimal transport policy (OTP), a flow matching policy (FMP), and a stochastic interpolant policy (SIP). On the Push-T and robomimic Square tasks, the three policies are competitive in task performance with Diffusion Policy and Consistency Policy while using considerably smaller networks and shorter training, and the informative reference accounts for a substantial part of their performance when few network evaluations are used. The three instances offer different trade-offs rather than a single best method: OTP generates an action chunk with a single evaluation of the smallest network (0.23 million parameters on Push-T) and is suitable for settings in which inference time and model size matter, whereas SIP attains the highest scores among the proposed policies at a higher cost.
   bibtex: |
@@ -274,6 +298,8 @@
     arxiv: https://arxiv.org/abs/2510.19283
     code: https://github.com/Mohd9485/OTF_SIAM
   featured: false
+  thumb: assets/img/pubs/alj2025error.webp
+  thumb_alt: "A posterior with two narrow peaks and four estimates of it by transport maps with increasing regularization; the least regularized map matches the peaks best."
   abstract: >-
     We present a systematic analysis of estimation errors for a class of optimal transport based algorithms for filtering and data assimilation. Along the way, we extend previous error analyses of Brenier maps to the case of conditional Brenier maps that arise in the context of simulation based inference. We then apply these results in a filtering scenario to analyze the optimal transport filtering algorithm of Al-Jarrah et al. (2024, ICML). An extension of that algorithm along with numerical benchmarks on various non-Gaussian and high-dimensional examples are provided to demonstrate its effectiveness and practical potential.
   bibtex: |

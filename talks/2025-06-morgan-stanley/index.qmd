@@ -6,6 +6,9 @@ type: invited
 event: "Machine Learning Research Series, Morgan Stanley"
 city: "New York, NY"
 slides: slides.pdf
+thumb: thumb-small.webp   # small picture on the Talks page (scripts/thumbs.py)
+thumb_height: 276   # at 368 px wide
+thumb_alt: "Slide: a partly observed handwritten 2 and the digits drawn by three filters."
 ---
 
 ::: {.talk-page}

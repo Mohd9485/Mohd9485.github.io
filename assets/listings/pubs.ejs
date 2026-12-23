@@ -3,7 +3,8 @@
 /* Publications listing (data/publications.yml), CLAUDE.md §4.
    Quarto renders this with lodash templates, whose interpolation tag is raw (unescaped), so every value goes through esc().
    templateParams.group: "type" groups into journal articles, conference papers, and papers under review (the Publications page,
-   Mohammad 2026-12-11); "year" groups by year; anything else lists without groups (the home page). Newest first within a group. */
+   Mohammad 2026-12-11); "year" groups by year; anything else lists without groups (the home page). Newest first within a group.
+   templateParams.thumbs: true shows each paper's small picture; templateParams.takeaway: true shows its one-sentence takeaway. */
 const tp = templateParams || {};
 const group = String(tp.group || '');
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -37,15 +38,24 @@ const venueHtml = (it) => {
   if (b && v.indexOf(b) >= 0) v = v.replace(b, '<strong>' + b + '</strong>');
   return v;
 };
+// The picture repeats the arXiv link, so it is not a tab stop. thumb_invert: false keeps its colors in dark mode.
+const thumbHtml = (it) => {
+  const url = (it.links || {}).arxiv;
+  if (String(tp.thumbs) !== 'true' || !it.thumb || !url) return '';
+  const kind = String(it.thumb_invert) === 'false' ? 'is-picture' : 'is-figure';
+  return '<a class="ms-thumb ' + kind + '" href="' + esc(url) + '" tabindex="-1">'
+    + '<img src="' + esc(it.thumb) + '" width="368" height="276" loading="lazy" alt="' + esc(it.thumb_alt) + '"></a>';
+};
 const pubHtml = (it, inSection) => {
   const links = it.links || {};
   const formal = it.status === 'published' || it.status === 'accepted';
-  let h = '<li class="pub" id="' + esc(it.id) + '">';
+  let h = '<li class="pub" id="' + esc(it.id) + '">' + thumbHtml(it);
   h += '<p class="pub-label">' + esc(it.venue_short) + ' ' + esc(it.year);
   if (statusText[it.status] && !(inSection === 'review' && it.status === 'under review')) h += ' · ' + statusText[it.status];
   if (it.award) h += ' · <span class="pub-award">' + esc(it.award) + '</span>';
   h += '</p>';
   h += '<p class="pub-title">' + esc(it.title) + '</p>';
+  if (String(tp.takeaway) === 'true' && it.takeaway) h += '<p class="pub-takeaway">' + esc(it.takeaway) + '</p>';
   h += '<p class="pub-authors">' + authorsHtml(it.authors) + '</p>';
   h += '<p class="pub-venue">' + (formal ? '<em>' + venueHtml(it) + '</em>' : venueHtml(it)) + '</p>';
   const parts = [];

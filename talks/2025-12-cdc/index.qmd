@@ -7,6 +7,9 @@ event: "64th IEEE Conference on Decision and Control (CDC)"
 city: "Rio de Janeiro, Brazil"
 slides: slides.pdf
 paper: "https://doi.org/10.1109/LCSYS.2025.3583326"
+thumb: thumb-small.webp   # small picture on the Talks page (scripts/thumbs.py)
+thumb_height: 276   # at 368 px wide
+thumb_alt: "Slide: error against the number of particles for four filters, in 2 and 8 dimensions."
 ---
 
 ::: {.talk-page}

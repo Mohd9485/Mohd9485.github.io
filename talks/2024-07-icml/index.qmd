@@ -9,6 +9,9 @@ event_bold: true   # ICML set in bold wherever it appears (Mohammad, 2026-12-11)
 city: "Vienna, Austria"
 poster: poster.pdf
 paper: "https://proceedings.mlr.press/v235/al-jarrah24a.html"
+thumb: thumb-small.webp   # small picture on the Talks page (scripts/thumbs.py)
+thumb_height: 260   # at 368 px wide
+thumb_alt: "The poster, in three columns: the method, the algorithm, and the numerical results."
 ---
 
 ::: {.talk-page}

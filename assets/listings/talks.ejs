@@ -18,9 +18,12 @@ const resolve = (it, u) => {
   if (/^([a-z]+:|\/|#)/i.test(u) || !it.path) return u;
   return String(it.path).replace(/[^\/]*$/, '') + u;
 };
+// Small picture (thumb, thumb_height, thumb_alt in the talk page's front matter). It repeats the title's link, so it is not a tab stop.
+const thumbHtml = (it) => !it.thumb || !it.path ? '' : '<a class="ms-thumb is-picture is-framed" href="' + esc(it.path) + '" tabindex="-1">'
+  + '<img src="' + esc(resolve(it, it.thumb)) + '" width="368" height="' + esc(it.thumb_height) + '" loading="lazy" alt="' + esc(it.thumb_alt) + '"></a>';
 const row = (it) => {
   const d = ym(it.date);
-  let h = '<li class="talk-item">';
+  let h = '<li class="talk-item">' + thumbHtml(it);
   h += d ? '<time class="talk-date" datetime="' + d[0] + '-' + String(d[1]).padStart(2, '0') + '">' + MONTHS[d[1] - 1] + ' ' + d[0] + '</time>'
          : '<span class="talk-date"></span>';
   h += '<div class="talk-body">';

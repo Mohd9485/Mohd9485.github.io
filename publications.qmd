@@ -8,6 +8,7 @@ listing:
   sort: false
   template-params:
     group: type
+    thumbs: true
 ---
 
 Journal articles, conference papers, and papers under review, each newest first. The full list is also on [Google Scholar](https://scholar.google.com/citations?user=dflm_C4AAAAJ), and the [CV](cv.qmd) has the same entries in print form.

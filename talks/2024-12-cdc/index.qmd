@@ -7,6 +7,9 @@ event: "63rd IEEE Conference on Decision and Control (CDC)"
 city: "Milan, Italy"
 slides: slides.pdf
 paper: "https://doi.org/10.1109/CDC56724.2024.10886712"
+thumb: thumb-small.webp   # small picture on the Talks page (scripts/thumbs.py)
+thumb_height: 276   # at 368 px wide
+thumb_alt: "Slide: the Lorenz 63 example, with the particle paths of four filters next to the true distribution, and their errors."
 ---
 
 ::: {.talk-page}

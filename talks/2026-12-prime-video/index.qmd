@@ -6,6 +6,9 @@ date-format: "MMMM YYYY"
 type: invited
 event: "Prime Video, Amazon"
 slides: slides/index.html
+thumb: thumb-small.webp   # small picture on the Talks page (scripts/thumbs.py)
+thumb_height: 207   # at 368 px wide
+thumb_alt: "Slide: an optimal transport map carries prior samples to posterior samples, with sliders for the noise and the observed value."
 ---
 
 ::: {.talk-page}

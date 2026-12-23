@@ -7,6 +7,9 @@ type: poster
 event: "Meet the Faculty Candidates, 65th IEEE Conference on Decision and Control (CDC)"
 city: "Honolulu, HI"
 poster: poster/index.html
+thumb: thumb-small.webp   # small picture on the Talks page (scripts/thumbs.py)
+thumb_height: 207   # at 368 px wide
+thumb_alt: "The interactive poster: the filtering problem, conditioning as transport, and five research topics."
 ---
 
 ::: {.talk-page}
