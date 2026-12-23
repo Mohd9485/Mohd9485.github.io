@@ -1,0 +1,27 @@
+---
+title: "Teaching"
+description: "Teaching by Mohammad Al-Jarrah at the University of Washington: linear systems theory, AI for aerospace engineers, and a guest lecture on estimation."
+---
+
+Courses and lectures at the University of Washington, newest first.
+
+```{=html}
+<ul class="talk-list">
+<li class="talk-item"><span class="talk-date">Winter 2027</span><div class="talk-body">
+<p class="talk-title">AE 510, Linear Systems Theory</p>
+<p class="talk-event">Teaching Assistant</p>
+<p class="talk-text">A graduate course on state-space models of linear systems: linearization, stability, controllability, and observability.</p>
+<p class="talk-links"><a href="https://www.washington.edu/students/crscat/ae.html#ae510">Catalog entry</a></p>
+</div></li>
+<li class="talk-item"><span class="talk-date">Spring 2026</span><div class="talk-body">
+<p class="talk-title">AE 598, Introduction to AI for Aerospace Engineers</p>
+<p class="talk-event">Predoctoral Instructor</p>
+<p class="talk-text">Designed and taught this graduate course for a professional master’s cohort of over 140 students. Topics: machine learning, deep learning, generative AI, computer vision, and AI-assisted code generation.</p>
+</div></li>
+<li class="talk-item"><span class="talk-date">May 2025</span><div class="talk-body">
+<p class="talk-title">AA/ME/EE 549, Estimation and System Identification</p>
+<p class="talk-event">Guest lecture</p>
+<p class="talk-text">“Towards Accurate and Fast Nonlinear Filtering using Optimal Transport,” in the course taught by Amirhossein Taghvaei.</p>
+</div></li>
+</ul>
+```

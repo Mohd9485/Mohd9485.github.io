@@ -1,12 +1,16 @@
 ```{=html}
 <%
 /* News listing (data/news.yml), CLAUDE.md §4. Items stay in file order (newest first).
+   templateParams.latest: show only that many items and skip those marked home: false (the home page).
    Quarto renders this with lodash templates, whose interpolation tag is raw (unescaped), so values go through esc() or md().
-   md() supports the Markdown used in news.yml: [links](url) and *emphasis*. */
+   md() supports the Markdown used in news.yml: [links](url), **bold**, and *emphasis*. */
+const latest = Number((templateParams || {}).latest || 0);
+const shown = latest ? items.filter((it) => it.home !== false).slice(0, latest) : items;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const md = (s) => esc(s)
   .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => '<a href="' + u + '">' + t + '</a>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
   .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>');
 // Quarto parses date: YYYY-MM into a Date at local midnight on the 1st, so read it with local getters.
 const ym = (d) => {
@@ -17,7 +21,7 @@ const ym = (d) => {
   return { iso: y + '-' + String(mo).padStart(2, '0'), text: MONTHS[mo - 1] + ' ' + y };
 };
 let out = '<ul class="news-list">';
-for (const it of items) {
+for (const it of shown) {
   const d = ym(it.date);
   out += '<li class="news-item"><time class="news-date"' + (d.iso ? ' datetime="' + d.iso + '"' : '') + '>' + esc(d.text) + '</time>';
   out += '<span class="news-text">' + md(it.text) + '</span></li>';

@@ -7,7 +7,7 @@ css: assets/cv.css
 **Mohammad Al-Jarrah**, Ph.D. Candidate, William E. Boeing Department of Aeronautics and Astronautics, University of Washington, Seattle, WA
 
 ::: {.cv-header-links}
-[mohd9485@uw.edu](mailto:mohd9485@uw.edu)[+1 (253) 600-6319](tel:+12536006319)[Google Scholar](https://scholar.google.com/citations?user=dflm_C4AAAAJ)[GitHub](https://github.com/Mohd9485)[LinkedIn](https://www.linkedin.com/in/mohammad-al-jarrah-69b056134)[ORCID](https://orcid.org/0009-0006-0433-9230)
+[mohd9485@uw.edu](mailto:mohd9485@uw.edu)[+1 (253) 600-6319](tel:+12536006319)[Google Scholar](https://scholar.google.com/citations?user=dflm_C4AAAAJ)[GitHub](https://github.com/Mohd9485)[LinkedIn](https://www.linkedin.com/in/mohammad-al-jarrah-69b056134)
 :::
 
 Office: Guggenheim Hall 217.12, 3940 Benton Ln NE, Seattle, WA 98195
@@ -130,6 +130,12 @@ Optimal transport and generative models for nonlinear filtering
 :::
 
 ## Teaching
+
+Course details are on the [Teaching](teaching.qmd) page.
+
+::: {.cv-entry}
+[**Teaching Assistant, Linear Systems Theory (AE 510), University of Washington**]{} [Winter 2027]{.cv-date}
+:::
 
 ::: {.cv-entry}
 [**Predoctoral Instructor, AE 598, University of Washington**]{} [2026]{.cv-date}

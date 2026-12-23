@@ -2,18 +2,23 @@
 # Sources (2026-12-10): the news list on the old Google Site home page, plus its News
 # Archive links to UW A&A articles; "Prime Video" comes from the CV (2026-12-09).
 # Old-site wording was paraphrased; titles follow data/publications.yml (the CV wins).
-# date: month precision, YYYY-MM. text: Markdown; links and *emphasis* are supported.
+# date: month precision, YYYY-MM. text: Markdown; links, **bold**, and *emphasis* are supported.
+# home: false keeps an item off the home page; news.qmd still shows it.
+
+- date: 2026-12
+  text: 'Interactive poster for the Meet the Faculty Candidates session at IEEE CDC 2026 in Honolulu: “[Conditioning via Transport Maps](talks/2026-12-cdc-faculty/index.html)”.'
 
 - date: 2026-12
   text: 'Our paper “[Generative models for simulation based filtering: Formulations and Empirical Comparisons](https://arxiv.org/abs/2609.16317)” was accepted in *IEEE Control Systems Letters* (L-CSS).'
 
 - date: 2026-12
-  text: 'Invited talk at Prime Video, Amazon.'
+  text: 'Invited talk at Prime Video, Amazon: “[Generative Models for Sequential Inference](talks/2026-12-prime-video/index.html)”.'
 
 - date: 2026-11
   text: 'New preprint: “[Conditional Optimal Transport and Triangular Maps for Imitation Learning](https://arxiv.org/abs/2611.19815)”.'
 
 - date: 2026-09
+  home: false   # the December item is about the same paper
   text: 'New preprint: “[Generative models for simulation based filtering: Formulations and Empirical Comparisons](https://arxiv.org/abs/2609.16317)”.'
 
 - date: 2026-07
@@ -34,14 +39,11 @@
 - date: 2025-12
   text: 'Presented “[Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps](https://arxiv.org/abs/2503.12633)” at IEEE CDC 2025 in Rio de Janeiro.'
 
-- date: 2025-12
-  text: 'Passed my general exam.'
-
 - date: 2025-10
   text: 'New preprint: “[Error analysis of triangular optimal transport maps for filtering](https://arxiv.org/abs/2510.19283)”.'
 
 - date: 2025-06
-  text: 'Invited talk in the Machine Learning Research Series at Morgan Stanley, New York.'
+  text: 'Invited talk in the Machine Learning Research Series at Morgan Stanley, New York: “[Towards Accurate and Fast Nonlinear Filtering using Optimal Transport Theory](talks/2025-06-morgan-stanley/index.html)”.'
 
 - date: 2025-06
   text: 'Our paper “[Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps](https://arxiv.org/abs/2503.12633)” was accepted in *IEEE Control Systems Letters* (L-CSS).'
@@ -61,8 +63,14 @@
 - date: 2025-01
   text: 'UW A&A news: “[A&A takes top student awards at major controls conference](https://www.aa.washington.edu/news/article/2025-01-13/aa-takes-top-student-awards-major-controls-conference)”.'
 
+- date: 2024-12
+  text: 'Received the Outstanding Student Paper Award at IEEE CDC 2024 in Milan for “[Data-Driven Approximation of Stationary Nonlinear Filters with Optimal Transport Maps](https://arxiv.org/abs/2403.15630)”.'
+
 - date: 2024-10
   text: 'UW A&A news: “[Combining machine learning with a mathematical theory to enhance autonomy](https://www.aa.washington.edu/news/article/2024-10-22/combining-machine-learning-mathematical-theory-enhance-autonomy)”.'
+
+- date: 2024-07
+  text: 'Presented “[Nonlinear Filtering with Brenier Optimal Transport Maps](https://arxiv.org/abs/2310.13886)” at the **International Conference on Machine Learning (ICML 2024)** in Vienna.'
 
 - date: 2019-11
   text: 'UW A&A news: “[Journey from Jordan: An A&A student’s uncharted exit from the Royal Jordanian Air Force](https://www.aa.washington.edu/news/article/2019-11-05/journey-jordan-condit)”.'
