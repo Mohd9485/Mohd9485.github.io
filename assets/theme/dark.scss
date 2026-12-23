@@ -9,6 +9,13 @@ $ms-rule: #2F2B25;
 $ms-acc: #EBA09B;
 $ms-acc-hover: #F6C7C3;
 $ms-sir: #8DB9E2;       // SIR in every figure (data/figures/palette.json)
+$ms-enkf: #D0AE46;      // EnKF in every figure (data/figures/palette.json)
+$ms-target: #3D5C40;    // Push-T figure: target, block, and the block's edge
+$ms-block: #8FA0B0;
+$ms-block-edge: #B7C4D0;
+$ms-figure-blend: screen;     // small paper pictures: inverted, and their black becomes the page color
+$ms-figure-filter: invert(1) hue-rotate(180deg);
+$ms-picture-filter: brightness(0.88);   // slides, posters, and photos
 
 $body-bg: $ms-bg;
 $body-color: $ms-ink;

@@ -12,12 +12,14 @@ listing:
     sort: false
     template-params:
       group: false
+      takeaway: true
   - id: latest-news
     contents: data/news.yml
     template: assets/listings/news.ejs
     sort: false
     date-format: "YYYY-MM"   # the template turns this into "Dec 2026"
-    max-items: 6
+    template-params:
+      latest: 6   # skips items marked home: false
 ---
 
 ```{=html}
@@ -33,6 +35,7 @@ listing:
 </div>
 </div>
 <p class="ms-lede">I design nonlinear filters, built on <em>optimal transport</em> and <em>generative models</em>, that stay accurate when uncertainty is non-Gaussian or high-dimensional.</p>
+<p class="ms-avail">I am on the job market for postdoctoral, faculty, and industry research positions: <a href="mailto:mohd9485@uw.edu">mohd9485@uw.edu</a></p>
 <p class="ms-hero-links"><a href="https://github.com/Mohd9485">Code on GitHub</a><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><a href="assets/cv.pdf">CV (PDF)</a></p>
 </div>
 <figure class="ms-figure">
@@ -43,12 +46,100 @@ listing:
 <div class="otmap-stage"><noscript><img src="assets/img/otmap-static.svg" width="460" height="436" alt="For the model Y = X squared over 2 plus sigma W, at noise sigma 0.04. Top left: samples of the joint distribution of X and Y, sliced at the observed value y*; the slice is the bimodal posterior. Top right: the optimal transport map T(·, y*) carries samples of the Gaussian prior onto that slice. Bottom: 20 particles from the transport map cover both modes of the exact posterior, while sequential importance resampling (SIR) collapses onto a few particles in one mode."></noscript></div>
 <div class="otmap-controls"><noscript><p class="otmap-nojs">Static view at noise <i>σ</i> = 0.04. Turn on JavaScript to animate it.</p></noscript></div>
 </div>
-<figcaption><strong>Figure 1.</strong> Filtering is conditioning: slice the joint at the observed <em>y</em>* to get the posterior. The optimal transport (OT) map <em>T</em> moves prior samples onto that slice. Sequential importance resampling (SIR) reweights them instead, so as the noise <em>σ</em> shrinks it collapses onto a few particles in one mode. Outlines: exact posterior. A 20-particle toy example with the exact map, not a paper result. Related paper: <a href="https://arxiv.org/abs/2310.13886">ICML 2024</a>. <a href="assets/js/otmap.js">Code</a>.</figcaption>
+<figcaption><strong>Figure 1.</strong> The optimal transport (OT) map <em>T</em> moves prior samples onto the slice of the joint at the observed <em>y</em>*. Sequential importance resampling (SIR) reweights them and, at low noise <em>σ</em>, collapses onto one mode. Toy example, 20 particles. <a href="https://arxiv.org/abs/2310.13886">Paper</a>, <a href="assets/js/otmap.js">code</a>.</figcaption>
 </figure>
 </div>
 </div>
 <script src="assets/js/otmap.js" defer></script>
+<script src="assets/js/video.js" defer></script>
 ```
+
+::: {.ms-results}
+
+::: {.ms-head}
+## Selected results
+:::
+
+::: {.ms-result .ms-wide}
+
+::: {.ms-result-text}
+### Tracking a chaotic system
+
+Lorenz 63, a simplified model of atmospheric convection, is a standard test of whether a filter can track chaos. Here only the third variable is measured, so two mirror-image states fit the data equally well. The optimal transport filter (OTF) recovers both modes at all times, unlike sequential importance resampling (SIR) and the ensemble Kalman filter (EnKF).
+
+[Paper](https://arxiv.org/abs/2510.19283)[Code](https://github.com/Mohd9485/OTF_SIAM)
+:::
+
+```{=html}
+<figure>
+<div data-video data-light="assets/media/lorenz63-light.mp4" data-dark="assets/media/lorenz63-dark.mp4" data-rate="0.6" data-end="15" data-still="10.2">
+<div class="ms-video-stage">
+<img class="light-content" src="assets/img/lorenz63-light.webp" width="1440" height="810" loading="lazy" alt="Three panels show the particles of the EnKF, SIR, and the OTF over the two wings of the Lorenz attractor at time 10.2. The true state is on one wing and its mirror image on the other. The EnKF particles are smeared between the two, the SIR particles sit on the mirror image only, and the OTF particles cover both. Below, the error of each filter over time.">
+<img class="dark-content" src="assets/img/lorenz63-dark.webp" width="1440" height="810" loading="lazy" alt="Three panels show the particles of the EnKF, SIR, and the OTF over the two wings of the Lorenz attractor at time 10.2. The true state is on one wing and its mirror image on the other. The EnKF particles are smeared between the two, the SIR particles sit on the mirror image only, and the OTF particles cover both. Below, the error of each filter over time.">
+</div>
+<div class="otmap-controls"><noscript><p class="otmap-nojs"><a href="assets/media/lorenz63-light.mp4">Watch the video</a> (MP4, 2.7 MB)</p></noscript></div>
+</div>
+<figcaption><strong>Figure 2.</strong> The two unmeasured variables, estimated with 1,000 particles by the EnKF, SIR, and the OTF. The crosses mark the true state and its mirror image. The curve shows the error of each filter over time.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.ms-pair}
+
+::: {.ms-result}
+
+::: {.ms-result-text}
+### Completing a hidden image
+
+A filter sees one small window of a handwritten digit at a time and estimates the whole image, through the 100-dimensional latent code of a pre-trained generative model. The OTF concentrates on 0, 2, 3, and 8, all of which fit what was seen. The EnKF settles on 0 and SIR on 2, each too sure of one answer.
+
+[Paper](https://arxiv.org/abs/2310.13886)[Code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport)
+:::
+
+```{=html}
+<figure>
+<div class="mnist-row">
+<div><img src="assets/img/mnist-true.webp" width="218" height="218" loading="lazy" alt="The true image, a handwritten 2."><p><strong>True image</strong></p></div>
+<div><img src="assets/img/mnist-observed.webp" width="218" height="218" loading="lazy" alt="The part of the digit that was observed, with a small red square around the current window."><p><strong>Observed part</strong></p></div>
+</div>
+<div class="mnist-row">
+<div><img src="assets/img/mnist-enkf.webp" width="450" height="450" loading="lazy" alt="Sixteen EnKF particles: zeros, except one that looks like a six."><p><strong class="ms-m-enkf">EnKF</strong> mostly 0</p></div>
+<div><img src="assets/img/mnist-sir.webp" width="450" height="450" loading="lazy" alt="Sixteen SIR particles, all of them twos."><p><strong class="ms-m-sir">SIR</strong> only 2</p></div>
+<div><img src="assets/img/mnist-ot.webp" width="450" height="450" loading="lazy" alt="Sixteen OTF particles: mostly zeros, twos, threes, and eights."><p><strong class="ms-m-ot">OTF</strong> mostly 0, 2, 3, 8</p></div>
+</div>
+<figcaption><strong>Figure 3.</strong> Sixteen random particles from each filter after the last of 15 observations. The red square is the 3 × 3 window seen at one step.</figcaption>
+</figure>
+```
+
+:::
+
+::: {.ms-result}
+
+::: {.ms-result-text}
+### A robot policy in one step
+
+The same transport maps can drive a robot. Trained on 206 human demonstrations, the optimal transport (OT) policy pushes a [T-shaped]{.nowrap} block onto its target. It computes each short sequence of moves with one evaluation of a 0.23-million-parameter network; Diffusion Policy uses 100 evaluations of a 65.8-million-parameter network. Their mean scores are 0.943 and 0.915.
+
+[Paper](https://arxiv.org/abs/2611.19815)[Code](https://github.com/Mohd9485/transport-policies)
+:::
+
+```{=html}
+<figure>
+```
+
+{{< include assets/figures/_pusht.qmd >}}
+
+```{=html}
+<figcaption><strong>Figure 4.</strong> Top: one completed test episode of the OT policy, redrawn from its recording; the robot is the dot. Bottom: mean score over 1,500 episodes against time per episode, with standard errors. Filled points are policies proposed in the paper.</figcaption>
+</figure>
+```
+
+:::
+
+:::
+
+:::
 
 ::: {.ms-main}
 
@@ -67,17 +158,8 @@ listing:
 <dt>Resume</dt>
 <dd><a href="assets/resume.pdf">PDF</a></dd>
 </dl>
-<p class="ms-links-row"><a href="https://github.com/Mohd9485">GitHub</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://orcid.org/0009-0006-0433-9230">ORCID</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://www.linkedin.com/in/mohammad-al-jarrah-69b056134">LinkedIn</a></p>
+<p class="ms-links-row"><a href="https://github.com/Mohd9485">GitHub</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://www.linkedin.com/in/mohammad-al-jarrah-69b056134">LinkedIn</a></p>
 ```
-
-## Interests
-
-::: {.ms-interests}
-Nonlinear filtering\
-Optimal transport\
-Generative models\
-Uncertainty quantification
-:::
 
 :::
 
@@ -89,7 +171,7 @@ Uncertainty quantification
 [Full bio](bio.qmd)
 :::
 
-My research combines optimal transport (OT) with generative models to build filters that move samples from the prior to the posterior instead of reweighting them, so they stay accurate when uncertainty is multimodal and high-dimensional. My work appears at ICML, CDC, L4DC, and IEEE Control Systems Letters, and my CDC 2024 paper received the Outstanding Student Paper Award. In 2025, I applied these filters to financial modeling as a Machine Learning Research Ph.D. Intern at Morgan Stanley. I am on the job market for postdoctoral, faculty, and industry research positions.
+My research combines optimal transport (OT) with generative models to build filters that move samples from the prior to the posterior instead of reweighting them, so they stay accurate when uncertainty is multimodal and high-dimensional. My work appears at ICML, CDC, L4DC, and IEEE Control Systems Letters, and my CDC 2024 paper received the Outstanding Student Paper Award. In 2025, I applied these filters to financial modeling as a Machine Learning Research Ph.D. Intern at Morgan Stanley.
 
 ::: {.ms-head}
 ## Honors
@@ -104,33 +186,6 @@ My research combines optimal transport (OT) with generative models to build filt
 <li class="news-item"><span class="news-date">2024</span><span class="news-text">Sarchin Fellowship, UW</span></li>
 <li class="news-item"><span class="news-date">2018–2020</span><span class="news-text">Geda and Phil Condit Endowed Fellowship, UW (first recipient)</span></li>
 <li class="news-item"><span class="news-date">2018</span><span class="news-text">First in class (1st of 47), B.S. in Aeronautical Engineering, Jordan University of Science and Technology (JUST)</span></li>
-</ul>
-```
-
-::: {.ms-head}
-## Education
-:::
-
-```{=html}
-<ul class="news-list honors-list">
-<li class="news-item"><span class="news-date">2027</span><span class="news-text">Ph.D., Aeronautics &amp; Astronautics, University of Washington (expected June 2027); co-advised by Amirhossein Taghvaei and Bamdad Hosseini</span></li>
-<li class="news-item"><span class="news-date">2027</span><span class="news-text">M.Sc., Applied Mathematics (concurrent), University of Washington (expected June 2027)</span></li>
-<li class="news-item"><span class="news-date">2020</span><span class="news-text">M.S., Aeronautics &amp; Astronautics, University of Washington; control theory</span></li>
-<li class="news-item"><span class="news-date">2018</span><span class="news-text">B.S., Aeronautical Engineering, Jordan University of Science and Technology, Irbid, Jordan; first in class (1st of 47)</span></li>
-</ul>
-```
-
-::: {.ms-head}
-## Experience
-:::
-
-```{=html}
-<ul class="news-list honors-list">
-<li class="news-item"><span class="news-date">2026</span><span class="news-text">Predoctoral Instructor, AE 598, University of Washington: designed and taught a graduate course on machine learning, deep learning, and generative AI to over 140 students</span></li>
-<li class="news-item"><span class="news-date">2025</span><span class="news-text">Machine Learning Research Ph.D. Intern, Morgan Stanley, New York, NY: generative-model-based filters for financial modeling</span></li>
-<li class="news-item"><span class="news-date">2022–now</span><span class="news-text">Research Assistant, University of Washington</span></li>
-<li class="news-item"><span class="news-date">2020–2021</span><span class="news-text">Research Engineer, University of Washington</span></li>
-<li class="news-item"><span class="news-date">2012–2018</span><span class="news-text">Candidate Officer, Royal Jordanian Air Force (during the B.S.)</span></li>
 </ul>
 ```
 
@@ -151,6 +206,36 @@ My research combines optimal transport (OT) with generative models to build filt
 
 ::: {#latest-news}
 :::
+
+::: {.ms-head}
+## Experience
+
+[Teaching](teaching.qmd)
+:::
+
+```{=html}
+<ul class="news-list honors-list">
+<li class="news-item"><span class="news-date">2027</span><span class="news-text">Teaching Assistant, AE 510, University of Washington: graduate course on linear systems theory (winter quarter)</span></li>
+<li class="news-item"><span class="news-date">2026</span><span class="news-text">Predoctoral Instructor, AE 598, University of Washington: designed and taught a graduate course on machine learning, deep learning, and generative AI to over 140 students</span></li>
+<li class="news-item"><span class="news-date">2025</span><span class="news-text">Machine Learning Research Ph.D. Intern, Morgan Stanley, New York, NY: generative-model-based filters for financial modeling</span></li>
+<li class="news-item"><span class="news-date">2022–now</span><span class="news-text">Research Assistant, University of Washington</span></li>
+<li class="news-item"><span class="news-date">2020–2021</span><span class="news-text">Research Engineer, University of Washington</span></li>
+<li class="news-item"><span class="news-date">2012–2018</span><span class="news-text">Candidate Officer, Royal Jordanian Air Force (during the B.S.)</span></li>
+</ul>
+```
+
+::: {.ms-head}
+## Education
+:::
+
+```{=html}
+<ul class="news-list honors-list">
+<li class="news-item"><span class="news-date">Exp. 2027</span><span class="news-text">Ph.D., Aeronautics &amp; Astronautics, University of Washington; co-advised by Amirhossein Taghvaei and Bamdad Hosseini</span></li>
+<li class="news-item"><span class="news-date">Exp. 2027</span><span class="news-text">M.Sc., Applied Mathematics (concurrent), University of Washington</span></li>
+<li class="news-item"><span class="news-date">2020</span><span class="news-text">M.S., Aeronautics &amp; Astronautics, University of Washington; control theory</span></li>
+<li class="news-item"><span class="news-date">2018</span><span class="news-text">B.S., Aeronautical Engineering, Jordan University of Science and Technology, Irbid, Jordan</span></li>
+</ul>
+```
 
 :::
 

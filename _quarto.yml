@@ -10,9 +10,11 @@ project:
     - assets/fonts/OFL.txt
     - assets/js/
     - assets/img/
+    - assets/media/   # home-page video
     - assets/favicon.svg
     - assets/cv.pdf
     - assets/resume.pdf
+    - talks/*/thumb-small.webp            # pictures of the Talks page
     - talks/2026-12-prime-video/slides/   # rendered deck, published as is
     - talks/2026-12-cdc-faculty/poster/   # interactive poster, published as is
 
@@ -25,6 +27,7 @@ website:
   site-url: https://mohd9485.github.io
   favicon: assets/favicon.svg
   # Link-preview card: a capture of the home-page masthead (1200x630). Re-capture it if the masthead changes.
+  # It leaves out the job-market line, which is too small to read in a preview.
   image: assets/img/og-card.jpg
   image-alt: "Mohammad Al-Jarrah's home page: portrait, research summary, and a figure of an optimal transport map from a Gaussian prior to a bimodal posterior."
   search: false
@@ -37,11 +40,12 @@ website:
         text: Publications
       - href: talks/index.qmd
         text: Talks
+      - href: teaching.qmd
+        text: Teaching
       - href: cv.qmd
         text: CV/Resume
     # Research is added in Phase 3, when that page exists.
     # CV/Resume: one item for the CV page, which offers both PDFs (Mohammad, 2026-12-11).
-    # Teaching is off for now (Mohammad, 2026-12-10).
   page-footer:
     left: "Mohammad Al-Jarrah · Guggenheim Hall 217.12, University of Washington, Seattle, WA 98195"
     right: "Built with [Quarto](https://quarto.org)"
