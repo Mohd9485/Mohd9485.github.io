@@ -1,0 +1,5 @@
+{
+  "_note": "One color per method in every figure (light, dark). assets/theme/light.scss and dark.scss and scripts/otmap_static.py use the same values.",
+  "OT": {"light": "#8E2A33", "dark": "#EBA09B"},
+  "SIR": {"light": "#2B5F8C", "dark": "#8DB9E2"}
+}

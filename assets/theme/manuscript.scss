@@ -181,6 +181,15 @@ footer.footer .nav-footer {
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
+// Code and profile links under the lede
+.ms-intro p.ms-hero-links {
+  margin: 22px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: 0.944rem;
+}
+.ms-hero-links a { font-weight: 600; }
 .ms-figure {
   flex: 0 1 400px;
   min-width: 0;
@@ -259,6 +268,8 @@ footer.footer .nav-footer {
   border-bottom: 1px solid $ms-rule;
   padding-bottom: 10px;
 }
+.ms-head:first-child { margin: 0 0 18px; }
+.ms-head:first-child p { line-height: 1; }     // keeps the rule level with Contact's
 .ms-head h2 { border: 0; padding: 0; }
 .ms-head p { margin: 0; font-size: 0.833rem; }
 .ms-head a { color: $ms-mut; }
@@ -297,10 +308,17 @@ footer.footer .nav-footer {
 }
 .otmap-setup dd { margin: 0; }
 .otmap-setup .otmap-P { font-weight: 700; }
-.otmap-stage { aspect-ratio: 460 / 420; }
+.otmap-stage { aspect-ratio: 460 / 436; }
 .otmap-svg { display: block; width: 100%; height: auto; }
 .otmap-nojs { margin: 0; font-size: 0.806rem; color: $ms-mut; }
-.otmap-svg .om-id { fill: none; stroke: $ms-mut; stroke-opacity: 0.5; stroke-width: 1; stroke-dasharray: 3 5; }
+.otmap-svg .om-joint { fill: $ms-mut; fill-opacity: 0.5; }
+.otmap-svg .om-slice { fill: none; stroke: $ms-acc; stroke-width: 1.2; }
+.otmap-svg .om-ot-bars { fill: $ms-acc; fill-opacity: 0.45; }
+.otmap-svg .om-sir-bars { fill: $ms-sir; fill-opacity: 0.45; }
+.otmap-svg .om-exact { fill: none; stroke: $ms-ink; stroke-width: 1.2; stroke-linejoin: round; }
+.otmap-svg .om-ot-rug { fill: none; stroke: $ms-acc; stroke-width: 1.6; }
+.otmap-svg .om-sir-rug { fill: none; stroke: $ms-sir; stroke-width: 1.6; }
+.otmap-svg .om-sir { fill: $ms-sir; }
 .otmap-svg .om-guides { fill: none; stroke: $ms-mut; stroke-opacity: 0.32; stroke-width: 0.9; }
 .otmap-svg .om-prior-fill { fill: $ms-mut; fill-opacity: 0.12; }
 .otmap-svg .om-prior { fill: none; stroke: $ms-mut; stroke-width: 1.5; stroke-linejoin: round; }
@@ -314,7 +332,8 @@ footer.footer .nav-footer {
 .otmap-svg .om-label { font-family: $font-family-sans-serif; font-size: 15px; }
 .otmap-svg .om-acc { fill: $ms-acc; }
 .otmap-svg .om-mut { fill: $ms-mut; }
-.otmap-svg .om-t { font-size: 17px; }
+.otmap-svg .om-n { font-size: 14px; }
+.otmap-svg .om-halo { stroke: $ms-band; stroke-width: 4; stroke-linejoin: round; }
 .otmap-svg .om-i { font-style: italic; }
 .otmap-svg .om-m { font-size: 18px; }     // P with its subscript
 .otmap-svg .om-b { font-weight: 700; }
@@ -380,9 +399,9 @@ main.content .pub-list > li { max-width: none; }
   line-height: 1.75;
 }
 .pub-links > a,
-.pub-links > .pub-bib { margin-right: 16px; }
+.pub-links > .pub-more { margin-right: 16px; }
 .pub-links > :last-child { margin-right: 0; }
-.pub-bib summary {
+.pub-more summary {
   display: inline;
   cursor: pointer;
   color: $ms-acc;
@@ -391,10 +410,19 @@ main.content .pub-list > li { max-width: none; }
   text-underline-offset: 0.16em;
   list-style: none;
 }
-.pub-bib summary::-webkit-details-marker { display: none; }
-.pub-bib summary:focus-visible { outline: 2px solid $ms-acc; outline-offset: 2px; }
-.pub-bib { display: inline; }
-.pub-bib pre {
+.pub-more summary::-webkit-details-marker { display: none; }
+.pub-more summary:focus-visible { outline: 2px solid $ms-acc; outline-offset: 2px; }
+.pub-more { display: inline-block; } // closed: the hidden content must not break the line
+.pub-more[open] { display: inline; margin-right: 0; }
+.pub-more[open] summary { color: $ms-ink; }
+.pub p.pub-abstract {
+  margin: 8px 0 12px;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid $ms-acc;
+  max-width: 66ch;
+  line-height: 1.6;
+}
+.pub-more pre {
   margin: 8px 0 0;
   padding: 12px 14px;
   background: $ms-band;
@@ -478,6 +506,18 @@ main:has(.talk-page) .quarto-title-meta { display: none !important; }   // Quart
   border-radius: 3px;
 }
 .talk-page .talk-thumb a:focus-visible { outline: 2px solid $ms-acc; outline-offset: 3px; }
+.talk-page .talk-embed { margin: 1.75rem 0 0.75rem; aspect-ratio: 16 / 9; }   // live deck
+.talk-page .talk-embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid $ms-rule;
+  border-radius: 3px;
+}
+@media (max-width: 600px) {   // on a phone, lay the deck out at three times the width and shrink it, so its footer fits
+  .talk-page .talk-embed { overflow: hidden; }
+  .talk-page .talk-embed iframe { width: 300%; height: 300%; transform: scale(0.33333); transform-origin: 0 0; }
+}
 .talk-page .talk-actions p { font-size: 0.944rem; }
 .talk-page .talk-actions .sep { color: $ms-mut; padding: 0 6px; }
 .talk-page h2 {

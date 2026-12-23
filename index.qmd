@@ -33,17 +33,17 @@ listing:
 </div>
 </div>
 <p class="ms-lede">I design nonlinear filters, built on <em>optimal transport</em> and <em>generative models</em>, that stay accurate when uncertainty is non-Gaussian or high-dimensional.</p>
+<p class="ms-hero-links"><a href="https://github.com/Mohd9485">Code on GitHub</a><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><a href="assets/cv.pdf">CV (PDF)</a></p>
 </div>
 <figure class="ms-figure">
 <dl class="otmap-setup">
-<dt>Model</dt><dd><i>Y</i> = ½<i>X</i>² + <i>σW</i>, with <i>X</i>, <i>W</i> ~ N(0, 1)</dd>
 <dt>Goal</dt><dd>find <b class="otmap-P">P</b><sub><i>X</i>|<i>Y</i>=<i>y</i>*</sub></dd>
 </dl>
 <div class="otmap" data-otmap>
-<div class="otmap-stage"><noscript><img src="assets/img/otmap-static.svg" width="460" height="420" alt="For the model Y = X squared over 2 plus sigma W, an optimal transport map T(·, y*) carries samples of the Gaussian prior, P sub X, drawn along the bottom, to the bimodal posterior, P sub X given Y equals y*, drawn along the left side, shown at noise sigma 0.1."></noscript></div>
-<div class="otmap-controls"><noscript><p class="otmap-nojs">Static view at noise <i>σ</i> = 0.10. Turn on JavaScript to animate it.</p></noscript></div>
+<div class="otmap-stage"><noscript><img src="assets/img/otmap-static.svg" width="460" height="436" alt="For the model Y = X squared over 2 plus sigma W, at noise sigma 0.04. Top left: samples of the joint distribution of X and Y, sliced at the observed value y*; the slice is the bimodal posterior. Top right: the optimal transport map T(·, y*) carries samples of the Gaussian prior onto that slice. Bottom: 20 particles from the transport map cover both modes of the exact posterior, while sequential importance resampling (SIR) collapses onto a few particles in one mode."></noscript></div>
+<div class="otmap-controls"><noscript><p class="otmap-nojs">Static view at noise <i>σ</i> = 0.04. Turn on JavaScript to animate it.</p></noscript></div>
 </div>
-<figcaption><strong>Figure 1.</strong> An illustrative example: the optimal transport map <em>T</em> carries samples of a Gaussian prior (bottom) to a bimodal posterior (left). As the noise <em>σ</em> shrinks, the map jumps between the two modes. Related paper: <a href="https://arxiv.org/abs/2310.13886">ICML 2024</a>. <a href="assets/js/otmap.js">Code</a>.</figcaption>
+<figcaption><strong>Figure 1.</strong> Filtering is conditioning: slice the joint at the observed <em>y</em>* to get the posterior. The optimal transport (OT) map <em>T</em> moves prior samples onto that slice. Sequential importance resampling (SIR) reweights them instead, so as the noise <em>σ</em> shrinks it collapses onto a few particles in one mode. Outlines: exact posterior. A 20-particle toy example with the exact map, not a paper result. Related paper: <a href="https://arxiv.org/abs/2310.13886">ICML 2024</a>. <a href="assets/js/otmap.js">Code</a>.</figcaption>
 </figure>
 </div>
 </div>
@@ -67,7 +67,7 @@ listing:
 <dt>Resume</dt>
 <dd><a href="assets/resume.pdf">PDF</a></dd>
 </dl>
-<p class="ms-links-row"><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><span class="sep" aria-hidden="true">/</span><a href="https://github.com/Mohd9485">GitHub</a><span class="sep" aria-hidden="true">/</span><a href="https://orcid.org/0009-0006-0433-9230">ORCID</a><span class="sep" aria-hidden="true">/</span><a href="https://www.linkedin.com/in/mohammad-al-jarrah-69b056134">LinkedIn</a></p>
+<p class="ms-links-row"><a href="https://github.com/Mohd9485">GitHub</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://orcid.org/0009-0006-0433-9230">ORCID</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://www.linkedin.com/in/mohammad-al-jarrah-69b056134">LinkedIn</a></p>
 ```
 
 ## Interests
@@ -83,13 +83,13 @@ Uncertainty quantification
 
 ::: {.ms-col}
 
+::: {.ms-head}
 ## About
 
-I am a Ph.D. candidate in the William E. Boeing Department of Aeronautics and Astronautics at the University of Washington (UW), co-advised by Amirhossein Taghvaei and Bamdad Hosseini. I began my Ph.D. in January 2023 and am completing a concurrent M.Sc. in Applied Mathematics. I also hold an M.S. in Aeronautics and Astronautics from the same department (2020), with a focus on control theory. I earned my B.S. in Aeronautical Engineering from the Jordan University of Science and Technology in 2018, graduating first in my class of 47 while serving as a candidate officer in the Royal Jordanian Air Force, and came to UW that year as the first recipient of the Geda and Phil Condit Endowed Fellowship.
+[Full bio](bio.qmd)
+:::
 
-Autonomous aerospace systems act on estimates of their state drawn from noisy, incomplete measurements. My research develops transport-based algorithms for nonlinear filtering and data assimilation (DA), the tools that produce these estimates and quantify their uncertainty. The celebrated Kalman filter (KF) assumes linear dynamics and Gaussian noise, and particle filters, which avoid those assumptions, suffer from weight degeneracy in high dimensions. I combine the theory of optimal transport (OT) with deep generative models to build filters that move samples from the prior to the posterior instead of reweighting them, so they stay accurate when uncertainty is multimodal and scale to high-dimensional states, in a mathematically principled manner. I have extended these tools to conditional sampling and to imitation learning in robotics.
-
-I have published at leading venues in machine learning and control, including the International Conference on Machine Learning (ICML), the IEEE Conference on Decision and Control (CDC), the Learning for Dynamics and Control Conference (L4DC), and IEEE Control Systems Letters; my CDC 2024 paper received the Outstanding Student Paper Award. In summer 2025, I was a Machine Learning Research Ph.D. Intern at Morgan Stanley in New York, where I applied generative-model-based filters to financial modeling. In 2026, I designed and taught AE 598, a graduate course on machine learning, deep learning, and generative AI, to more than 140 students in a professional master's program. I aim to advance the intersection of machine learning, generative models, optimal transport, and control through theory-driven computational research.
+My research combines optimal transport (OT) with generative models to build filters that move samples from the prior to the posterior instead of reweighting them, so they stay accurate when uncertainty is multimodal and high-dimensional. My work appears at ICML, CDC, L4DC, and IEEE Control Systems Letters, and my CDC 2024 paper received the Outstanding Student Paper Award. In 2025, I applied these filters to financial modeling as a Machine Learning Research Ph.D. Intern at Morgan Stanley. I am on the job market for postdoctoral, faculty, and industry research positions.
 
 ::: {.ms-head}
 ## Honors
@@ -104,6 +104,33 @@ I have published at leading venues in machine learning and control, including th
 <li class="news-item"><span class="news-date">2024</span><span class="news-text">Sarchin Fellowship, UW</span></li>
 <li class="news-item"><span class="news-date">2018–2020</span><span class="news-text">Geda and Phil Condit Endowed Fellowship, UW (first recipient)</span></li>
 <li class="news-item"><span class="news-date">2018</span><span class="news-text">First in class (1st of 47), B.S. in Aeronautical Engineering, Jordan University of Science and Technology (JUST)</span></li>
+</ul>
+```
+
+::: {.ms-head}
+## Education
+:::
+
+```{=html}
+<ul class="news-list honors-list">
+<li class="news-item"><span class="news-date">2027</span><span class="news-text">Ph.D., Aeronautics &amp; Astronautics, University of Washington (expected June 2027); co-advised by Amirhossein Taghvaei and Bamdad Hosseini</span></li>
+<li class="news-item"><span class="news-date">2027</span><span class="news-text">M.Sc., Applied Mathematics (concurrent), University of Washington (expected June 2027)</span></li>
+<li class="news-item"><span class="news-date">2020</span><span class="news-text">M.S., Aeronautics &amp; Astronautics, University of Washington; control theory</span></li>
+<li class="news-item"><span class="news-date">2018</span><span class="news-text">B.S., Aeronautical Engineering, Jordan University of Science and Technology, Irbid, Jordan; first in class (1st of 47)</span></li>
+</ul>
+```
+
+::: {.ms-head}
+## Experience
+:::
+
+```{=html}
+<ul class="news-list honors-list">
+<li class="news-item"><span class="news-date">2026</span><span class="news-text">Predoctoral Instructor, AE 598, University of Washington: designed and taught a graduate course on machine learning, deep learning, and generative AI to over 140 students</span></li>
+<li class="news-item"><span class="news-date">2025</span><span class="news-text">Machine Learning Research Ph.D. Intern, Morgan Stanley, New York, NY: generative-model-based filters for financial modeling</span></li>
+<li class="news-item"><span class="news-date">2022–now</span><span class="news-text">Research Assistant, University of Washington</span></li>
+<li class="news-item"><span class="news-date">2020–2021</span><span class="news-text">Research Engineer, University of Washington</span></li>
+<li class="news-item"><span class="news-date">2012–2018</span><span class="news-text">Candidate Officer, Royal Jordanian Air Force (during the B.S.)</span></li>
 </ul>
 ```
 
