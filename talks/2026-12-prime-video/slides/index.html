@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="prime-video-talk_files/libs/clipboard/clipboard.min.js"></script>
+<script src="prime-video-talk_files/libs/quarto-html/tabby.min.js"></script>
+<script src="prime-video-talk_files/libs/quarto-html/popper.min.js"></script>
+<script src="prime-video-talk_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="prime-video-talk_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="prime-video-talk_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="prime-video-talk_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.9">
+
+  <meta name="author" content="Mohammad Al-Jarrah">
+  <title>Generative Models for Sequential Inference</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="prime-video-talk_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="prime-video-talk_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="prime-video-talk_files/libs/revealjs/dist/theme/quarto-3de7dc4d1e3e23a517103a4788bef225.css">
+  <link href="prime-video-talk_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="prime-video-talk_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="prime-video-talk_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="prime-video-talk_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="section" class="slide level2 titleslide" data-state="titlestate">
+<h2></h2>
+<div class="hidden">
+<p><span class="math display">\[
+\definecolor{boldblue}{rgb}{0.078,0.431,0.706}
+\definecolor{brickred}{rgb}{0.769,0.333,0}
+\definecolor{ystar}{rgb}{0.769,0.333,0}
+\newcommand{\ys}{{\color{ystar}{\boldsymbol{y}}}}
+\newcommand{\argmin}{\mathop{\mathrm{arg\,min}}}
+\newcommand{\alert}[1]{{\color{boldblue}{#1}}}
+\newcommand{\alertb}[1]{{\color{brickred}{#1}}}
+\newcommand{\half}{\tfrac{1}{2}}
+\newcommand{\Expect}{\mathbb{E}}
+\newcommand{\Id}{\mathrm{Id}}
+\]</span></p>
+</div>
+<div class="ttitle">
+<p>Generative Models for Sequential Inference:<br>Learning Bayes’ Law with Triangular Transport</p>
+</div>
+<div class="tsub">
+<p>Presented to the Prime Video team, Amazon</p>
+</div>
+<div class="tauthor">
+<p>Mohammad Al-Jarrah</p>
+</div>
+<div class="tinst">
+<p>Department of Aeronautics &amp; Astronautics<br>Department of Applied Mathematics<br>University of Washington, Seattle</p>
+</div>
+<div class="tdate">
+<p>2026</p>
+</div>
+<p><img data-src="figs/W-Logo_Purple_RGB.png" class="tlogo" width="140"></p>
+</section>
+<section id="research-overview-interplay-of-filtering-and-generative-models" class="slide level2">
+<h2>Research overview <span class="sub">Interplay of filtering and generative models</span></h2>
+<div class="figrow">
+<p><img data-src="figs/averaging_trap_sports.png" height="270"></p>
+<p><img data-src="figs/averaging_trap_viewer.png" height="270"></p>
+</div>
+<div class="center small">
+<p>Two hypotheses fit the data; their average (<span style="color:#d62728">×</span>) never happens: <span class="alertb">the averaging trap</span></p>
+</div>
+<div class="trio">
+<div class="panel fragment" data-fragment-index="1">
+<p><span class="ptitle">Classical filters</span></p>
+<ul>
+<li>model-based</li>
+<li>uni-modal uncertainty</li>
+<li>not scalable to high-dimensional multi‑modal problems</li>
+</ul>
+</div>
+<div class="mid fragment" data-fragment-index="3">
+<p>Our research</p>
+<p><span class="dbl"><svg viewbox="0 0 360 24" aria-label="double arrow"><line x1="16" y1="12" x2="344" y2="12" stroke="#232F3E" stroke-width="3.5"></line><polygon points="0,12 18,3 18,21" fill="#232F3E"></polygon><polygon points="360,12 342,3 342,21" fill="#232F3E"></polygon></svg></span></p>
+<p>Conditional OT</p>
+</div>
+<div class="panel red fragment" data-fragment-index="2">
+<p><span class="ptitle">Generative models</span></p>
+<ul>
+<li>data-driven</li>
+<li>multi-modal uncertainty</li>
+<li>scalable to high dimensions</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="why-this-matters-for-prime-video-three-questions-with-the-same-structure" class="slide level2">
+<h2>Why this matters for Prime Video <span class="sub">Three questions with the same structure</span></h2>
+<div class="cards">
+<div class="card">
+<p><span class="icon">📱</span> <span class="q">Which clip should come next?</span></p>
+<p><span class="alert">hidden:</span> taste and intent now</p>
+<p><span class="alert">signals:</span> watch time, like, dislike, share</p>
+<p><span class="alert">answers:</span> one account, <em>several</em> viewers</p>
+</div>
+<div class="card fragment" data-fragment-index="1">
+<p><span class="icon">🏀</span> <span class="q">Where will the ball handler go?</span></p>
+<p><span class="alert">hidden:</span> the ball handler’s intent</p>
+<p><span class="alert">signals:</span> player and ball tracking</p>
+<p><span class="alert">answers:</span> drive left <em>or</em> right</p>
+</div>
+<div class="card fragment" data-fragment-index="2">
+<p><span class="icon">📶</span> <span class="q">How much bandwidth in the next 10 s?</span></p>
+<p><span class="alert">hidden:</span> the network state</p>
+<p><span class="alert">signals:</span> segment download times, buffer</p>
+<p><span class="alert">answers:</span> steady <em>or</em> a sudden drop</p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><br><span class="newP">Same structure:</span> a hidden state, noisy signals arriving over time, a decision needed <em>now</em>, and more than one plausible answer</p>
+</div>
+<div class="fragment" data-fragment-index="4">
+<div class="block" style="margin-top:40px;">
+<p>This talk: learn Bayes’ law from data with a transport map, and <span class="alert">sample</span> the posterior instead of averaging it</p>
+</div>
+</div>
+</section>
+<section id="research-overview-highlights" class="slide level2">
+<h2>Research overview <span class="sub">Highlights</span></h2>
+<div class="compact" style="font-size:0.88em">
+<p><span class="newP">Foundations:</span> conditioning as an optimal transport problem</p>
+<ul>
+<li>Optimal transport particle filters <span class="alertb">(CDC 2023)</span></li>
+<li>Nonlinear filtering with Brenier optimal transport maps <span class="alertb">(ICML 2024)</span></li>
+<li>Optimal transport and filtering on Riemannian manifolds <span class="alertb">(L-CSS 2023)</span></li>
+</ul>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Making conditioning fast and data-driven:</span></p>
+<ul>
+<li>Data-driven filters from logged trajectories <span class="alertb">(CDC 2024, outstanding student paper award)</span></li>
+<li>Fast filtering with amortized transport maps <span class="alertb">(L-CSS 2025)</span></li>
+<li>Statistical error analysis <span class="alertb">(SIAM, under review)</span></li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p><span class="newP">Connecting to modern generative AI:</span></p>
+<ul>
+<li>OT vs flow matching, stochastic interpolants, Schrödinger bridges <span class="alertb">(L-CSS 2026)</span></li>
+<li>Imitation learning: policies as conditional transport maps <span class="alertb">(L4DC, under review)</span></li>
+<li>Conditional Wasserstein autoencoders for high-dimensional data <span class="alertb">(CDC 2026)</span></li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="3">
+<div class="block">
+<p>One idea throughout: <span class="alert">learn Bayes’ law from samples with a transport map</span></p>
+</div>
+</div>
+</div>
+</section>
+<section id="outline" class="slide level2 outline" data-visibility="uncounted">
+<h2>Outline</h2>
+<ul>
+<li><span class="li">Foundations</span>
+<ul>
+<li><span class="li">Bayes’ law and its fundamental challenges</span></li>
+<li><span class="li off">Conditioning with optimal transport maps</span></li>
+</ul></li>
+<li><span class="li off">Filtering with optimal transport</span>
+<ul>
+<li><span class="li off">Optimal transport filter</span></li>
+<li><span class="li off">Fast and data-driven filters</span></li>
+<li><span class="li off">Comparison to other generative models</span></li>
+</ul></li>
+<li><span class="li off">Beyond filtering: policies and reconstruction</span></li>
+<li><span class="li off">Connections to Prime Video</span>
+<ul>
+<li><span class="li off">Clips feed</span></li>
+<li><span class="li off">Implementation</span></li>
+<li><span class="li off">Live sports and other problems</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="data-driven-implementation-of-bayes-law" class="slide level2">
+<h2>Data-driven implementation of Bayes’ law</h2>
+<p><span class="newP">Problem:</span></p>
+<ul>
+<li>Hidden state <span class="math inline">\(X\)</span>, noisy observation <span class="math inline">\(Y\)</span></li>
+<li>What is the conditional probability distribution of <span class="math inline">\(X\)</span> given <span class="math inline">\(Y\)</span>? <span class="alertb">(posterior)</span></li>
+</ul>
+<div class="fragment center" data-fragment-index="1">
+<p><span class="math inline">\(\alert{\textbf{Bayes' law:}}\quad P_{X|Y}= \dfrac{P_XP_{Y|X}}{P_Y}\)</span></p>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p><span class="newP">Data-driven setting:</span></p>
+<ul>
+<li><span class="math inline">\(P_{X,Y}\)</span> is not available.</li>
+</ul>
+<div class="block">
+<p><span class="math display">\[
+\begin{aligned}
+\alert{\textbf{Given:}}&amp;\quad (X^i,Y^i)_{i=1}^N \overset{\scriptscriptstyle\mathrm{i.i.d.}}{\sim} P_{X,Y}\\
+\alert{\textbf{Goal:}}&amp;\quad \text{generate samples from } P_{X|Y=y}\text{ for any } y
+\end{aligned}
+\]</span></p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="3" style="margin-top:28px;">
+<p><span class="newP">Conditional generative modeling:</span> same task as prompt <span class="math inline">\(\rightarrow\)</span> image</p>
+</div>
+</section>
+<section id="limitations-of-the-existing-solutions-ensemble-kalman-filter-enkf" class="slide level2">
+<h2>Limitations of the existing solutions <span class="sub">Ensemble Kalman filter (EnKF)</span></h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="newP">Setup:</span></p>
+<ul>
+<li><span class="math inline">\(X \sim \mathcal N(0,1)\)</span></li>
+<li><span class="math inline">\(Y = \frac{1}{2}X^2 + \sigma W\)</span></li>
+<li><span class="math inline">\(P_{X|Y=1} = \,?\)</span></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">EnKF:</span></p>
+<ul>
+<li><span class="math inline">\((X^i,Y^i)\sim P_{X,Y}\)</span></li>
+<li><span class="li fragment" data-fragment-index="2">fit a Gaussian</span></li>
+<li><span class="li fragment" data-fragment-index="3">conditioning formula for Gaussians</span></li>
+</ul>
+</div>
+</div></div>
+<div id="cv-enkf" class="cvfig">
+
+</div>
+<div class="fragment center" data-fragment-index="4">
+<p>Fast, but <span class="alert">Gaussian</span>: one mode <em>between</em> the two true modes</p>
+</div>
+<div class="cite">
+<p>G. Evensen, “Data Assimilation: The Ensemble Kalman Filter”, Springer, 2006<br>
+S. Reich, “A dynamical systems framework for intermittent data assimilation”, BIT Numerical Mathematics, 2011<br>
+E. Calvello, S. Reich, and A. M. Stuart, “Ensemble Kalman methods: a mean field perspective”, arXiv, 2022</p>
+</div>
+</section>
+<section id="limitations-of-the-existing-solutions-importance-sampling-is-particle-filter" class="slide level2">
+<h2>Limitations of the existing solutions <span class="sub">Importance sampling (IS) particle filter</span></h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p><span class="newP">Example:</span></p>
+<ul>
+<li><span class="math inline">\(X \sim \mathcal N(0,1)\)</span></li>
+<li><span class="math inline">\(Y = \frac{1}{2}X^2 + \sigma W\)</span></li>
+<li><span class="math inline">\(P_{X|Y=1} = \,?\)</span></li>
+</ul>
+</div><div class="column" style="width:60%;">
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Importance sampling (IS):</span></p>
+<ul>
+<li><span class="math inline">\(X^i \overset{\scriptscriptstyle\mathrm{i.i.d.}}{\sim} \mathcal N(0,1)\)</span></li>
+<li><span class="li fragment" data-fragment-index="2"><span class="math inline">\(w^i \propto P_{Y=1|X=X^i}\)</span></span></li>
+<li><span class="li fragment" data-fragment-index="3"><span class="math inline">\(P_{X|Y=1} \approx \sum_{i=1}^N w^i \delta_{X^i}\)</span></span></li>
+</ul>
+</div>
+</div></div>
+<div id="cv-is" class="cvfig">
+
+</div>
+<div class="fragment center" data-fragment-index="4">
+<p>small noise regime: <span class="math inline">\(\sigma \to 0\)</span></p>
+</div>
+<div class="fragment" data-fragment-index="5">
+<div class="block">
+<p>Weight degeneracy <span class="math inline">\(\;\Longrightarrow\;\)</span> <span class="alert">curse of dimensionality</span></p>
+</div>
+</div>
+<div class="cite">
+<p>P. Del Moral, A. Guionnet, “On the stability of interacting processes with applications to filtering and genetic algorithms”, Ann. Inst. H. Poincaré Probab. Statist., 2001<br>
+P. Bickel, B. Li, and T. Bengtsson, “Sharp failure rates for the bootstrap particle filter in high dimensions”, IMS Collections, 2008<br>
+P. Rebeschini and R. Van Handel, “Can local particle filters beat the curse of dimensionality?”, Annals of Applied Probability, 2015</p>
+</div>
+</section>
+<section id="outline-1" class="slide level2 outline" data-visibility="uncounted">
+<h2>Outline</h2>
+<ul>
+<li><span class="li">Foundations</span>
+<ul>
+<li><span class="li off">Bayes’ law and its fundamental challenges</span></li>
+<li><span class="li">Conditioning with optimal transport maps</span></li>
+</ul></li>
+<li><span class="li off">Filtering with optimal transport</span></li>
+<li><span class="li off">Beyond filtering: policies and reconstruction</span></li>
+<li><span class="li off">Connections to Prime Video</span>
+<ul>
+<li><span class="li off">Clips feed</span></li>
+<li><span class="li off">Implementation</span></li>
+<li><span class="li off">Live sports and other problems</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="conditioning-with-transport-maps" class="slide level2">
+<h2>Conditioning with transport maps</h2>
+<div id="cv-condflow" class="cvfig">
+
+</div>
+<p><span class="math display">\[
+X^i \sim P_X ~\longrightarrow ~T(X^i,y) \sim P_{X|Y=y}
+\]</span></p>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Example:</span></p>
+<ul>
+<li><span class="math inline">\(Y=X\)</span>: <span class="math inline">\(\;T(x,y) = y\)</span></li>
+<li><span class="li fragment" data-fragment-index="2">jointly Gaussian <span class="math inline">\((X,Y)\)</span>: <span class="math inline">\(\;X \mapsto X + K(y-Y)\)</span> <span class="alertb"><span class="math inline">\(\rightarrow\)</span> EnKF</span></span></li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><span class="newP">Questions:</span></p>
+<ul>
+<li><span class="li fragment" data-fragment-index="4">does the map exist?</span></li>
+<li><span class="li fragment" data-fragment-index="5">how to find it?</span></li>
+</ul>
+</div>
+</section>
+<section id="background-on-optimal-transportation-theory-monge-problem-and-breniers-result" class="slide level2">
+<h2>Background on optimal transportation theory <span class="sub">Monge problem and Brenier’s result</span></h2>
+<div class="columns">
+<div class="column" style="width:47%;">
+<p><br></p>
+<ul>
+<li><span class="math inline">\(U \sim P_U\)</span>, <span class="math inline">\(\;V \sim P_V\)</span></li>
+<li><span class="li fragment" data-fragment-index="1">find <span class="math inline">\(T\)</span> with <span class="math inline">\(T_{\#} P_U = P_V\)</span> <span class="alertb">(many such maps)</span></span></li>
+<li><span class="li fragment" data-fragment-index="2">minimal cost <span class="math inline">\(\mathbb E\|T(U)-U\|^2\)</span> <span class="alertb">(particles never collide)</span></span></li>
+</ul>
+</div><div class="column" style="width:53%;">
+<div id="cv-monge" class="cvfig">
+
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="3">
+<p><span class="newP">Questions:</span></p>
+<ul>
+<li><span class="li fragment" data-fragment-index="4">Does it exist? <span class="alertb">Yes, if <span class="math inline">\(P_U\)</span> has a density (Brenier)</span></span></li>
+<li><span class="li fragment" data-fragment-index="5">How to find it? <span class="alertb">semi-dual Kantorovich problem</span> <span class="math inline">\(\displaystyle\quad\max_{f } \min_{T}\,\mathbb E\left[ \tfrac{1}{2}\| T(U)-U\|^2 -  f(T(U)) + f(V)\right]\)</span></span></li>
+</ul>
+</div>
+<div class="cite">
+<p>A. Vardhan Makkuva, A. Taghvaei, J. D. Lee, S. Oh, “Optimal transport mapping via input convex neural networks”, ICML, 2020</p>
+</div>
+</section>
+<section id="conditioning-with-optimal-transport-map-illustrative-example-keep-y-move-x" class="slide level2">
+<h2>Conditioning with optimal transport map <span class="sub">Illustrative example: keep <span class="math inline">\(y\)</span>, move <span class="math inline">\(x\)</span></span></h2>
+<div class="s10model small">
+<p><span class="newP">Model:</span> <span class="math inline">\(X \sim \mathcal N(0,1)\)</span>, <span class="math inline">\(\;\color{black}{Y} = \tfrac12 X^2 + \sigma W\)</span>, <span class="math inline">\(\;\)</span>observe <span class="math inline">\(\color{black}{Y} = \ys\)</span> <span class="math inline">\(\qquad\)</span> <span class="newP">Goal:</span> prior samples <span class="math inline">\(\to\)</span> posterior samples</p>
+</div>
+<div class="columns">
+<div class="column small s10steps" style="width:37%;">
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Step 1 (a <span class="math inline">\(\to\)</span> b):</span> <span class="math display">\[
+\begin{aligned}
+G(x,y) &amp;= \big(T(x,y),\,y\big)\\
+G_\#(P_X \otimes P_Y) &amp;= P_{X,Y}
+\end{aligned}
+\]</span></p>
+</div>
+<div>
+<div class="fragment" data-fragment-index="2">
+<p><span class="newP">Step 2 (c, d):</span> slice <span class="math display">\[
+\begin{aligned}
+\color{black}{Y} &amp;= \ys\\
+T(\cdot,\ys)_\# P_X &amp;= P_{X|\color{black}{Y}=\ys}
+\end{aligned}
+\]</span></p>
+</div>
+<div class="fragment" data-fragment-index="3">
+<div class="block s10box">
+<p>Smaller <span class="math inline">\(\sigma\)</span>: the map <span class="alert">jumps</span>;<br>
+no weights <span class="math inline">\(\;\Longrightarrow\;\)</span> <span style="color:#c62828">no degeneracy</span></p>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:63%;">
+<div id="cv-keyidea" class="cvfig">
+
+</div>
+</div></div>
+<div class="cite low">
+<p>A. Taghvaei, B. Hosseini, “An optimal transport formulation of Bayes’ law for nonlinear filtering algorithms”, IEEE CDC, 2022<br>
+M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei, “Nonlinear Filtering with Brenier Optimal Transport Maps”, ICML, 2024</p>
+</div>
+</section>
+<section id="conditioning-with-optimal-transport-map-samples-of-p_x-otimes-p_y-shuffle-the-data" class="slide level2">
+<h2>Conditioning with optimal transport map <span class="sub">Samples of <span class="math inline">\(P_X \otimes P_Y\)</span>: shuffle the data</span></h2>
+<div class="columns">
+<div class="column small" style="width:30%;">
+<p><span class="newP">1. Joint samples:</span> <span class="math display">\[(X^i,Y^i)\sim P_{X,Y}\]</span></p>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">2. Shuffle <span class="math inline">\(x\)</span>, keep <span class="math inline">\(y\)</span>:</span> <span class="math display">\[\bar X^i = X^{\tau(i)}\]</span></p>
+<p><span class="newP">3. Independent coupling:</span> <span class="math display">\[(\bar X^i,Y^i)\sim P_X\otimes P_Y\]</span></p>
+</div>
+<div class="fragment" data-fragment-index="2">
+<div class="block">
+<p><span class="math inline">\(G\)</span> undoes the shuffle: keep <span class="math inline">\(y\)</span>, move <span class="math inline">\(x\)</span></p>
+</div>
+</div>
+</div><div class="column" style="width:70%;">
+<div id="cv-shuffle" class="cvfig">
+
+</div>
+</div></div>
+<div class="cite">
+<p>M. Al-Jarrah, B. Hosseini, A. Taghvaei, “Optimal transport particle filters”, IEEE CDC, 2023<br>
+M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei, “Nonlinear Filtering with Brenier Optimal Transport Maps”, ICML, 2024</p>
+</div>
+</section>
+<section id="why-transport-enkf-sir-and-transport-on-the-same-problem" class="slide level2">
+<h2>Why transport? <span class="sub">EnKF, SIR, and transport on the same problem</span></h2>
+<div class="fragment" data-fragment-index="1">
+
+</div>
+<div id="cv-lanes" class="cvfig" style="margin-top:10px;">
+
+</div>
+</section>
+<section id="conditioning-with-optimal-transport-map-variational-formulation-of-bayes-law" class="slide level2">
+<h2>Conditioning with optimal transport map <span class="sub">Variational formulation of Bayes’ law</span></h2>
+<p><span class="math display">\[
+\begin{aligned}
+\alert{\textbf{Bayes' law:}}\quad P_{X|Y} &amp;= \frac{P_XP_{Y|X}}{P_Y}
+\end{aligned}
+\]</span></p>
+<div class="fragment center" data-fragment-index="1">
+<p><span class="math inline">\(\phantom{\alert{\textbf{Bayes' law:}}\quad P_{X|Y}} = \alertb{T}(\cdot, Y)_\# P_X\)</span></p>
+</div>
+<div class="fragment" data-fragment-index="2">
+<div class="tbox">
+<p>Conditional semi-dual Kantorovich formulation: <span class="math display">\[
+\max_{f } \,\min_T\, \mathbb E \left[ \frac{1}{2}\|T(\bar X,Y)-\bar X \|^2 - f(T(\bar X,Y),Y) +  f(X,Y) \right]
+\]</span></p>
+<div class="center dim small">
+<p><span class="math inline">\(\bar X\)</span>: shuffled copy of <span class="math inline">\(X\)</span></p>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><span class="newP">Computational properties:</span></p>
+<ul>
+<li>Only samples <span class="math inline">\((X^i,Y^i) \sim P_{X,Y}\)</span> (data-driven)</li>
+<li><span class="li fragment" data-fragment-index="4">quadratic <span class="math inline">\(f\)</span> <span class="math inline">\(\;\Longrightarrow\;\)</span> EnKF map <span class="math inline">\(X + K(y-Y)\)</span> <span class="alertb">(generalizes the EnKF)</span></span></li>
+<li><span class="li fragment" data-fragment-index="5">neural networks + stochastic optimization</span></li>
+</ul>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei, “Nonlinear Filtering with Brenier Optimal Transport Maps”, ICML, 2024<br>
+B. Hosseini, A. Hsu, A. Taghvaei, “Conditional Optimal Transport on Function Spaces”, SIAM/ASA Journal on Uncertainty Quantification, 2025</p>
+</div>
+</section>
+<section id="conditioning-with-optimal-transport-map-connection-to-gans" class="slide level2 spaced">
+<h2>Conditioning with optimal transport map <span class="sub">Connection to GANs</span></h2>
+<p><span class="math display">\[
+\max_{f } \,\min_T\, \mathbb E \left[ \frac{1}{2}\|T(\bar X,Y)-\bar X \|^2 - f(T(\bar X,Y),Y) +  f(X,Y) \right]
+\]</span></p>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Flavor of a GAN:</span> <span class="math inline">\(T\)</span> plays the <span class="alert">generator</span>, <span class="math inline">\(f\)</span> plays the <span class="alert">discriminator</span></p>
+</div>
+<div class="fragment pc s14list" data-fragment-index="2">
+<p><span class="newP">But with structure from OT theory:</span></p>
+<ul>
+<li><span class="li pro"><span class="alert">Existence and uniqueness</span> of the optimal pair <span class="math inline">\((f^\dagger,T^\dagger)\)</span> <span class="alertb">(Brenier)</span></span></li>
+<li><span class="li pro fragment" data-fragment-index="3"><span class="math inline">\(f\)</span> and <span class="math inline">\(T\)</span> are <span class="alert">linked</span>: <span class="math inline">\(\;T(x,y)=\argmin_z \big[\tfrac{1}{2}\|z-x\|^2-f(z,y)\big]\)</span></span></li>
+<li><span class="li pro fragment" data-fragment-index="4">outer problem in <span class="math inline">\(f\)</span>: <span class="alert">concave</span> maximization</span></li>
+<li><span class="li pro fragment" data-fragment-index="5">inner problem in <span class="math inline">\(T\)</span>: <span class="alert">convex</span> when <span class="math inline">\(\phi(x,y)=\tfrac12\|x\|^2-f(x,y)\)</span> is convex in <span class="math inline">\(x\)</span></span></li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="6" style="margin-top:0;">
+<div class="block" style="margin-top:10px;">
+<p>The OT max–min problem has a <span class="alert">well-behaved saddle point</span></p>
+</div>
+</div>
+<div class="cite">
+<p>I. Goodfellow et al., “Generative adversarial nets”, NeurIPS, 2014<br>
+A. Vardhan Makkuva, A. Taghvaei, J. D. Lee, S. Oh, “Optimal transport mapping via input convex neural networks”, ICML, 2020</p>
+</div>
+</section>
+<section id="computational-properties-scalability-with-the-dimension-xsim-mathcal-n0i_ny-tfrac12-x-odot-x-sigma-w" class="slide level2">
+<h2>Computational properties <span class="sub">Scalability with the dimension: <span class="math inline">\(X\sim \mathcal N(0,I_n),~Y = \tfrac12 X \odot X + \sigma W\)</span></span></h2>
+<div class="center">
+<div class="r-stack">
+<p><img data-src="figs/marginals_d5.svg" class="fragment fade-out" data-fragment-index="1" width="575"></p>
+<p><img data-src="figs/marginals_d10.svg" class="fragment fade-in-then-out" data-fragment-index="1" width="575"></p>
+<p><img data-src="figs/marginals_d20.svg" class="fragment fade-in" data-fragment-index="2" width="575"></p>
+</div>
+</div>
+<div class="center small">
+<p>sign of each <span class="math inline">\(X(k)\)</span> is unobservable <span class="math inline">\(\;\Longrightarrow\;\)</span> <span class="math inline">\(2^n\)</span> posterior modes</p>
+</div>
+<div class="r-stack center">
+<p><span class="fragment fade-out" data-fragment-index="1"><span class="math inline">\(n=5 \;\rightarrow\; \text{number of modes} = 2^5 = 32\)</span></span></p>
+<p><span class="fragment fade-in-then-out" data-fragment-index="1"><span class="math inline">\(n=10 \;\rightarrow\; \text{number of modes} = 2^{10} = 1024\)</span></span></p>
+<p><span class="fragment fade-in" data-fragment-index="2"><span class="math inline">\(n=20 \;\rightarrow\; \text{number of modes} = 2^{20} \approx 10^6\)</span></span></p>
+</div>
+</section>
+<section id="outline-2" class="slide level2 outline" data-visibility="uncounted">
+<h2>Outline</h2>
+<ul>
+<li><span class="li off">Foundations</span></li>
+<li><span class="li">Filtering with optimal transport</span>
+<ul>
+<li><span class="li">Optimal transport filter</span></li>
+<li><span class="li off">Fast and data-driven filters</span></li>
+<li><span class="li off">Comparison to other generative models</span></li>
+</ul></li>
+<li><span class="li off">Beyond filtering: policies and reconstruction</span></li>
+<li><span class="li off">Connections to Prime Video</span>
+<ul>
+<li><span class="li off">Clips feed</span></li>
+<li><span class="li off">Implementation</span></li>
+<li><span class="li off">Live sports and other problems</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="nonlinear-filtering-problem" class="slide level2">
+<h2>Nonlinear filtering problem</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<p><span class="newP">Model:</span> <span class="math display">\[
+\begin{aligned}
+\alert{\text{dynamic:}}&amp;\quad X_t = a(X_{t-1},V_t)\\
+\alert{\text{observation:}}&amp;\quad Y_t = h(X_{t},W_t)
+\end{aligned}
+\]</span></p>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Questions:</span> given <span class="math inline">\(Y_{1:t}:=\{Y_1,\ldots,Y_t\}\)</span>,</p>
+<ul>
+<li>most likely value of <span class="math inline">\(X_t\)</span>?</li>
+<li>probability of <span class="math inline">\(X_t \in A\)</span>?</li>
+<li>best estimate of <span class="math inline">\(X_t\)</span>?</li>
+</ul>
+</div>
+</div><div class="column" style="width:48%;">
+<svg class="hmm" viewbox="-34 -12 580 178" width="560" height="172" aria-label="hidden Markov model">
+  <defs><marker id="hmm-ar" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#232F3E"></path></marker></defs>
+  <g font-family="Helvetica, Arial" text-anchor="middle">
+    <g fill="#e8f1fa" stroke="#146EB4" stroke-width="3"><circle cx="34" cy="40" r="28"></circle><circle cx="176" cy="40" r="28"></circle><circle cx="318" cy="40" r="28"></circle></g>
+    <g fill="#fff3e0" stroke="#C45500" stroke-width="3"><circle cx="176" cy="133" r="25"></circle><circle cx="318" cy="133" r="25"></circle></g>
+    <g font-family="Times New Roman, serif" font-style="italic">
+      <text x="32" y="47" font-size="24">X<tspan font-size="16" dy="7">0</tspan></text><text x="174" y="47" font-size="24">X<tspan font-size="16" dy="7">1</tspan></text><text x="316" y="47" font-size="24">X<tspan font-size="16" dy="7">2</tspan></text>
+      <text x="174" y="140" font-size="23">Y<tspan font-size="15" dy="6">1</tspan></text><text x="316" y="140" font-size="23">Y<tspan font-size="15" dy="6">2</tspan></text>
+    </g>
+    <g stroke="#232F3E" stroke-width="3" marker-end="url(#hmm-ar)">
+      <line x1="63" y1="40" x2="145" y2="40"></line><line x1="205" y1="40" x2="287" y2="40"></line><line x1="347" y1="40" x2="382" y2="40"></line>
+      <line x1="176" y1="69" x2="176" y2="105"></line><line x1="318" y1="69" x2="318" y2="105"></line>
+    </g>
+    <text x="398" y="48" font-size="22">…</text>
+    <g font-size="18" fill="#146EB4" font-family="Times New Roman, serif"><text x="104" y="20"><tspan font-style="italic">a</tspan>( · | <tspan font-style="italic">X</tspan><tspan font-size="13" dy="4" font-style="italic">0</tspan><tspan dy="-4">)</tspan></text><text x="246" y="20"><tspan font-style="italic">a</tspan>( · | <tspan font-style="italic">X</tspan><tspan font-size="13" dy="4" font-style="italic">1</tspan><tspan dy="-4">)</tspan></text></g>
+    <g font-size="18" fill="#C45500" font-family="Times New Roman, serif"><text x="186" y="93" text-anchor="start"><tspan font-style="italic">h</tspan>( · | <tspan font-style="italic">X</tspan><tspan font-size="13" dy="4" font-style="italic">1</tspan><tspan dy="-4">)</tspan></text><text x="328" y="93" text-anchor="start"><tspan font-style="italic">h</tspan>( · | <tspan font-style="italic">X</tspan><tspan font-size="13" dy="4" font-style="italic">2</tspan><tspan dy="-4">)</tspan></text></g>
+    <g font-size="16" text-anchor="start" fill="#5b6475"><text x="424" y="45">hidden state</text><text x="424" y="138">observations</text></g>
+  </g>
+</svg>
+</div></div>
+<div class="fragment" data-fragment-index="2">
+<p><span class="newP">Answer:</span> the posterior <span class="math inline">\(\pi_t=P_{X_t|Y_{1:t}}\)</span></p>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><span class="newP">Nonlinear filtering:</span> sample <span class="math inline">\(\{X^i_t\}_{i=1}^N \sim \pi_t\)</span> for all <span class="math inline">\(t\)</span></p>
+</div>
+</section>
+<section id="nonlinear-filtering-problem-the-exact-filter-forecast-then-condition" class="slide level2">
+<h2>Nonlinear filtering problem <span class="sub">The exact filter: forecast, then condition</span></h2>
+<div class="block center" style="margin:-6px auto 0; width:fit-content; padding:0 28px;">
+<p><span class="math inline">\(\pi_t = \underbrace{B_{Y_t}}_{\text{Bayes' law}}\;\underbrace{A}_{\text{dynamics}}\;\pi_{t-1}\)</span></p>
+</div>
+<div id="cv-filter" class="cvfig">
+
+</div>
+
+<div style="position:absolute; left:10px; top:628px; text-align:left; color:#8a8f98; font-size:0.72em; line-height:1.35;">
+<p><span class="math inline">\(\color{#8a8f98}{X_t = 0.6\,X_{t-1} + 0.8\,V_t}\)</span><br>
+<span class="math inline">\(\color{#8a8f98}{Y_t = \tfrac12 X_t^2 + 0.2\,W_t}\)</span></p>
+</div>
+</section>
+<section id="optimal-transport-filter-otf-design-and-algorithm" class="slide level2">
+<h2>Optimal transport filter (OTF) <span class="sub">Design and algorithm</span></h2>
+<div class="compact">
+<div class="tblock">
+<div class="tblock-title">
+<p>Algorithm</p>
+</div>
+<div class="tblock-body">
+<p><span class="newP">Initialize:</span> particles <span class="math inline">\(\{X_0^{i}\}_{i=1}^N \sim \pi_0\)</span>, neural nets <span class="math inline">\(f,T\)</span><br>
+<span class="newP">For <span class="math inline">\(t=1\)</span> to <span class="math inline">\(t=T\)</span> do:</span></p>
+
+<div style="margin-left:1.6em;">
+<ul>
+<li><span class="li fragment" data-fragment-index="2">propagation: <span class="math inline">\(X^i_{t|t-1} = a(X^i_{t-1},V^i_t)\)</span> and <span class="math inline">\(Y^i_{t|t-1} = h(X^i_{t|t-1},W^i_t)\)</span></span></li>
+<li><span class="li fragment" data-fragment-index="3">optimization: <span class="math inline">\((\hat T_t,\hat f_t) \leftarrow \max_{f\in \alertb{\mathcal F}} \min_{T \in \alertb{\mathcal T}}\, J\big(f,T;\tfrac{1}{N}\sum_{i=1}^N \delta_{(X^i_{t|t-1},Y^i_{t|t-1})}\big)\)</span></span></li>
+<li><span class="li fragment" data-fragment-index="4">conditioning: <span class="math inline">\(X^i_{t} = \hat T_t(X^i_{t|t-1},{\color{brickred}{Y_t}})\)</span></span></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="5">
+<p><span class="newP">Remarks:</span></p>
+<ul>
+<li>Simulation-based; warm start <span class="math inline">\(\;\Longrightarrow\;\)</span> few iterations per step</li>
+<li><span class="li fragment" data-fragment-index="6">A max-min problem at <span class="alert">every</span> step</span></li>
+</ul>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei, “Nonlinear Filtering with Brenier Optimal Transport Maps”, ICML, 2024</p>
+</div>
+</section>
+<section id="performance-on-benchmarks-lorenz-63" class="slide level2">
+<h2>Performance on benchmarks <span class="sub">Lorenz 63</span></h2>
+
+<div style="display:flex; align-items:center; gap:12px; margin-top:24px; margin-right:-34px;">
+<div style="flex:0 0 218px; font-size:0.72em;">
+<p><span class="math display">\[
+\begin{aligned}
+\dot{X}_t(1) &amp;= \sigma (X_t(2) - X_t(1))\\
+\dot{X}_t(2) &amp;= X_t(1) (\rho - X_t(3)) - X_t(2)\\
+\dot{X}_t(3) &amp;= X_t(1)X_t(2) - \beta X_t(3)\\[10pt]
+Y_t &amp;= X_t(3) + W_t
+\end{aligned}
+\]</span></p>
+</div>
+<div class="r-stack" style="flex:1;">
+<div class="fragment fade-out" data-fragment-index="1">
+<video src="videos/L63_trajectory.mp4" controls="" loop="" style="height:560px;" poster="figs/l63-trajectory-poster.png">
+</video>
+</div>
+<div class="fragment fade-in" data-fragment-index="1">
+<video src="videos/L63_comparison.mp4" controls="" style="width:100%;" poster="figs/movie-screenshot.png">
+</video>
+</div>
+</div>
+</div>
+</section>
+<section id="numerical-example-image-in-painting-static-image" class="slide level2">
+<h2>Numerical example: image in-painting <span class="sub">Static image</span></h2>
+<p><span class="math display">\[
+X\sim N(0,I_{100}),\qquad Y = h(G(X),c) + W,\qquad G : \mathbb{R}^{100} \rightarrow \mathbb{R}^{28\times 28} \text{ (pre-trained generator)}
+\]</span></p>
+<div class="r-stack">
+<div class="fragment fade-out" data-fragment-index="1">
+<div class="center">
+<p><img data-src="figs/mnist_static_final_particles.png" width="920"></p>
+</div>
+<ul>
+<li>hidden state: 100-dim latent code</li>
+<li>observed: a small window</li>
+<li>EnKF, SIR: <span class="alert">overconfident</span> (all 0 or all 2)</li>
+<li>OTF: <span class="math inline">\(\{0,2,3,8\}\)</span></li>
+</ul>
+</div>
+<div class="fragment fade-in-then-out" data-fragment-index="1">
+<div class="center">
+<p><img data-src="figs/mnist_static_otf_over_time_labeled.png" height="495"></p>
+</div>
+</div>
+<div class="fragment fade-in" data-fragment-index="2">
+<div class="center small">
+<p>Digit of each particle (MNIST classifier)</p>
+</div>
+<div class="center">
+<p><img data-src="figs/mnist_static_dist_particles.png" height="465"></p>
+</div>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei, “Nonlinear Filtering with Brenier Optimal Transport Maps”, ICML, 2024</p>
+</div>
+</section>
+<section id="numerical-example-image-in-painting-dynamic-image-the-digit-changes-over-time" class="slide level2">
+<h2>Numerical example: image in-painting <span class="sub">Dynamic image: the digit changes over time</span></h2>
+<p><span class="math display">\[
+X_{t} = (1-\alpha)X_{t-1} + \sigma_V V_t,\quad X_t\in\mathbb R^{100},\qquad Y_t = h(G(X_t),c_t) + \sigma_W W_t \quad \text{(moving window)}
+\]</span></p>
+<div class="r-stack" style="justify-items:center">
+<p><img data-src="figs/MNIST_dynamic_particles_all.png" class="fragment fade-out" data-fragment-index="1" height="462"></p>
+<p><img data-src="figs/MNIST_dynamic_particles_ot.png" class="fragment fade-in" data-fragment-index="1" height="462"></p>
+</div>
+<div class="center small">
+<p><span class="fragment fade-out" data-fragment-index="1">EnKF, SIR: one digit; OTF: several</span></p>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei, “Nonlinear Filtering with Brenier Optimal Transport Maps”, ICML, 2024</p>
+</div>
+</section>
+<section id="outline-3" class="slide level2 outline" data-visibility="uncounted">
+<h2>Outline</h2>
+<ul>
+<li><span class="li off">Foundations</span></li>
+<li><span class="li">Filtering with optimal transport</span>
+<ul>
+<li><span class="li off">Optimal transport filter</span></li>
+<li><span class="li">Fast and data-driven filters</span></li>
+<li><span class="li off">Comparison to other generative models</span></li>
+</ul></li>
+<li><span class="li off">Beyond filtering: policies and reconstruction</span></li>
+<li><span class="li off">Connections to Prime Video</span>
+<ul>
+<li><span class="li off">Clips feed</span></li>
+<li><span class="li off">Implementation</span></li>
+<li><span class="li off">Live sports and other problems</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="amortized-setting-methodology" class="slide level2">
+<h2>Amortized setting <span class="sub">Methodology</span></h2>
+<p><span class="newP">Objective:</span> OTF trains a new map at <span class="alert">every</span> time step; reuse maps trained before</p>
+<div class="block">
+<p><span class="math display">\[
+\begin{aligned}
+\alert{\textbf{Given:}}&amp;\quad \big\{\widetilde{\mathcal M}_j\big\}_{j=1}^J := \Big\{\big(\widetilde X^i_j,\widetilde Y^i_j\big)_{i=1}^N,\ \widetilde T_j\Big\}_{j=1}^J \quad \alertb{\text{(pre-trained maps and their joint samples)}}\\
+\alert{\textbf{Approx.:}}&amp;\quad \text{the map } T_t \text{ for a new set of samples } \big((X^i_{t|t-1},Y^i_{t|t-1})\big)_{i=1}^N
+\end{aligned}
+\]</span></p>
+</div>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Offline stage:</span></p>
+<ul>
+<li>cluster <span class="math inline">\(\widetilde{\mathcal M}_j=\big((\widetilde X^i_j,\widetilde Y^i_j)_{i=1}^N,\widetilde T_j\big)\)</span> &nbsp;with <span class="math inline">\(K\)</span>-medoids <span class="math inline">\(\;\Longrightarrow\;\)</span> <span class="math inline">\(K\)</span> representative maps <span class="math inline">\(T^*_k\)</span></li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p><span class="newP">Online stage:</span></p>
+<ul>
+<li>weighted map <span class="math inline">\(\;\widehat T_t = \sum_{k=1}^K w^k_t\, T^*_k\;\)</span> with weights <span class="math inline">\(\;w^k_t \propto \exp\!\big(-\lambda\, \rho(\mathcal M^*_k,\mathcal M_t)\big)\)</span><br> <span class="math inline">\(\rho\)</span>: distance between prior samples</li>
+<li>a non-parametric estimator: <span class="alert">nearest-neighbor</span> (<span class="math inline">\(\lambda\to\infty\)</span>) or <span class="alert">kernel smoothing</span> (<span class="math inline">\(\lambda&lt;\infty\)</span>)</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="3">
+<div class="block">
+<p>Online cost: <span class="math inline">\(K\)</span> distances and <span class="math inline">\(K\)</span> forward passes, <span class="alert">no training</span></p>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, B. Hosseini, A. Taghvaei, “Fast filtering of non-Gaussian models using amortized optimal transport maps”, IEEE L-CSS, 2025<br>
+L. Kaufman, P. J. Rousseeuw, “Partitioning around medoids (program PAM)”, Wiley, 1990</p>
+</div>
+</section>
+<section id="computational-properties-sample-and-time-complexity-amortization-a-otf" class="slide level2">
+<h2>Computational properties <span class="sub">Sample and time complexity; amortization (A-OTF)</span></h2>
+<div class="r-stack">
+<div class="fragment fade-out" data-fragment-index="1">
+<div class="figrow">
+<p><img data-src="figs/AOTF_error_vs_N_2D.png" height="285"></p>
+<p><img data-src="figs/AOTF_error_vs_time_2D.png" height="285"></p>
+</div>
+</div>
+<div class="fragment fade-in-then-out" data-fragment-index="1">
+<div class="figrow">
+<p><img data-src="figs/AOTF_error_vs_N_8D_noA.png" height="285"></p>
+<p><img data-src="figs/AOTF_error_vs_time_8D_noA.png" height="285"></p>
+</div>
+</div>
+<div class="fragment fade-in" data-fragment-index="2">
+<div class="figrow">
+<p><img data-src="figs/AOTF_error_vs_N_8D.png" height="285"></p>
+<p><img data-src="figs/AOTF_error_vs_time_8D.png" height="285"></p>
+</div>
+</div>
+</div>
+<ul>
+<li><span class="li fragment semi-fade-out" data-fragment-index="1"><span class="math inline">\(n = 2\)</span>: OTF outperforms SIR when <span class="math inline">\(N\)</span> is small</span></li>
+<li><span class="li fragment semi-fade-out" data-fragment-index="2"><span class="fragment" data-fragment-index="1"><span class="math inline">\(n = 8\)</span>: SIR hits the memory limit</span></span></li>
+</ul>
+<div class="fragment" data-fragment-index="2">
+<div class="block">
+<p>Amortized OTF speeds up OTF while <span class="alert">maintaining accuracy</span></p>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, B. Hosseini, A. Taghvaei, “Fast filtering of non-Gaussian models using amortized optimal transport maps”, IEEE L-CSS, 2025</p>
+</div>
+</section>
+<section id="data-driven-setting-learning-a-filter-from-logged-trajectories" class="slide level2">
+<h2>Data-driven setting <span class="sub">Learning a filter from logged trajectories</span></h2>
+<p><span class="newP">Problem setup:</span> dynamic and observation models are <span class="alert">unknown</span></p>
+<div class="block">
+<p><span class="math display">\[
+\begin{aligned}
+\alert{\textbf{Given:}}&amp;\quad \{X^j_0,(X^j_1,Y^j_1),\ldots,(X^j_{t_f},Y^j_{t_f})\}_{j=1}^J \quad \alertb{\text{(recorded data)}}\\
+\alert{\textbf{Goal:}}&amp;\quad \text{compute } \pi_t:= P(X_t|Y_t,\ldots,Y_1)\ \text{ for a new set of observations}
+\end{aligned}
+\]</span></p>
+</div>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Solution approach:</span></p>
+<ul>
+<li>window <span class="math inline">\(w\)</span>, reference <span class="math inline">\(\mu\)</span>: <span class="math inline">\(\quad\pi_t\;\approx\;\pi^\mu_{t,t-w}:= \mathbb P_{X_{t-w} \sim \mu}(X_t|Y_t,\ldots,Y_{t-w+1})\)</span></li>
+<li><span class="li fragment" data-fragment-index="2">OT representation: <span class="math inline">\(\pi^\mu_{t,t-w} = T(\cdot,Y_t,\ldots,Y_{t-w+1})_\#\mu\)</span></span></li>
+<li><span class="li fragment" data-fragment-index="3">stationary <span class="math inline">\(\;\Longrightarrow\;\)</span> the <span class="alert">same</span> map for every <span class="math inline">\(t\)</span> <span class="alertb">(trained once, offline)</span></span></li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="4">
+<div class="block">
+<p>Online cost: one forward pass of <span class="math inline">\(T\)</span></p>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, B. Hosseini, A. Taghvaei, “Data-driven approximation of stationary nonlinear filters with optimal transport maps”, IEEE CDC, 2024</p>
+</div>
+</section>
+<section id="data-driven-setting-numerical-example" class="slide level2">
+<h2>Data-driven setting <span class="sub">Numerical example</span></h2>
+<div class="center">
+<p><span class="math inline">\(X_{t} = aX_{t-1} + \sigma V_t,\qquad Y_t = \alertb{X_t^2} + \sigma W_t\)</span></p>
+</div>
+<div class="r-stack">
+<p><img data-src="figs/DDF_example_v2.png" class="fragment fade-out" data-fragment-index="1" width="1240"></p>
+<div class="fragment fade-in" data-fragment-index="1">
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><img data-src="figs/DDF_online_time.png" height="430"></p>
+</div><div class="column" style="width:45%;">
+<p><br><br></p>
+<p><span class="newP">Online time per filter update:</span></p>
+<ul>
+<li>OT-DDF: <span class="alert">EnKF cost</span>, non-Gaussian accuracy</li>
+<li><span class="math inline">\(\approx 450\times\)</span> faster than the OTF</li>
+<li>offline training: 46 s on a laptop</li>
+</ul>
+</div></div>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, B. Hosseini, A. Taghvaei, “Data-driven approximation of stationary nonlinear filters with optimal transport maps”, IEEE CDC, 2024</p>
+</div>
+</section>
+<section id="outline-4" class="slide level2 outline" data-visibility="uncounted">
+<h2>Outline</h2>
+<ul>
+<li><span class="li off">Foundations</span></li>
+<li><span class="li">Filtering with optimal transport</span>
+<ul>
+<li><span class="li off">Optimal transport filter</span></li>
+<li><span class="li off">Fast and data-driven filters</span></li>
+<li><span class="li">Comparison to other generative models</span></li>
+</ul></li>
+<li><span class="li off">Beyond filtering: policies and reconstruction</span></li>
+<li><span class="li off">Connections to Prime Video</span>
+<ul>
+<li><span class="li off">Clips feed</span></li>
+<li><span class="li off">Implementation</span></li>
+<li><span class="li off">Live sports and other problems</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="comparison-with-other-generative-models-methods" class="slide level2">
+<h2>Comparison with other generative models <span class="sub">Methods</span></h2>
+<table class="methods caption-top" style="margin-top:80px;margin-bottom:34px !important;">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Filter</th>
+<th data-quarto-table-cell-role="th">Transport / coupling</th>
+<th data-quarto-table-cell-role="th">Learning</th>
+<th data-quarto-table-cell-role="th">Inference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="grp blue odd">
+<td colspan="4"><strong>Transport-based:</strong> one map, one-shot sampling</td>
+</tr>
+<tr class="even">
+<td>OTF</td>
+<td>OT map \(T\)</td>
+<td>adversarial (max-min)</td>
+<td>one-shot</td>
+</tr>
+<tr class="odd">
+<td>KRF</td>
+<td>KR map \(S\)</td>
+<td>maximum likelihood</td>
+<td>one-shot, bisection</td>
+</tr>
+<tr class="grp orange fragment even" data-fragment-index="1">
+<td colspan="4"><strong>Flow-based:</strong> learn dynamics, integrate an ODE/SDE</td>
+</tr>
+<tr class="fragment odd" data-fragment-index="1">
+<td>FMF</td>
+<td>deterministic interpolant</td>
+<td>regression</td>
+<td>ODE, Euler steps</td>
+</tr>
+<tr class="fragment even" data-fragment-index="1">
+<td>SIF</td>
+<td>stochastic interpolant</td>
+<td>regression</td>
+<td>ODE, or SDE</td>
+</tr>
+<tr class="fragment odd" data-fragment-index="1">
+<td>SBF</td>
+<td>fwd/bwd drifts</td>
+<td>minimum energy</td>
+<td>(reversed) SDE</td>
+</tr>
+</tbody>
+</table>
+
+
+<div class="columns small">
+<div class="column" style="width:45%;">
+<p><span class="newP">Transport-based:</span></p>
+<ul>
+<li>Optimal Transport Filter (OTF)</li>
+<li>Knothe–Rosenblatt rearrangement Filter (KRF)</li>
+</ul>
+</div><div class="column fragment" data-fragment-index="1" style="width:55%;">
+<p><span class="newP" style="color:#C45500;">Flow-based:</span></p>
+<ul>
+<li>Flow Matching Filter (FMF)</li>
+<li>Stochastic Interpolant Filter (SIF)</li>
+<li>Schrödinger Bridge Filter (SBF)</li>
+</ul>
+</div></div>
+<div class="cite">
+<p>M. Al-Jarrah, W. Deng, B. Hosseini, A. Taghvaei, “Generative models for simulation based filtering: Formulations and Empirical Comparisons”, IEEE L-CSS, 2026</p>
+</div>
+</section>
+<section id="comparison-with-other-generative-models-numerical-comparison" class="slide level2">
+<h2>Comparison with other generative models <span class="sub">Numerical comparison</span></h2>
+<div class="r-stack">
+<p><img data-src="figs/generative/Quadratic_n_5_density_slice_from_data.png" class="fragment fade-out" data-fragment-index="1" width="1050"></p>
+<p><img data-src="figs/generative/L63_density_traj_rows_from_data.png" class="fragment fade-in-then-out" data-fragment-index="1" width="1150"></p>
+<div class="fragment fade-in" data-fragment-index="2">
+<div class="figrow">
+<p><span class="ylab-wrap"><img data-src="figs/generative/Quadratic_sw2_vs_dim_from_data_20sims.png" height="330"><span class="ylab-cover">error</span></span></p>
+<p><img data-src="figs/generative/Quadratic_sw2_vs_online_time_from_data_zoom_nolabel_20sims.png" height="330"></p>
+</div>
+</div>
+</div>
+<ul>
+<li><span class="li fragment semi-fade-out" data-fragment-index="1">Representing multi-modal uncertainty</span></li>
+<li><span class="li fragment semi-fade-out" data-fragment-index="2"><span class="fragment" data-fragment-index="1">OT paths do not switch modes <span class="alertb">(straight, non-crossing)</span></span></span></li>
+<li><span class="li fragment" data-fragment-index="2">accuracy vs.&nbsp;compute: OT best at small budgets, flows at large <span class="alertb">(no single winner)</span></span></li>
+</ul>
+<div class="cite">
+<p>M. Al-Jarrah, W. Deng, B. Hosseini, A. Taghvaei, “Generative models for simulation based filtering: Formulations and Empirical Comparisons”, IEEE L-CSS, 2026</p>
+</div>
+</section>
+<section id="outline-5" class="slide level2 outline" data-visibility="uncounted">
+<h2>Outline</h2>
+<ul>
+<li><span class="li off">Foundations</span></li>
+<li><span class="li off">Filtering with optimal transport</span></li>
+<li><span class="li">Beyond filtering: policies and reconstruction</span></li>
+<li><span class="li off">Connections to Prime Video</span>
+<ul>
+<li><span class="li off">Clips feed</span></li>
+<li><span class="li off">Implementation</span></li>
+<li><span class="li off">Live sports and other problems</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="the-same-tool-beyond-filtering-policies-learned-from-logged-behavior" class="slide level2">
+<h2>The same tool beyond filtering <span class="sub">Policies learned from logged behavior</span></h2>
+<div class="columns">
+<div class="column" style="width:38%;">
+<div style="height:36px;">
+
+</div>
+<p><span class="newP">Imitation learning as conditioning:</span></p>
+<ul>
+<li>demonstrations <span class="math inline">\((S^i,A^i)\sim P_{S,A}\)</span></li>
+<li><span class="li fragment" data-fragment-index="1">policy <span class="math inline">\(=\)</span> conditional sampler</span></li>
+</ul>
+<div class="fragment" data-fragment-index="1" style="margin-top:-22px;">
+<p><span class="math display">\[T(\cdot,s)_\#P_A = P_{A|S=s}\]</span></p>
+</div>
+<ul>
+<li><span class="li fragment" data-fragment-index="2"><span class="math inline">\(P_A\)</span> = <span class="alert">empirical action distribution</span></span></li>
+</ul>
+</div><div class="column" style="width:62%;">
+<p><img data-src="figs/imitation_rollout.png" width="780"></p>
+<div class="center tiny dim">
+<p>Push-T episode: OT policy (left) vs.&nbsp;one-step consistency policy (right)</p>
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="3">
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Push-T</th>
+<th style="text-align: center;">score</th>
+<th style="text-align: center;">network evals</th>
+<th style="text-align: center;">parameters</th>
+<th style="text-align: center;">time / episode</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Diffusion Policy</td>
+<td style="text-align: center;">0.915</td>
+<td style="text-align: center;">100</td>
+<td style="text-align: center;">65.8 M</td>
+<td style="text-align: center;">5.40 s</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Consistency Policy (1-step)</td>
+<td style="text-align: center;">0.938</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">69.5 M</td>
+<td style="text-align: center;">0.17 s</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="alert">OT policy (ours)</span></td>
+<td style="text-align: center;"><span class="alert">0.943</span></td>
+<td style="text-align: center;"><span class="alert">1</span></td>
+<td style="text-align: center;"><span class="alert">0.23 M</span></td>
+<td style="text-align: center;"><span class="alert">0.12 s</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, Y. Mei, K. Leung, B. Hosseini, A. Taghvaei, “Conditional Optimal Transport and Triangular Maps for Imitation Learning”, arXiv, 2026</p>
+</div>
+</section>
+<section id="the-same-tool-beyond-filtering-push-t-the-same-9-held-out-starts-for-every-policy" class="slide level2">
+<h2>The same tool beyond filtering <span class="sub">Push-T: the same 9 held-out starts for every policy</span></h2>
+<div class="center">
+<p><img data-src="figs/pusht_rollouts.gif" height="500"></p>
+</div>
+<div class="center small">
+<p>OTP: OT policy · DP: diffusion policy</p>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, Y. Mei, K. Leung, B. Hosseini, A. Taghvaei, “Conditional Optimal Transport and Triangular Maps for Imitation Learning”, arXiv, 2026</p>
+</div>
+</section>
+<section id="the-same-tool-beyond-filtering-high-dimensional-reconstruction-with-low-dimensional-structure" class="slide level2">
+<h2>The same tool beyond filtering <span class="sub">High-dimensional reconstruction with low-dimensional structure</span></h2>
+<p><span class="newP">Setting:</span> <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are <span class="alert">high-dimensional</span>, with <span class="alert">low-dimensional structure</span></p>
+<p><span class="newP">Conditional Wasserstein autoencoder (CWAE):</span> <span class="alert">block-triangular</span> decoder, <span class="math inline">\(\;\; P_{X|Y=y} \approx G_X\big(\Phi_Y(y),\,\cdot\,\big)_\#P_U\)</span></p>
+<div class="cwae">
+<div class="cw-train">
+<svg viewbox="0 0 660 330" width="560" height="280" aria-label="CWAE training"><defs><marker id="ctr" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="5" markerheight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#232F3E"></path></marker></defs>
+<g font-family="Helvetica, Arial" text-anchor="middle">
+  <text x="10" y="30" text-anchor="start" font-size="22" font-weight="700" fill="#146EB4">Training (offline, samples of (Y, X))</text>
+  <text x="18" y="102" font-style="italic" fill="#C45500" font-size="28" font-family="Times New Roman, serif">Y</text>
+  <rect x="84" y="58" width="120" height="72" rx="12" fill="#e8f1fa" stroke="#146EB4" stroke-width="3"></rect><text x="144" y="94" fill="#146EB4" font-weight="700" font-size="24">Φ<tspan font-size="70%" dy="5">Y</tspan></text><text x="144" y="118" font-size="15" fill="#5b6475">encoder</text>
+  <polygon points="250,66 288,81 288,107 250,122" fill="#fff3e0" stroke="#C45500" stroke-width="2.5"></polygon><text x="269" y="102" font-style="italic" font-size="22" font-family="Times New Roman, serif">Z</text>
+  <rect x="364" y="58" width="120" height="72" rx="12" fill="#fff" stroke="#146EB4" stroke-width="3" stroke-dasharray="8 6"></rect><text x="424" y="94" fill="#146EB4" font-weight="700" font-size="24">G<tspan font-size="70%" dy="5">Y</tspan></text><text x="424" y="118" font-size="15" fill="#5b6475">decoder</text>
+  <text x="586" y="102" font-size="24" font-family="Times New Roman, serif"><tspan font-style="italic">Ŷ</tspan> ≈ <tspan font-style="italic">Y</tspan></text>
+  <text x="18" y="268" font-style="italic" font-size="28" font-family="Times New Roman, serif">X</text>
+  <rect x="84" y="224" width="120" height="72" rx="12" fill="#fff" stroke="#C45500" stroke-width="3" stroke-dasharray="8 6"></rect><text x="144" y="260" fill="#C45500" font-weight="700" font-size="24">Q</text><text x="144" y="284" font-size="15" fill="#5b6475">encoder of U</text>
+  <polygon points="250,232 288,247 288,273 250,288" fill="#fff3e0" stroke="#C45500" stroke-width="2.5"></polygon><text x="269" y="268" font-style="italic" font-size="22" font-family="Times New Roman, serif">U</text>
+  <rect x="364" y="224" width="120" height="72" rx="12" fill="#e7f3e8" stroke="#2e7d32" stroke-width="3"></rect><text x="424" y="260" fill="#2e7d32" font-weight="700" font-size="24">G<tspan font-size="70%" dy="5">X</tspan></text><text x="424" y="284" font-size="15" fill="#5b6475">decoder</text>
+  <text x="586" y="268" font-size="24" font-family="Times New Roman, serif"><tspan font-style="italic">X̂</tspan> ≈ <tspan font-style="italic">X</tspan></text>
+  <g stroke="#232F3E" stroke-width="3" fill="none" marker-end="url(#ctr)">
+    <line x1="38" y1="94" x2="80" y2="94"></line><line x1="204" y1="94" x2="246" y2="94"></line><line x1="288" y1="94" x2="360" y2="94"></line><line x1="484" y1="94" x2="534" y2="94"></line>
+    <line x1="38" y1="260" x2="80" y2="260"></line><line x1="204" y1="260" x2="246" y2="260"></line><line x1="288" y1="260" x2="360" y2="260"></line><line x1="484" y1="260" x2="534" y2="260"></line>
+    <polyline points="269,122 269,168 144,168 144,220"></polyline><polyline points="322,94 322,240 360,240"></polyline>
+  </g>
+  <circle cx="322" cy="94" r="5" fill="#232F3E"></circle>
+</g></svg>
+<div class="cw-cap">reconstruct (<i>Y</i>, <i>X</i>); a penalty keeps (<i>Z</i>, <i>U</i>) close to the independent <i>P</i><sub><i>Z</i></sub> ⊗ <i>P</i><sub><i>U</i></sub></div>
+</div>
+<div class="cw-online fragment" data-fragment-index="1">
+<svg viewbox="0 0 660 300" width="560" height="255" aria-label="CWAE conditional sampling"><defs><marker id="csp" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="5" markerheight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#232F3E"></path></marker></defs>
+<g font-family="Helvetica, Arial" text-anchor="middle"><text x="10" y="30" text-anchor="start" font-size="22" font-weight="700" fill="#2e7d32">Conditional sampling (online, one pass)</text>
+  <text x="18" y="148" font-style="italic" fill="#C45500" font-size="28" font-family="Times New Roman, serif">y</text>
+  <rect x="84" y="104" width="120" height="72" rx="12" fill="#e8f1fa" stroke="#146EB4" stroke-width="3"></rect><text x="144" y="140" fill="#146EB4" font-weight="700" font-size="24">Φ<tspan font-size="70%" dy="5">Y</tspan></text><text x="144" y="164" font-size="15" fill="#5b6475">encoder</text>
+  <polygon points="250,112 288,127 288,153 250,168" fill="#fff3e0" stroke="#C45500" stroke-width="2.5"></polygon><text x="269" y="148" font-style="italic" font-size="22" font-family="Times New Roman, serif">z</text>
+  <rect x="346" y="104" width="120" height="72" rx="12" fill="#e7f3e8" stroke="#2e7d32" stroke-width="3"></rect><text x="406" y="140" fill="#2e7d32" font-weight="700" font-size="24">G<tspan font-size="70%" dy="5">X</tspan></text><text x="406" y="164" font-size="15" fill="#5b6475">decoder</text>
+  <text x="406" y="262" font-size="22" font-family="Times New Roman, serif"><tspan font-style="italic">U</tspan> ~ <tspan font-style="italic">P</tspan><tspan font-size="70%" dy="5" font-style="italic">U</tspan></text>
+  <text x="406" y="286" font-size="15" fill="#5b6475">low-dimensional noise</text>
+  <text x="520" y="148" font-size="23" text-anchor="start" font-family="Times New Roman, serif"><tspan font-style="italic">X</tspan> ~ <tspan font-style="italic">P</tspan><tspan font-size="70%" dy="5" font-style="italic">X|Y=y</tspan></text>
+  <text x="269" y="96" font-size="15" fill="#5b6475">latent code</text>
+  <g stroke="#232F3E" stroke-width="3" fill="none" marker-end="url(#csp)">
+    <line x1="36" y1="140" x2="80" y2="140"></line><line x1="204" y1="140" x2="246" y2="140"></line><line x1="288" y1="140" x2="342" y2="140"></line>
+    <line x1="406" y1="238" x2="406" y2="180"></line><line x1="466" y1="140" x2="512" y2="140"></line>
+  </g>
+</g></svg>
+<div class="cw-cap">conditioning happens in the low-dimensional latent space: one forward pass per sample</div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2">
+<div class="block left small" style="margin-top:14px">
+<p><span class="newP">Why Wasserstein?</span></p>
+
+<div style="display:grid;grid-template-columns:auto auto auto;column-gap:0.4em;justify-content:start;">
+<div>
+<p>VAE: <span class="alertb">each sample’s</span> latent matches the prior</p>
+</div>
+<div>
+<p><span class="math inline">\(\Longrightarrow\)</span></p>
+</div>
+<div>
+<p>blurry</p>
+</div>
+<div>
+<p>WAE: only the <span class="alert">aggregate</span> matches the prior</p>
+</div>
+<div>
+<p><span class="math inline">\(\Longrightarrow\)</span></p>
+</div>
+<div>
+<p>sharp</p>
+</div>
+</div>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, M. Martino, M. Yim, B. Hosseini, A. Taghvaei, “Conditional Sampling via Wasserstein Autoencoders and Triangular Transport”, IEEE CDC, 2026</p>
+</div>
+</section>
+<section id="the-same-tool-beyond-filtering-cwae-results" class="slide level2">
+<h2>The same tool beyond filtering <span class="sub">CWAE results</span></h2>
+<p><span class="newP">Spherical posterior:</span> <span class="math inline">\(Y = \|X\|^2 + \sigma\varepsilon\)</span></p>
+<div class="center">
+<p><img data-src="figs/CWAE_spherical_v2.png" height="500"></p>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, M. Martino, M. Yim, B. Hosseini, A. Taghvaei, “Conditional Sampling via Wasserstein Autoencoders and Triangular Transport”, IEEE CDC, 2026</p>
+</div>
+</section>
+<section id="takeaway-from-part-i-one-identity-behind-everything" class="slide level2">
+<h2>Takeaway from Part I <span class="sub">One identity behind everything</span></h2>
+<p><span class="newP">Triangular map:</span> <span class="math inline">\(G(z,y) = \big(T(z,y),\,y\big)\)</span></p>
+
+<div class="tbox" style="width:80%;margin:24px auto 34px;display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;column-gap:0.6em;row-gap:14px;padding-top:18px;padding-bottom:18px;">
+<div style="justify-self:end;">
+<p><span class="math inline">\(\displaystyle G_\#(P_Z\otimes P_Y)=P_{X,Y}\)</span></p>
+</div>
+<div>
+<p><span class="math inline">\(\displaystyle\Longrightarrow\)</span></p>
+</div>
+<div style="justify-self:start;">
+<p><span class="math inline">\(\displaystyle T(\cdot,y)_\#P_Z=P_{X|Y=y}\quad \text{for all } y\)</span></p>
+</div>
+<div class="dim small" style="justify-self:end;">
+<p>learn one map from joint samples</p>
+</div>
+<div class="dim small">
+<p><span class="math inline">\(\Longrightarrow\)</span></p>
+</div>
+<div class="dim small" style="justify-self:start;">
+<p>sample the posterior for <em>any</em> new <span class="math inline">\(y\)</span> in one shot</p>
+</div>
+</div>
+<table class="fragment caption-top" data-fragment-index="1" style="margin-bottom:34px;">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Application</th>
+<th data-quarto-table-cell-role="th">condition \(Y\)</th>
+<th data-quarto-table-cell-role="th">sample \(X\)</th>
+<th data-quarto-table-cell-role="th">reference \(P_Z\)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Filtering (OTF)</td>
+<td>new observation \(Y_t\)</td>
+<td>state \(X_t\)</td>
+<td>predicted particles</td>
+</tr>
+<tr class="fragment even" data-fragment-index="2">
+<td>Data-driven filter</td>
+<td>window \(Y_{t-w+1:t}\)</td>
+<td>state \(X_t\)</td>
+<td>stationary \(\mu\)</td>
+</tr>
+<tr class="fragment odd" data-fragment-index="3">
+<td>Policies (imitation)</td>
+<td>state \(s\)</td>
+<td>action \(a\)</td>
+<td>logged actions</td>
+</tr>
+<tr class="fragment even" data-fragment-index="4">
+<td>Reconstruction</td>
+<td>sparse sensors</td>
+<td>full field / image</td>
+<td>learned latent</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment center" data-fragment-index="5">
+<p><span style="color:#146EB4">✓</span> multi-modal &nbsp;&nbsp; <span style="color:#146EB4">✓</span> data-driven &nbsp;&nbsp; <span style="color:#146EB4">✓</span> one-shot inference &nbsp;&nbsp; <span style="color:#146EB4">✓</span> generalizes EnKF</p>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, W. Deng, B. Hosseini, A. Taghvaei, “Generative models for simulation based filtering: Formulations and Empirical Comparisons”, IEEE L-CSS, 2026</p>
+</div>
+</section>
+<section id="questions" class="slide level2 questions" data-visibility="uncounted">
+<h2>Questions?</h2>
+<div class="qtext">
+<p>Questions?</p>
+</div>
+</section>
+<section id="outline-6" class="slide level2 outline" data-visibility="uncounted">
+<h2>Outline</h2>
+<ul>
+<li><span class="li off">Foundations</span></li>
+<li><span class="li off">Filtering with optimal transport</span></li>
+<li><span class="li off">Beyond filtering: policies and reconstruction</span></li>
+<li><span class="li">Connections to Prime Video</span>
+<ul>
+<li><span class="li">Clips feed</span></li>
+<li><span class="li">Implementation</span></li>
+<li><span class="li">Live sports and other problems</span></li>
+</ul></li>
+</ul>
+</section>
+<section id="clips-feed-what-should-this-viewer-see-next" class="slide level2 p2">
+<h2>Clips feed <span class="sub">What should this viewer see next?</span></h2>
+<div class="flow">
+<p><span class="node">hidden state<br><span class="math inline">\(X_t\)</span></span> <span class="arrow">observe</span> <span class="node">noisy signals<br><span class="math inline">\(Y_t\)</span></span> <span class="arrow">transport</span> <span class="node red">posterior samples<br><span class="math inline">\(X^i_t\sim\pi_t\)</span></span> <span class="arrow">act</span> <span class="node">decision<br><span class="math inline">\(A_t\)</span></span></p>
+</div>
+<table class="p2tab fragment caption-top" data-fragment-index="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">hidden state \(X_t\)</th>
+<th data-quarto-table-cell-role="th">signals \(Y_t\)</th>
+<th data-quarto-table-cell-role="th">decision \(A_t\)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>📱 Clips feed</td>
+<td>taste and intent now</td>
+<td>watch time, like, dislike, share</td>
+<td>next 10 of 1,000 clips</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment" data-fragment-index="2">
+<div class="block">
+<p>Part I, again: noisy signals over time, <span class="alert">logged data</span>, a decision at every swipe</p>
+</div>
+</div>
+</section>
+<section id="clips-feed-who-is-watching" class="slide level2 p2">
+<h2>Clips feed <span class="sub">Who is watching?</span></h2>
+<div class="columns p2cols">
+<div class="column" style="width:48%;">
+<p><span class="newP">Clickstream (example):</span></p>
+<table class="click caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">time</th>
+<th data-quarto-table-cell-role="th">clip</th>
+<th data-quarto-table-cell-role="th">watched</th>
+<th data-quarto-table-cell-role="th">👍</th>
+<th data-quarto-table-cell-role="th">👎</th>
+<th data-quarto-table-cell-role="th">share</th>
+<th class="fragment" data-quarto-table-cell-role="th" data-fragment-index="1">who?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>20:14:05</td>
+<td>cartoon 412</td>
+<td>31 / 32 s</td>
+<td>✓</td>
+<td></td>
+<td></td>
+<td class="fragment kid" data-fragment-index="1">child</td>
+</tr>
+<tr class="even">
+<td>20:14:38</td>
+<td>thriller 77</td>
+<td>2 / 45 s</td>
+<td></td>
+<td></td>
+<td></td>
+<td class="fragment kid" data-fragment-index="1">child</td>
+</tr>
+<tr class="odd">
+<td>20:14:41</td>
+<td>cartoon 118</td>
+<td>30 / 30 s</td>
+<td></td>
+<td></td>
+<td>✓</td>
+<td class="fragment kid" data-fragment-index="1">child</td>
+</tr>
+<tr class="even">
+<td>20:15:12</td>
+<td>thriller 9</td>
+<td>40 / 40 s</td>
+<td>✓</td>
+<td></td>
+<td></td>
+<td class="fragment adult" data-fragment-index="1">parent</td>
+</tr>
+</tbody>
+</table>
+<div class="center down fragment" data-fragment-index="1">
+<p><span class="small">the signals fit <span class="alert">two viewers</span> on one account</span></p>
+</div>
+</div><div class="column fragment" data-fragment-index="2" style="width:52%;">
+<p><img data-src="figs/averaging_trap_viewer.png" style="width:100.0%"></p>
+<div class="center small">
+<p>Two modes: the <span class="alertb">average</span> wants none of the clips</p>
+</div>
+</div></div>
+<div class="fragment" data-fragment-index="3">
+<div class="block">
+<p><span class="alert">Sample</span> the viewer, not the average</p>
+</div>
+</div>
+</section>
+<section id="clips-feed-connection-to-part-i-one-map-learned-from-the-clickstream" class="slide level2 p2">
+<h2>Clips feed <span class="sub">Connection to Part I: one map, learned from the clickstream</span></h2>
+<table class="p2tab caption-top">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">condition \(Y\)</th>
+<th data-quarto-table-cell-role="th">sample \(X\)</th>
+<th data-quarto-table-cell-role="th">reference \(P_Z\)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="dim odd">
+<td>Data-driven filter (Part I)</td>
+<td>window \(Y_{t-w+1:t}\)</td>
+<td>state \(X_t\)</td>
+<td>stationary \(\mu\)</td>
+</tr>
+<tr class="fragment hl even" data-fragment-index="1">
+<td>📱 Clips feed</td>
+<td>last \(w\) events</td>
+<td>next clip</td>
+<td>logged clips</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment" data-fragment-index="2">
+<div class="flow">
+<p><span class="node">last <span class="math inline">\(w\)</span> events</span> <span class="arrow"></span> <span class="node red">map <span class="math inline">\(T\)</span><br>one forward pass</span> <span class="arrow"></span> <span class="node"><span class="math inline">\(N\)</span> samples<br>of the next clip</span> <span class="arrow"></span> <span class="node">nearest clips<br>next 10 to show</span> <span class="arrow loop">next swipe ↺</span></p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="3">
+<div class="block">
+<p>Each sample picks a clip: the 10 clips cover <span class="alert">every mode</span>, and exploration comes for free</p>
+</div>
+</div>
+<div class="fragment center" data-fragment-index="4">
+<p><span class="newP">Open direction:</span> learn the latent intent jointly with the map (CWAE), so new clips need no retraining</p>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, B. Hosseini, A. Taghvaei, “Data-driven approximation of stationary nonlinear filters with optimal transport maps”, IEEE CDC, 2024</p>
+</div>
+</section>
+<section id="clips-feed-try-it-10-clips-from-the-mean-vs.-from-samples-toy-catalog" class="slide level2 p2">
+<h2>Clips feed <span class="sub">Try it: 10 clips from the mean vs.&nbsp;from samples (toy catalog)</span></h2>
+<div id="clips-widget" class="widget">
+
+</div>
+</section>
+<section id="implementation-from-a-clickstream-to-the-next-10-clips-in-four-steps" class="slide level2 p2">
+<h2>Implementation <span class="sub">From a clickstream to the next 10 clips, in four steps</span></h2>
+<div class="columns p2cols">
+<div class="column nb" style="width:34%;">
+<div class="tblock">
+<div class="tblock-title">
+<p>Offline</p>
+</div>
+<div class="tblock-body">
+<ul>
+<li><span class="num">1</span> Pairs from the logs</li>
+<li><span class="num">2</span> Shuffle <span class="math inline">\(X\)</span>, keep <span class="math inline">\(Y\)</span></li>
+<li><span class="num">3</span> Train <span class="math inline">\(T,f\)</span> (Part I)</li>
+</ul>
+</div>
+</div>
+<div class="tblock">
+<div class="tblock-title">
+<p>Online</p>
+</div>
+<div class="tblock-body">
+<ul>
+<li><span class="num">4</span> Sample, then pick clips</li>
+</ul>
+</div>
+</div>
+</div><div class="column" style="width:66%;">
+<div class="codefit" style="height:246px;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python p2code code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- offline: once, on the logs ----</span></span>
+<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. pairs from the clickstream (no labels needed)</span></span>
+<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> clip_emb[next_clip]      <span class="co"># what came next (the sample)</span></span>
+<span id="cb1-4"><a href="" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> windows(events, w)       <span class="co"># the w events before it (the condition)</span></span>
+<span id="cb1-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. shuffle x, keep y</span></span>
+<span id="cb1-7"><a href="" aria-hidden="true" tabindex="-1"></a>Xbar <span class="op">=</span> X[torch.randperm(<span class="bu">len</span>(X))]</span>
+<span id="cb1-8"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. max over f, min over T  (T, f: small MLPs)</span></span>
+<span id="cb1-10"><a href="" aria-hidden="true" tabindex="-1"></a>TX     <span class="op">=</span> T(Xbar, Y)</span>
+<span id="cb1-11"><a href="" aria-hidden="true" tabindex="-1"></a>loss_T <span class="op">=</span> (<span class="fl">0.5</span> <span class="op">*</span> (TX <span class="op">-</span> Xbar).<span class="bu">pow</span>(<span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">1</span>) <span class="op">-</span> f(TX, Y)).mean()</span>
+<span id="cb1-12"><a href="" aria-hidden="true" tabindex="-1"></a>loss_f <span class="op">=</span> (f(TX.detach(), Y) <span class="op">-</span> f(X, Y)).mean()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="codefit" style="height:142px; margin-top:10px;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python p2code code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- online: every swipe, no training ----</span></span>
+<span id="cb2-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. condition on this viewer's last w events (y_now)</span></span>
+<span id="cb2-3"><a href="" aria-hidden="true" tabindex="-1"></a>Xs    <span class="op">=</span> T(Xbar[:N], y_now.expand(N, <span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb2-4"><a href="" aria-hidden="true" tabindex="-1"></a>next10 <span class="op">=</span> nearest_unseen(Xs, clip_emb, k<span class="op">=</span><span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+<div class="center small">
+<p>PyTorch only · code for every paper: <span class="alert">github.com/Mohd9485</span></p>
+</div>
+</section>
+<section id="questions-1" class="slide level2 questions" data-visibility="uncounted">
+<h2>Questions?</h2>
+<div class="qtext">
+<p>Questions?</p>
+</div>
+</section>
+<section id="live-sports-where-will-the-ball-handler-go" class="slide level2 p2">
+<h2>Live sports <span class="sub">Where will the ball handler go?</span></h2>
+<div class="columns p2cols">
+<div class="column" style="width:50%;">
+<p><img data-src="figs/averaging_trap_sports.png" style="width:100.0%"></p>
+</div><div class="column" style="width:50%;">
+<p><span class="newP">Prime Video today:</span></p>
+<ul>
+<li>NBA: mismatches, screen coverage</li>
+</ul>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Where transport fits:</span></p>
+<ul>
+<li>a posterior at every frame</li>
+<li>whole plays: left <span class="alert">and</span> right</li>
+<li>trained on past seasons</li>
+</ul>
+</div>
+</div></div>
+<div class="cite">
+<p>Sports Video Group, “NBA Playoffs 2026: Prime Vision, Prime Insights”, Apr.&nbsp;2026</p>
+</div>
+</section>
+<section id="same-recipe-elsewhere-at-prime-video-one-short-slide-each-next" class="slide level2 p2">
+<h2>Same recipe elsewhere at Prime Video <span class="sub">One short slide each next</span></h2>
+<div class="cards">
+<div class="card">
+<p><span class="icon">📶</span> <span class="q">Streaming</span></p>
+<p><span class="alert">hidden:</span> network throughput</p>
+<p><span class="alert">use:</span> <span class="math inline">\(\mathbb P(\text{stall})\)</span> for the bitrate controller</p>
+</div>
+<div class="card">
+<p><span class="icon">📺</span> <span class="q">Ads</span></p>
+<p><span class="alert">hidden:</span> tolerance for ads</p>
+<p><span class="alert">use:</span> ad load per session</p>
+</div>
+<div class="card">
+<p><span class="icon">🎞️</span> <span class="q">Media quality</span></p>
+<p><span class="alert">hidden:</span> clean frame, A/V offset</p>
+<p><span class="alert">use:</span> flag or restore</p>
+</div>
+</div>
+<div class="block">
+<p>Same three steps: logged pairs <span class="math inline">\((X,Y)\)</span>, one map <span class="math inline">\(T\)</span>, posterior samples for the decision</p>
+</div>
+</section>
+<section id="streaming-quality-of-experience-tracking-the-network-for-bitrate-decisions" class="slide level2 p2">
+<h2>Streaming quality of experience <span class="sub">Tracking the network for bitrate decisions</span></h2>
+<p><span class="newP">Problem:</span> pick the next segment’s bitrate without stalling; live buffers hold only 10–20 s</p>
+<div class="columns p2cols">
+<div class="column" style="flex:1.8 1 0;">
+<div class="usecase">
+<p><span class="uc-l">Hidden state <span class="math inline">\(X_t\)</span>:</span> <span class="uc-r">available throughput and network regime</span> <span class="uc-l">Observations <span class="math inline">\(Y_t\)</span>:</span> <span class="uc-r">segment download times, buffer level</span> <span class="uc-l">Decision:</span> <span class="uc-r">bitrate of the next segment</span></p>
+</div>
+</div><div class="column" style="width:42%;">
+
+<svg viewbox="0 0 440 220" width="380" height="190" aria-label="throughput forecast with two branches">
+  <g font-family="Helvetica, Arial" font-size="14" fill="#5b6475">
+    <line x1="40" y1="20" x2="40" y2="190" stroke="#232F3E" stroke-width="1.5"></line>
+    <line x1="40" y1="190" x2="430" y2="190" stroke="#232F3E" stroke-width="1.5"></line>
+    <text x="12" y="105" transform="rotate(-90 12 105)" text-anchor="middle">throughput</text>
+    <text x="420" y="208" text-anchor="end">time</text>
+    <polygon points="200,62 420,44 420,80" fill="#146EB4" fill-opacity="0.18"></polygon>
+    <polygon points="200,62 420,150 420,182" fill="#C45500" fill-opacity="0.22"></polygon>
+    <polyline points="40,70 60,58 80,66 100,54 120,64 140,57 160,68 180,60 200,62" fill="none" stroke="#232F3E" stroke-width="2.5"></polyline>
+    <line x1="200" y1="62" x2="420" y2="62" stroke="#146EB4" stroke-width="2.5"></line>
+    <line x1="200" y1="62" x2="420" y2="166" stroke="#C45500" stroke-width="2.5"></line>
+    <line x1="200" y1="62" x2="420" y2="88" stroke="#5b6475" stroke-width="2" stroke-dasharray="6 5"></line>
+    <line x1="40" y1="118" x2="430" y2="118" stroke="#c62828" stroke-width="2" stroke-dasharray="3 4"></line>
+    <line x1="200" y1="24" x2="200" y2="190" stroke="#5b6475" stroke-width="1" stroke-dasharray="2 4"></line>
+    <text x="200" y="16" text-anchor="middle">now</text>
+    <text x="428" y="40" text-anchor="end" fill="#146EB4">steady (75%)</text>
+    <text x="428" y="104" text-anchor="end">mean</text>
+    <text x="428" y="186" text-anchor="end" fill="#C45500">drop (25%)</text>
+    <text x="46" y="136" fill="#c62828">bitrate needed: below = stall</text>
+  </g>
+</svg>
+</div></div>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Where transport fits:</span></p>
+<ul>
+<li>posterior <span class="alert">samples</span> of throughput <span class="math inline">\(\;\Longrightarrow\;\)</span> <span class="math inline">\(\mathbb P(\text{stall})\)</span> for the bitrate planner</li>
+<li>data-driven filter trained on session logs: one forward pass online</li>
+</ul>
+</div>
+<div class="cite">
+<p>T. Chen et al., “SODA: An adaptive bitrate controller for consistent high-quality video streaming”, ACM SIGCOMM, 2024</p>
+</div>
+</section>
+<section id="streaming-quality-of-experience-playback-policies-from-logged-sessions" class="slide level2 p2">
+<h2>Streaming quality of experience <span class="sub">Playback policies from logged sessions</span></h2>
+<p><span class="newP">Problem:</span> choose playback settings per device, learned from logged sessions</p>
+<div class="usecase">
+<p><span class="uc-l">State <span class="math inline">\(s\)</span>:</span> <span class="uc-r">device, player and network state (network samples from the filter)</span> <span class="uc-l">Logged data:</span> <span class="uc-r">pairs (state <span class="math inline">\(s\)</span>, decision <span class="math inline">\(a\)</span>) and the quality of experience they gave</span> <span class="uc-l">Decision:</span> <span class="uc-r">playback configuration, bitrate</span></p>
+</div>
+<div class="flow">
+<p><span class="node">download times,<br>buffer</span> <span class="arrow"></span> <span class="node">OT filter<br>network samples</span> <span class="arrow"></span> <span class="node red">OT policy<br>bitrate</span> <span class="arrow loop">next segment ↺</span></p>
+</div>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Where transport fits:</span></p>
+<ul>
+<li>OT policy (Part I): <span class="math inline">\(a = T(\bar A, s)\)</span>, with <span class="math inline">\(\bar A\)</span> drawn from the <span class="alert">logged decisions</span></li>
+<li>one network evaluation per decision <span class="math inline">\(\;\Longrightarrow\;\)</span> small enough for the device</li>
+</ul>
+</div>
+<div class="cite">
+<p>H. Sharma et al., “Predict, Prune, Play: Efficient video playback optimization under device diversity and drift”, USENIX NSDI, 2026</p>
+</div>
+</section>
+<section id="ads-tolerance-for-ads-as-a-hidden-state" class="slide level2 p2">
+<h2>Ads <span class="sub">Tolerance for ads as a hidden state</span></h2>
+<p><span class="newP">Problem:</span> set the ad load per session, with no clicks or conversions to learn from</p>
+<div class="columns p2cols">
+<div class="column" style="flex:1.8 1 0;">
+<div class="usecase">
+<p><span class="uc-l">Hidden state <span class="math inline">\(X_t\)</span>:</span> <span class="uc-r">tolerance for ads now</span> <span class="uc-l">Observations <span class="math inline">\(Y_t\)</span>:</span> <span class="uc-r">what the viewer does after an ad break</span> <span class="uc-l">Decision:</span> <span class="uc-r">ad load per session</span></p>
+</div>
+</div><div class="column" style="width:42%;">
+
+<svg viewbox="0 0 420 235" width="450" height="252" aria-label="two-mode posterior over ad tolerance">
+  <g font-family="Helvetica, Arial" font-size="14" fill="#5b6475" text-anchor="middle">
+    <line x1="30" y1="180" x2="400" y2="180" stroke="#232F3E" stroke-width="1.5"></line>
+    <path d="M30,180 C70,180 85,70 110,70 C135,70 150,178 215,178 C280,178 295,50 320,50 C345,50 360,180 400,180 Z" fill="#146EB4" fill-opacity="0.18" stroke="#146EB4" stroke-width="2"></path>
+    <text x="110" y="58">about to leave</text>
+    <text x="320" y="38">sits through ads</text>
+    <line x1="215" y1="60" x2="215" y2="180" stroke="#C45500" stroke-width="2" stroke-dasharray="6 4"></line>
+    <text x="215" y="200" fill="#C45500">ad load for the average</text>
+    <text x="215" y="220" font-size="13">too much for one, too little for the other</text>
+    <text x="400" y="198" text-anchor="end" font-size="13">tolerance</text>
+  </g>
+</svg>
+</div></div>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Where transport fits:</span></p>
+<ul>
+<li>data-driven filter over the recent session: trained offline, one forward pass online</li>
+<li><span class="alert">multi-modal</span> posterior samples <span class="math inline">\(\;\Longrightarrow\;\)</span> Thompson sampling for the ad load</li>
+</ul>
+</div>
+</section>
+<section id="media-quality-a-degradation-simulator-is-a-sampler-of-p_xy" class="slide level2 p2">
+<h2>Media quality <span class="sub">A degradation simulator is a sampler of <span class="math inline">\(P_{X,Y}\)</span></span></h2>
+<p><span class="newP">Problem:</span> detect and repair defects (corruption, freezes, A/V sync) that real data rarely shows</p>
+<div class="columns p2cols">
+<div class="column" style="flex:1.8 1 0;">
+<div class="usecase">
+<p><span class="uc-l">Hidden state <span class="math inline">\(X_t\)</span>:</span> <span class="uc-r">clean frame, defect type and severity, A/V offset</span> <span class="uc-l">Observations <span class="math inline">\(Y_t\)</span>:</span> <span class="uc-r">decoded frames and audio, detector scores</span> <span class="uc-l">Decision:</span> <span class="uc-r">flag, or restore</span></p>
+</div>
+</div><div class="column" style="width:42%;">
+
+<svg viewbox="0 0 440 210" width="380" height="181" aria-label="clean and degraded frames">
+  <defs><marker id="mq-ar" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#232F3E"></path></marker>
+        <marker id="mq-ar2" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"></path></marker></defs>
+  <g font-family="Helvetica, Arial" text-anchor="middle">
+    <g transform="translate(10,30)">
+      <rect width="140" height="100" rx="4" fill="#cfe5f7" stroke="#232F3E" stroke-width="2"></rect>
+      <circle cx="108" cy="28" r="14" fill="#f2c14e"></circle>
+      <polygon points="0,100 50,45 85,80 110,60 140,90 140,100" fill="#5c9e6e"></polygon>
+      <text x="70" y="124" font-size="16" font-family="Times New Roman, serif" font-style="italic">clean X</text>
+    </g>
+    <g transform="translate(290,30)">
+      <rect width="140" height="100" rx="4" fill="#cfe5f7" stroke="#232F3E" stroke-width="2"></rect>
+      <circle cx="108" cy="28" r="14" fill="#f2c14e"></circle>
+      <polygon points="0,100 50,45 85,80 110,60 140,90 140,100" fill="#5c9e6e"></polygon>
+      <rect x="20" y="30" width="34" height="22" fill="#9c27b0" fill-opacity="0.75"></rect>
+      <rect x="54" y="52" width="22" height="18" fill="#00bcd4" fill-opacity="0.7"></rect>
+      <rect x="92" y="70" width="30" height="16" fill="#e91e63" fill-opacity="0.65"></rect>
+      <text x="70" y="124" font-size="16" font-family="Times New Roman, serif" font-style="italic">degraded Y</text>
+    </g>
+    <line x1="158" y1="65" x2="282" y2="65" stroke="#232F3E" stroke-width="2.5" marker-end="url(#mq-ar)"></line>
+    <text x="220" y="56" font-size="13" fill="#5b6475">defect simulator</text>
+    <path d="M 290 110 C 250 150, 190 150, 158 112" fill="none" stroke="#c62828" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#mq-ar2)"></path>
+    <text x="224" y="162" font-size="14" fill="#c62828">restore: <tspan font-style="italic" font-family="Times New Roman, serif">T</tspan>(·, Y)</text>
+    <text x="220" y="200" font-size="14" fill="#5b6475">pairs (X, Y) ~ P<tspan font-size="70%" dy="4">X,Y</tspan></text>
+  </g>
+</svg>
+</div></div>
+<div class="fragment" data-fragment-index="1">
+<p><span class="newP">Where transport fits:</span></p>
+<ul>
+<li>the defect simulator gives pairs (clean <span class="math inline">\(X\)</span>, degraded <span class="math inline">\(Y\)</span>) <span class="math inline">\(\sim P_{X,Y}\)</span>: exactly what the map needs</li>
+<li>restoration as posterior sampling in a latent space (CWAE), in one shot</li>
+</ul>
+</div>
+<div class="cite">
+<p>“How Prime Video uses machine learning to ensure video quality”, Amazon Science blog, 2022</p>
+</div>
+</section>
+<section id="summary" class="slide level2 p2">
+<h2>Summary</h2>
+<ul>
+<li>Bayes’ law <span class="math inline">\(=\)</span> a transport map, learned from samples</li>
+<li><span class="li fragment" data-fragment-index="1">Multi-modal, data-driven, and fast: one forward pass</span></li>
+<li><span class="li fragment" data-fragment-index="2">Same identity: filters, policies, reconstruction</span></li>
+<li><span class="li fragment" data-fragment-index="3">Clips feed: sample the viewer, not the average</span></li>
+<li><span class="li fragment" data-fragment-index="4">Update beliefs as data arrive, keeping every possibility the data cannot rule out yet</span></li>
+</ul>
+<div class="fragment" data-fragment-index="5">
+<div class="block" style="min-width:50%;font-size:1.2em;">
+<p><span class="newP">Bayes’ law in one line:</span> <span class="math inline">\(\quad P_{X|Y=y}=T(\cdot,y)_\#P_X\)</span></p>
+</div>
+</div>
+</section>
+<section id="thank-you" class="slide level2 thanks" data-visibility="uncounted">
+<h2>Thank you</h2>
+<div class="center" style="margin-top:60px;">
+<p><span style="font-size:2em;color:#146EB4;font-weight:700;">Thank you</span></p>
+<p><span style="font-size:1.2em;color:#232F3E;">Mohammad Al-Jarrah</span></p>
+<p><span style="color:#5A554A;">mohd9485@uw.edu</span></p>
+
+<p><span style="color:#5A554A;"><svg viewbox="0 0 16 16" width="0.95em" height="0.95em" style="vertical-align:-0.12em;margin-right:0.35em;" fill="#5A554A" aria-label="GitHub"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>github.com/Mohd9485</span></p>
+</div>
+<div class="ack">
+<div class="ack-text">
+<p><span class="newP">Acknowledgments</span></p>
+<p>Joint work with my advisors</p>
+<ul>
+<li><strong>Amirhossein Taghvaei</strong>, Aeronautics &amp; Astronautics, UW</li>
+<li><strong>Bamdad Hosseini</strong>, Applied Mathematics, UW</li>
+</ul>
+<p>and other collaborators</p>
+</div>
+<div class="ack-qr">
+<p><img data-src="figs/qr-website.svg" width="170"></p>
+<p><span class="small">personal website</span></p>
+</div>
+</div>
+</section>
+<section id="backup-slides" class="slide level2 backup-divider" data-visibility="uncounted">
+<h2>Backup slides</h2>
+<div class="center" style="margin-top:170px;font-size:2em;color:#2E6DA6;font-weight:700;">
+<p>Backup slides</p>
+</div>
+</section>
+<section id="background-on-optimal-transportation-theory-connection-to-the-wasserstein-space" class="slide level2" data-visibility="uncounted">
+<h2>Background on optimal transportation theory <span class="sub">Connection to the Wasserstein space</span></h2>
+<p><span class="newP">Wasserstein distance:</span> the cheapest way to move <span class="math inline">\(P_U\)</span> onto <span class="math inline">\(P_V\)</span> <span class="math display">\[
+W_2^2(P_U,P_V) = \min_{\text{couplings of } (U,V)} \mathbb E\big[\|U-V\|^2\big]
+\]</span></p>
+<ul>
+<li><p><span class="li fragment" data-fragment-index="1"><span class="alert">Brenier:</span> the optimal coupling is a map, <span class="math inline">\(V=\overline T(U)\)</span>, so <span class="math inline">\(\;W_2^2(P_U,P_V) = \mathbb E\big[\|\overline T(U)-U\|^2\big]\)</span></span></p>
+<p><span class="alertb"><span class="math inline">\(\;\Longrightarrow\;\)</span> the OT map is the map that realizes <span class="math inline">\(W_2\)</span></span></p></li>
+<li><p><span class="li fragment" data-fragment-index="2"><span class="alert">Geodesic:</span> <span class="math inline">\(\;P_s = \big((1-s)\,\mathrm{Id} + s\,\overline T\big)_\# P_U,\; s\in[0,1]\)</span>, the shortest path from <span class="math inline">\(P_U\)</span> to <span class="math inline">\(P_V\)</span></span></p>
+<p><span class="alertb"><span class="math inline">\(\;\Longrightarrow\;\)</span> each particle moves on a straight line, <span class="math inline">\(x \mapsto (1-s)\,x + s\,\overline T(x)\)</span>, and paths never cross</span></p></li>
+<li><p><span class="li fragment" data-fragment-index="3"><span class="alert">Duality:</span> the semi-dual problem (Monge problem slide) equals the distance, <span class="math inline">\(\;\max_{f } \min_{T}\,\mathbb E\left[ \tfrac{1}{2}\| T(U)-U\|^2 -  f(T(U)) + f(V)\right] = \tfrac{1}{2}W_2^2(P_U,P_V)\)</span></span></p>
+<p><span class="alertb"><span class="math inline">\(\;\Longrightarrow\;\)</span> <span class="math inline">\(f\)</span> is the Kantorovich potential, the <span class="math inline">\(W_2\)</span> analogue of the WGAN critic</span></p></li>
+</ul>
+<div class="fragment" data-fragment-index="4">
+<div class="block">
+<p>Conditional version: <span class="math inline">\(T(\cdot,y)\)</span> = the <span class="math inline">\(W_2\)</span>-optimal map from <span class="math inline">\(P_X\)</span> to <span class="math inline">\(P_{X|Y=y}\)</span>, for every <span class="math inline">\(y\)</span></p>
+</div>
+</div>
+<div class="cite">
+<p>C. Villani, “Optimal Transport: Old and New”, Springer, 2009<br>
+M. Arjovsky, S. Chintala, L. Bottou, “Wasserstein generative adversarial networks”, ICML, 2017</p>
+</div>
+</section>
+<section id="conditioning-with-optimal-transport-map-illustrative-example" class="slide level2" data-visibility="uncounted">
+<h2>Conditioning with optimal transport map <span class="sub">Illustrative example</span></h2>
+<div class="illus">
+<div class="r-stack">
+<p><img data-src="figs/bimodal/empty_figure.png" class="fragment fade-out" data-fragment-index="1" height="205"></p>
+<p><img data-src="figs/bimodal/independent_scatter_0.04_2.png" class="fragment fade-in" data-fragment-index="1" height="205"></p>
+</div>
+<div class="arrow-cell">
+<p><span class="fragment fade-in arrow-label" data-fragment-index="2"><span class="math inline">\((T(\bar X,Y),Y)\)</span></span> <span class="big-arrow">⟶</span></p>
+</div>
+<div class="r-stack">
+<p><img data-src="figs/bimodal/empty_figure.png" class="fragment fade-out" data-fragment-index="1" height="205"></p>
+<div class="fragment fade-out" data-fragment-index="3">
+<p><img data-src="figs/bimodal/joint_scatter_0.4_2.png" class="fragment fade-in" data-fragment-index="1" height="205"></p>
+</div>
+<div class="fragment fade-out" data-fragment-index="5">
+<p><img data-src="figs/bimodal/OT_joint_scatter_0.4_2.png" class="fragment fade-in" data-fragment-index="3" height="205"></p>
+</div>
+<p><img data-src="figs/bimodal/OT_joint_scatter_0.04_2.png" class="fragment fade-in" data-fragment-index="5" height="205"></p>
+</div>
+<p><img data-src="figs/bimodal/prior_particles_0.4.png" height="205"></p>
+<div class="arrow-cell">
+<div class="r-stack">
+<p><span class="fragment fade-out qmark" data-fragment-index="4">?</span></p>
+<p><img data-src="figs/bimodal/transport_map_0.4.png" class="fragment fade-in-then-out" data-fragment-index="4" height="140"></p>
+<p><img data-src="figs/bimodal/transport_map_0.04.png" class="fragment fade-in" data-fragment-index="5" height="140"></p>
+</div>
+<p><span class="big-arrow">⟶</span></p>
+</div>
+<div class="r-stack">
+<p><img data-src="figs/bimodal/posterior_no_particles_0.4.png" class="fragment fade-out" data-fragment-index="4" height="205"></p>
+<p><img data-src="figs/bimodal/posterior_transport_0.4.png" class="fragment fade-in-then-out" data-fragment-index="4" height="205"></p>
+<p><img data-src="figs/bimodal/posterior_transport_0.04.png" class="fragment fade-in" data-fragment-index="5" height="205"></p>
+</div>
+</div>
+<div class="r-stack caption-stack">
+<p><span class="fragment fade-out" data-fragment-index="1">Goal: a map from prior samples to posterior samples, for the bimodal example <span class="math inline">\(Y=\frac12X^2+\epsilon W\)</span></span></p>
+<p><span class="fragment fade-in-then-out" data-fragment-index="1">Shuffle <span class="math inline">\(X\)</span>: independent pairs <span class="math inline">\((\bar X,Y)\sim P_X\otimes P_Y\)</span> (left) vs.&nbsp;the joint <span class="math inline">\((X,Y)\)</span> (right)</span></p>
+<div class="fragment fade-out" data-fragment-index="4">
+<p><span class="fragment fade-in" data-fragment-index="2">Learn <span class="math inline">\(T\)</span> that moves points <span class="alert">horizontally only</span> (<span class="math inline">\(Y\)</span> is kept), so that <span class="math inline">\((T(\bar X,Y),Y)\sim P_{X,Y}\)</span></span></p>
+</div>
+<p><span class="fragment fade-in-then-out" data-fragment-index="4">Fix <span class="math inline">\(y=1\)</span>: the slice <span class="math inline">\(T(\cdot,1)\)</span> is a monotone map that sends the prior to the bimodal posterior</span></p>
+<p><span class="fragment fade-in" data-fragment-index="5">Smaller noise: the map develops a jump; no weights, so no weight degeneracy</span></p>
+</div>
+<div class="cite">
+<p>A. Taghvaei, B. Hosseini, “An optimal transport formulation of Bayes’ law for nonlinear filtering algorithms”, IEEE CDC, 2022<br>
+M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei, “Nonlinear Filtering with Brenier Optimal Transport Maps”, ICML, 2024</p>
+</div>
+</section>
+<section id="conditioning-with-optimal-transport-map-theoretical-guarantees" class="slide level2" data-visibility="uncounted">
+<h2>Conditioning with optimal transport map <span class="sub">Theoretical guarantees</span></h2>
+<div class="compact">
+<div class="tblock">
+<div class="tblock-title">
+<p>(Conditional) Brenier’s theorem</p>
+</div>
+<div class="tblock-body">
+<ul>
+<li>(Well-posedness) If <span class="math inline">\(P_X\)</span> admits (Lebesgue) density, then, there exists a unique pair <span class="math inline">\((f^\dagger,T^\dagger)\)</span> that solves the max-min problem and <span class="math display">\[T^\dagger(\cdot,y)_\# P_X = P_{X|Y=y},\quad \text{a.e.}\ y\]</span></li>
+<li><span class="li fragment" data-fragment-index="1">(Sensitivity) Let <span class="math inline">\((f,T)\)</span> be a possibly non-optimal pair with max-min optimality gap <span class="math inline">\(\epsilon(f,T)\)</span>. Assume <span class="math inline">\(x \mapsto \frac{1}{2}\|x\|^2-f(x,y)\)</span> is <span class="math inline">\(\alpha\)</span>-strongly convex for all <span class="math inline">\(y\)</span>. Then, <span class="math display">\[d( T(\cdot,Y)_\#P_X,P_{X|Y}) \leq \sqrt{\frac{4}{\alpha} \epsilon(f,T)}\]</span></span></li>
+</ul>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p><span class="newP">Takeaway:</span></p>
+<ul>
+<li>a smaller training gap <span class="alert">provably</span> gives a better posterior</li>
+<li>importance sampling: <span class="math inline">\(d(\pi_\text{exact}, \pi^{(N)}_{\text{IS}}) \simeq C\,\gamma^n/\sqrt{N}\)</span>, <span class="math inline">\(\gamma&gt;1\)</span> <span class="alertb">(exponential in dimension)</span></li>
+</ul>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, N. Jin, B. Hosseini, A. Taghvaei, “Nonlinear Filtering with Brenier Optimal Transport Maps”, ICML, 2024<br>
+B. Hosseini, A. Hsu, A. Taghvaei, “Conditional Optimal Transport on Function Spaces”, SIAM/ASA Journal on Uncertainty Quantification, 2025</p>
+</div>
+</section>
+<section id="conditioning-with-optimal-transport-map-statistical-error-analysis-phi-cdoty-half-cdot2---fcdoty-and-tnabla_x-phi" class="slide level2 smaller" data-visibility="uncounted">
+<h2>Conditioning with optimal transport map <span class="sub">Statistical error analysis &nbsp; (<span class="math inline">\(\phi (\cdot,y):= \half \|\cdot\|^2 - f(\cdot,y)\)</span> and <span class="math inline">\(T=\nabla_x \phi\)</span>)</span></h2>
+<p><span class="math display">\[
+\begin{aligned}
+\text{(population limit)}\quad  \phi^\dagger&amp;:= \argmin_{\phi\in \textrm{CVX}_x} \, \Expect\left[\phi(\overline X,Y) + \phi^\star(X,Y) \right]\\
+\text{(empirical minimization)}\quad \hat \phi &amp;:= \argmin_{\phi\in \mathcal F} \, \frac{1}{N}\sum_{i=1}^N \phi(\overline X_i,Y_i) + \phi^\star( X_i,Y_i)
+\end{aligned}
+\]</span></p>
+<div class="tblock compact">
+<div class="tblock-title">
+<p>Theorem</p>
+</div>
+<div class="tblock-body">
+<p>Assume,</p>
+<ul>
+<li><span class="alert">Boundedness</span>: <span class="math inline">\(\sup_{\phi\in\mathcal{F}}\|\phi\|_{L^{\infty}}\leq R&lt;\infty\)</span></li>
+<li><span class="alert">Regularity</span>: for all <span class="math inline">\(\phi \in \mathcal{F}\)</span> and a.e. <span class="math inline">\(y\)</span>, <span class="math inline">\(\phi(\cdot,y)\)</span> is <span class="math inline">\(\alpha\)</span>-strongly convex and <span class="math inline">\(\beta\)</span>-smooth</li>
+<li><span class="alert">Complexity control</span>: <span class="math inline">\(\log \mathcal{N}(\delta,\mathcal{F}, \|\cdot\|_{L^\infty})\leq C_{\mathcal F}\delta^{-\gamma}\log(1+\delta^{-1})\)</span></li>
+</ul>
+<p>Then, <span class="math display">\[
+\mathbb E\left[ \|\nabla_x \hat \phi - \nabla_x \phi^\dagger \|^2_{L^2}\right] \leq \text{(const.)}\left[ \frac{\beta}{\alpha}
+\underbrace{\inf_{\phi \in \mathcal{F}} \|\nabla_{x}\phi - \nabla_{x}\phi^{\dagger}\|_{L^2}^2}_{\alertb{\text{Approximation Bias}}} +
+\underbrace{\sqrt{ \frac{ R^2\beta^2 C_{\mathcal F}}{N}}}_{\alertb{\text{Generalization error}}} \right]
+\]</span></p>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, B. Hosseini, N. Jin, M. Martino, A. Taghvaei, “Error Analysis of Triangular Optimal Transport Maps for Filtering”, arXiv, 2025</p>
+</div>
+</section>
+<section id="data-driven-setting-error-analysis" class="slide level2" data-visibility="uncounted">
+<h2>Data-driven setting <span class="sub">Error analysis</span></h2>
+<div class="tblock">
+<div class="tblock-title">
+<p>Error analysis</p>
+</div>
+<div class="tblock-body">
+<p>Assume</p>
+<ul>
+<li>The exact filter is exponentially stable</li>
+<li>The process <span class="math inline">\((X_t,Y_t)\)</span> is stationary</li>
+<li><span class="math inline">\(\mu\)</span> is equal to the stationary distribution of <span class="math inline">\(X_t\)</span> and <span class="math inline">\(M:=\sup_t d(\pi_t,\mu) &lt;\infty\)</span></li>
+<li><span class="math inline">\((f,T)\)</span> is a possibly non-optimal pair with max-min gap <span class="math inline">\(\epsilon(f,T)\)</span></li>
+<li>The function <span class="math inline">\(x\mapsto \frac{1}{2}\|x\|^2 - f(x ,y_w,\ldots,y_1)\)</span> is <span class="math inline">\(\alpha\)</span>-strongly convex for all <span class="math inline">\((y_w,\ldots,y_1)\)</span></li>
+</ul>
+<p>Then, <span class="math display">\[
+d\big(T(\cdot,Y_t,\ldots,Y_{t-w})_\# \mu ,\pi_t\big) \leq C M (1-\lambda)^{w} + \sqrt{\frac{4}{\alpha}\epsilon(f,T)}
+\]</span></p>
+</div>
+</div>
+<div class="cite">
+<p>M. Al-Jarrah, B. Hosseini, A. Taghvaei, “Data-driven approximation of stationary nonlinear filters with optimal transport maps”, IEEE CDC, 2024</p>
+</div>
+</section>
+<section id="related-work-control-or-dynamical-system-techniques" class="slide level2" data-visibility="uncounted">
+<h2>Related work <span class="sub">Control or dynamical system techniques</span></h2>
+<p><br></p>
+<ul>
+<li>Approximate McKean-Vlasov representations <span class="alert">[Crisan &amp; Xiong 2010]</span></li>
+<li>Particle flow filters <span class="alert">[Daum et al.&nbsp;2010]</span></li>
+<li>A dynamical systems framework for data assimilation <span class="alert">[Reich 2011]</span></li>
+<li>Mean-field control approach <span class="alert">[Yang, Mehta, Meyn 2011]</span> <span class="alertb"><span class="math inline">\(\rightarrow\)</span> Feedback Particle Filter (FPF)</span></li>
+<li>Posterior Matching via optimal transportation <span class="alert">[Ma &amp; Coleman 2011]</span></li>
+<li>Bayesian inference with optimal maps <span class="alert">[El Moselhy &amp; Marzouk 2012]</span></li>
+<li>Ensemble Kalman methods: a mean field perspective <span class="alert">[Calvello et al.&nbsp;2022]</span></li>
+<li>Coupling techniques for nonlinear ensemble filtering <span class="alert">[Spantini et al.&nbsp;2022]</span></li>
+<li><span class="math inline">\(\ldots\)</span></li>
+</ul>
+</section>
+<section id="wasserstein-vs.-variational-autoencoders-the-intuition-behind-the-w-in-cwae" class="slide level2" data-visibility="uncounted">
+<h2>Wasserstein vs.&nbsp;variational autoencoders <span id="wae-vs-vae" class="sub">The intuition behind the “W” in CWAE</span></h2>
+<svg viewbox="0 0 1180 330" width="1000" height="280" style="display:block;margin:0 auto" aria-label="VAE vs WAE in the latent space">
+<defs><marker id="wv-ar" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="5" markerheight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#232F3E"></path></marker>
+<radialgradient id="wv-g"><stop offset="0" stop-color="#9aa3b2" stop-opacity="0.35"></stop><stop offset="1" stop-color="#9aa3b2" stop-opacity="0.05"></stop></radialgradient></defs>
+<g font-family="Helvetica, Arial" text-anchor="middle">
+  
+  <text x="290" y="26" font-size="22" font-weight="700" fill="#C45500">Variational autoencoder (VAE)</text>
+  <rect x="20" y="60" width="140" height="210" rx="10" fill="#fafbfc" stroke="#c8d3e0"></rect><text x="90" y="292" font-size="15" fill="#5b6475">data space</text>
+  <circle cx="70" cy="105" r="9" fill="#d62728"></circle><circle cx="115" cy="165" r="9" fill="#1f77b4"></circle><circle cx="65" cy="225" r="9" fill="#2e7d32"></circle>
+  <rect x="300" y="45" width="250" height="240" rx="10" fill="#fafbfc" stroke="#c8d3e0"></rect><text x="425" y="307" font-size="15" fill="#5b6475">latent space</text>
+  <circle cx="425" cy="172" r="92" fill="url(#wv-g)" stroke="#5b6475" stroke-width="2" stroke-dasharray="7 5"></circle>
+  <circle cx="405" cy="150" r="78" fill="#d62728" fill-opacity="0.16" stroke="#d62728" stroke-width="2"></circle>
+  <circle cx="440" cy="160" r="80" fill="#1f77b4" fill-opacity="0.16" stroke="#1f77b4" stroke-width="2"></circle>
+  <circle cx="420" cy="185" r="78" fill="#2e7d32" fill-opacity="0.16" stroke="#2e7d32" stroke-width="2"></circle>
+  <g stroke="#232F3E" stroke-width="2" fill="none" marker-end="url(#wv-ar)" opacity="0.8"><path d="M82,103 C200,80 280,110 340,135"></path><path d="M127,165 C220,165 300,165 360,162"></path><path d="M77,226 C200,250 290,220 345,200"></path></g>
+  <text x="425" y="64" font-size="15" fill="#5b6475">prior <tspan font-style="italic" font-family="Times New Roman, serif" font-size="18">P</tspan><tspan font-size="12" dy="4" font-style="italic">Z</tspan></text>
+  
+  <text x="890" y="26" font-size="22" font-weight="700" fill="#146EB4">Wasserstein autoencoder (WAE)</text>
+  <rect x="620" y="60" width="140" height="210" rx="10" fill="#fafbfc" stroke="#c8d3e0"></rect><text x="690" y="292" font-size="15" fill="#5b6475">data space</text>
+  <circle cx="670" cy="105" r="9" fill="#d62728"></circle><circle cx="715" cy="165" r="9" fill="#1f77b4"></circle><circle cx="665" cy="225" r="9" fill="#2e7d32"></circle>
+  <rect x="900" y="45" width="250" height="240" rx="10" fill="#fafbfc" stroke="#c8d3e0"></rect><text x="1025" y="307" font-size="15" fill="#5b6475">latent space</text>
+  <circle cx="1025" cy="172" r="92" fill="url(#wv-g)" stroke="#5b6475" stroke-width="2" stroke-dasharray="7 5"></circle>
+  <g fill="#9aa3b2" opacity="0.55"><circle cx="979" cy="173" r="3"></circle><circle cx="1002" cy="183" r="3"></circle><circle cx="1047" cy="89" r="3"></circle><circle cx="983" cy="118" r="3"></circle><circle cx="1084" cy="161" r="3"></circle><circle cx="1049" cy="104" r="3"></circle><circle cx="1049" cy="230" r="3"></circle><circle cx="1029" cy="207" r="3"></circle><circle cx="1055" cy="88" r="3"></circle><circle cx="1070" cy="181" r="3"></circle><circle cx="1089" cy="160" r="3"></circle><circle cx="1064" cy="232" r="3"></circle><circle cx="1063" cy="239" r="3"></circle><circle cx="1007" cy="218" r="3"></circle><circle cx="1015" cy="242" r="3"></circle><circle cx="961" cy="115" r="3"></circle><circle cx="1107" cy="154" r="3"></circle><circle cx="1047" cy="130" r="3"></circle><circle cx="1026" cy="145" r="3"></circle><circle cx="999" cy="180" r="3"></circle><circle cx="1040" cy="236" r="3"></circle><circle cx="1057" cy="240" r="3"></circle><circle cx="1055" cy="106" r="3"></circle><circle cx="1096" cy="177" r="3"></circle><circle cx="1063" cy="114" r="3"></circle><circle cx="1083" cy="178" r="3"></circle><circle cx="1009" cy="104" r="3"></circle><circle cx="989" cy="212" r="3"></circle><circle cx="1045" cy="85" r="3"></circle><circle cx="1063" cy="135" r="3"></circle><circle cx="992" cy="91" r="3"></circle><circle cx="972" cy="149" r="3"></circle><circle cx="1044" cy="104" r="3"></circle><circle cx="1095" cy="143" r="3"></circle><circle cx="1018" cy="169" r="3"></circle><circle cx="1050" cy="182" r="3"></circle><circle cx="1035" cy="186" r="3"></circle><circle cx="1103" cy="166" r="3"></circle><circle cx="1013" cy="204" r="3"></circle><circle cx="979" cy="130" r="3"></circle><circle cx="1010" cy="179" r="3"></circle><circle cx="1048" cy="88" r="3"></circle><circle cx="1047" cy="159" r="3"></circle><circle cx="1057" cy="139" r="3"></circle><circle cx="1061" cy="207" r="3"></circle><circle cx="981" cy="157" r="3"></circle><circle cx="1041" cy="133" r="3"></circle><circle cx="1001" cy="132" r="3"></circle><circle cx="1002" cy="182" r="3"></circle><circle cx="990" cy="143" r="3"></circle><circle cx="1037" cy="206" r="3"></circle><circle cx="992" cy="116" r="3"></circle><circle cx="1078" cy="119" r="3"></circle><circle cx="970" cy="154" r="3"></circle><circle cx="1060" cy="95" r="3"></circle><circle cx="994" cy="136" r="3"></circle><circle cx="1084" cy="154" r="3"></circle><circle cx="996" cy="191" r="3"></circle><circle cx="1093" cy="156" r="3"></circle><circle cx="977" cy="98" r="3"></circle><circle cx="1030" cy="111" r="3"></circle><circle cx="1079" cy="225" r="3"></circle><circle cx="969" cy="126" r="3"></circle><circle cx="1079" cy="190" r="3"></circle><circle cx="1079" cy="138" r="3"></circle><circle cx="960" cy="128" r="3"></circle><circle cx="1077" cy="125" r="3"></circle><circle cx="998" cy="150" r="3"></circle><circle cx="1011" cy="149" r="3"></circle><circle cx="1013" cy="244" r="3"></circle></g>
+  <circle cx="985" cy="120" r="17" fill="#d62728" fill-opacity="0.35" stroke="#d62728" stroke-width="2"></circle>
+  <circle cx="1070" cy="160" r="17" fill="#1f77b4" fill-opacity="0.35" stroke="#1f77b4" stroke-width="2"></circle>
+  <circle cx="1000" cy="215" r="17" fill="#2e7d32" fill-opacity="0.35" stroke="#2e7d32" stroke-width="2"></circle>
+  <g stroke="#232F3E" stroke-width="2" fill="none" marker-end="url(#wv-ar)" opacity="0.8"><path d="M682,103 C800,80 900,100 964,118"></path><path d="M727,165 C850,180 980,175 1050,163"></path><path d="M677,226 C800,250 920,235 980,220"></path></g>
+  <text x="1025" y="64" font-size="15" fill="#5b6475">prior <tspan font-style="italic" font-family="Times New Roman, serif" font-size="18">P</tspan><tspan font-size="12" dy="4" font-style="italic">Z</tspan></text>
+</g></svg>
+<div class="columns small">
+<div class="column" style="width:50%;">
+<p><span class="newP">VAE:</span> reconstruction <span class="math inline">\(+\;\mathrm{KL}\big(Q(Z|X=x)\,\|\,P_Z\big)\)</span> <span class="alertb">for every <span class="math inline">\(x\)</span></span></p>
+<ul>
+<li>each input’s code cloud is pulled onto the whole prior</li>
+<li>clouds of different inputs overlap <span class="math inline">\(\;\Longrightarrow\;\)</span> the decoder averages them <span class="math inline">\(\;\Longrightarrow\;\)</span> <span class="alertb">blurry</span> outputs</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><span class="newP">WAE:</span> reconstruction <span class="math inline">\(+\;\lambda\, D\big(Q_Z,\,P_Z\big)\)</span>, with <span class="math inline">\(Q_Z=\int Q(Z|X=x)\,dP_X\)</span></p>
+<ul>
+<li>only the <span class="alert">aggregate</span> of all codes must match the prior; codes stay separated, the encoder may be deterministic</li>
+<li>comes from the optimal transport distance between data and model <span class="math inline">\(\;\Longrightarrow\;\)</span> sharp outputs</li>
+</ul>
+</div></div>
+<div class="block small">
+<p>CWAE needs independent latents, <span class="math inline">\((Z,U)\sim P_Z\otimes P_U\)</span>: a condition on the <span class="alert">aggregate</span> of the codes, which is what the WAE penalty enforces</p>
+</div>
+<div class="cite">
+<p>I. Tolstikhin, O. Bousquet, S. Gelly, B. Schölkopf, “Wasserstein Auto-Encoders”, ICLR, 2018<br>
+D. P. Kingma, M. Welling, “Auto-Encoding Variational Bayes”, ICLR, 2014</p>
+</div>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p><b>Mohammad Al-Jarrah</b> &nbsp;·&nbsp; Generative Models for Sequential Inference: Learning Bayes’ Law with Triangular Transport</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="prime-video-talk_files/libs/revealjs/dist/reveal.js"></script>
+  
+  <script src="prime-video-talk_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="prime-video-talk_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="prime-video-talk_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="prime-video-talk_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="prime-video-talk_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="prime-video-talk_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="prime-video-talk_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="prime-video-talk_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="prime-video-talk_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":false,"openButtonLabel":"Slide menu"},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: false,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0,
+
+        mathjax3: {
+          mathjax: 'libs/mathjax/tex-svg-full.js',
+          tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+          svg: { fontCache: 'global', scale: 0.88 }
+        },
+        math: {
+          mathjax: 'libs/mathjax/tex-svg-full.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath.MathJax3,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+              if (!link.classList.contains('no-external-icon')) {
+              }
+            }
+          }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    <script src="libs/plotly/plotly.min.js"></script>
+    <script src="js/deck.js"></script>
+    <script src="js/widgets.js"></script>
+    <script src="js/figs.js"></script>
+    
+
+</body></html>
