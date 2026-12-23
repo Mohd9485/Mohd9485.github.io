@@ -1,0 +1,33 @@
+---
+title: "Generative Models for Sequential Inference: Learning Bayes’ Law with Triangular Transport"
+description: "Interactive slides from Mohammad Al-Jarrah's invited talk to the Prime Video team at Amazon, December 2026."
+date: 2026-12-01
+date-format: "MMMM YYYY"
+type: invited
+event: "Prime Video, Amazon"
+slides: slides/index.html
+---
+
+::: {.talk-page}
+
+::: {.talk-meta}
+Invited talk · Prime Video, Amazon · December 2026
+:::
+
+```{=html}
+<div class="talk-embed">
+  <iframe src="slides/index.html" title="Slides: Generative Models for Sequential Inference" loading="lazy" allowfullscreen></iframe>
+</div>
+```
+
+::: {.talk-actions}
+[Open the slides full screen](slides/index.html){target="_blank"}
+:::
+
+Click the slides, then use the arrow keys to move (swipe on a phone). Press F for full screen and O for an overview.
+
+## Abstract
+
+Many decisions depend on a hidden state that is seen only through noisy signals arriving over time, and more than one answer may fit the data. Averaging those answers can give one that never happens. This talk presents conditioning as a transport problem: a triangular map, learned from samples, that turns prior samples into posterior samples. It covers the optimal transport filter, its fast and data-driven versions, comparisons with other generative models, and uses beyond filtering, including robot policies. It closes with connections to problems in video streaming, such as choosing the next clip and anticipating play in live sports.
+
+:::

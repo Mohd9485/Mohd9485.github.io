@@ -11,7 +11,7 @@ listing:
   date-format: "YYYY-MM"
 ---
 
-Conference presentations, invited talks, and posters, newest first. Slides and posters open as PDFs.
+Conference presentations, invited talks, and posters, newest first. Most slides and posters open as PDFs; the two from December 2026 are interactive and open in the browser.
 
 ::: {#all-talks}
 :::

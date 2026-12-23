@@ -13,6 +13,8 @@ project:
     - assets/favicon.svg
     - assets/cv.pdf
     - assets/resume.pdf
+    - talks/2026-12-prime-video/slides/   # rendered deck, published as is
+    - talks/2026-12-cdc-faculty/poster/   # interactive poster, published as is
 
 execute:
   freeze: auto

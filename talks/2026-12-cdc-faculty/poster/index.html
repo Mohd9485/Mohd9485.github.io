@@ -1,0 +1,1271 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Conditioning via Transport Maps</title>
+<style>
+  :root {
+    --fs-view: 32px; --fs-title: 23px; --fs-eq: 21px; --fs-text: 17px; --fs-gray: 15px;   
+    --blue: #00478c; --blue-soft: #e8f0f8; --gold: #b8860b; --gold-soft: #fbf3dd;
+    --red: #b3261e; --green: #2e7d32; --ink: #1d2330; --muted: #5b6475; --line: #d9dee7;
+    --bg: #eef1f6; --card: #ffffff; --enkf: #1f77b4; --sir: #ff7f0e; --ot: #2e7d32;
+  }
+  * { box-sizing: border-box; }
+  
+  msub > :nth-child(2), msup > :nth-child(2), msubsup > :nth-child(n+2) { font-size: 0.78em; padding-left: 0.07em; }
+  msup > :nth-child(2), msubsup > :nth-child(3) { position: relative; top: -0.12em; }
+  msub > :nth-child(2), msubsup > :nth-child(2) { position: relative; top: 0.05em; }
+  sub, sup { font-size: 0.78em; margin-left: 0.07em; line-height: 0; }
+  sup { vertical-align: 0.55em; } sub { vertical-align: -0.28em; }
+  html, body { margin: 0; height: 100%; background: #10151f; overflow: hidden; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; color: var(--ink); }
+  
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; background: var(--bg);
+           transform-origin: 0 0; overflow: hidden; }
+  header { position: relative; height: 144px; display: flex; align-items: center; gap: 28px; padding: 0 28px;
+           background: var(--blue); color: #fff; }
+  header .titles { flex: 1; }
+  header h1 { margin: 0; font-size: 42px; letter-spacing: 0.2px; line-height: 1.05; }
+  header .sub { font-size: 23px; opacity: 0.92; margin-top: 1px; }
+  header h1 span { font-weight: 400; font-size: 28px; opacity: 0.92; }
+  header .who { margin-top: 4px; font-size: 19px; opacity: 0.95; line-height: 1.3; }
+  header .who b { font-size: 27px; }
+  header .logo { background: #fff; border-radius: 10px; padding: 12px 14px; }
+  header .logo img { height: 30px; display: block; }
+  header .qr { background: #fff; border-radius: 10px; padding: 8px; display: flex; align-items: center; gap: 10px; color: var(--ink); }
+  header .qr img { height: 112px; display: block; }
+  header a.qr { text-decoration: none; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+  header a.qr:hover { box-shadow: 0 0 0 4px #ffd24d; transform: translateY(-2px); }
+  header .qr div { font-size: 20px; line-height: 1.4; padding-right: 8px; }
+  main { position: absolute; top: 144px; left: 0; right: 0; bottom: 0; display: grid;
+         grid-template-columns: 620px 1fr; gap: 16px; padding: 14px 18px 16px; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .card { background: var(--card); border-radius: 14px; padding: 10px 20px; box-shadow: 0 2px 6px rgba(20,30,50,0.10); }
+  .card h2 { margin: 0 0 6px; font-size: var(--fs-title); color: var(--blue); }
+  .card h2 small { color: var(--muted); font-weight: 400; font-size: 19px; }
+  .lead { font-size: var(--fs-text); line-height: 1.35; margin: 0; }
+  .muted { color: var(--muted); }
+  .find { font-size: var(--fs-eq); text-align: center; margin: 2px 0 2px; }
+  .find.goal { background: var(--blue-soft); border: 2px solid var(--blue); border-radius: 10px; padding: 5px 12px; margin: 5px 0 5px; }   
+  .goal-note { font-size: var(--fs-gray); color: var(--muted); margin-left: 8px; }
+  .find b { color: var(--blue); }
+  .apps { text-align: center; font-size: var(--fs-gray); color: var(--muted); }
+  
+  .cmp { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 4px 0 10px; text-align: center; }
+  .cmp div { border-radius: 10px; padding: 6px 4px; font-size: 16px; line-height: 1.25; }
+  .cmp .m { font-weight: 700; font-size: 18px; }
+  .cmp .e { background: #eaf2fa; } .cmp .s { background: #fdf0e3; } .cmp .t { background: #e7f3e8; outline: 3px solid var(--ot); }
+  .pills { display: flex; gap: 8px; margin: 0 0 9px; align-items: stretch; }
+  .pill { flex: 1; border-radius: 9px; padding: 6px 6px; font-size: var(--fs-text); font-weight: 700; text-align: center; line-height: 1.25; }
+  .pill i { font-weight: 400; } .pill b { display: block; font-size: var(--fs-gray); margin-top: 2px; }
+  .pill small { display: block; font-size: var(--fs-gray); font-weight: 400; color: var(--muted); line-height: 1.2; margin-top: 2px; }
+  .pill.e { background: #eaf2fa; } .pill.s { background: #fdf0e3; } .pill.t { background: #e7f3e8; outline: 3px solid var(--ot); }
+  .quad { position: relative; display: grid; grid-template-columns: 200px 200px; grid-template-rows: 165px 165px; gap: 2px 90px; justify-content: center; }
+  .quad canvas { width: 200px; height: 165px; display: block; }
+  .garrow { position: absolute; left: calc(50% + 11px); top: 60px; width: 104px; transform: translateX(-50%); text-align: center; color: var(--blue); line-height: 1.05; }
+  
+  .garrow .g { display: block; font-size: 20px; font-weight: 700; font-style: italic; }       
+  .garrow .ar { display: block; margin: 2px auto 0; }
+  .garrow .s { display: block; font-size: 14px; font-weight: 700; margin-top: 3px; }
+  .model { background: var(--blue-soft); border-radius: 10px; padding: 4px 10px; margin: 0 0 2px; text-align: center; font-size: var(--fs-eq); margin-bottom: 7px; }
+  .cs { color: #7b1fa2; } .cy { color: #ef6c00; }                 
+  input.rs { accent-color: #7b1fa2 !important; } input.ry { accent-color: #ef6c00 !important; }
+  .demo-controls { display: flex; align-items: center; gap: 8px; font-size: var(--fs-text); margin: 0 0 7px; }
+  .demo-controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--blue); height: 26px; }
+  
+  .demo-controls .ychk { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; border: 1.5px solid var(--blue); border-radius: 8px; padding: 3px 8px; color: var(--blue); }
+  .demo-controls .ychk input { accent-color: #ef6c00; width: 17px; height: 17px; margin: 0; cursor: pointer; }
+  .btn { border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-size: 19px; padding: 9px 16px; cursor: pointer; }
+  .btn.ghost { background: var(--blue-soft); color: var(--blue); }
+  .row { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 8px; margin-top: 4px; }
+  .row .lab { font-size: 18px; line-height: 1.2; font-weight: 700; }
+  .row .lab span { display: block; font-weight: 400; color: var(--muted); font-size: 16px; }
+  canvas.lane { width: 466px; height: 118px; display: block; }
+  .note { font-size: 15px; color: var(--muted); margin-top: 6px; line-height: 1.3; }
+  .identity { margin-top: 10px; background: var(--blue-soft); border-radius: 10px; padding: 10px 12px; font-size: 21px; text-align: center; }
+  .identity b { color: var(--blue); }
+  
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1.22fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+  .tile { background: var(--card); border-radius: 14px; padding: 14px 16px 10px; box-shadow: 0 2px 6px rgba(20,30,50,0.10);
+          display: flex; flex-direction: column; cursor: pointer; border: 3px solid transparent; transition: transform .15s, border-color .15s; min-height: 0; }
+  
+  .morebtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 1px; padding: 2px 12px 2px 8px; border-radius: 999px;
+             background: var(--blue-soft); color: var(--blue); border: 2px solid var(--blue); font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer;
+             transition: background .15s, color .15s; }
+  .morebtn:hover, .tile:hover .morebtn { background: var(--blue); color: #fff; }
+  .cardfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+  .kfoot { gap: 6px; } .kfoot .morebtn { white-space: nowrap; font-size: 15px; padding: 2px 9px 2px 6px; gap: 4px; }   
+  .kfoot .morebtn .tap { width: 17px; height: 17px; }
+  .cardfoot .apps { text-align: left; font-size: var(--fs-gray); }
+  .morebtn .tap { width: 19px; height: 19px; fill: currentColor; animation: tap 2.4s ease-in-out infinite; }
+  @keyframes tap { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-3px); } 90% { transform: translateY(1px) scale(0.92); } }
+  .clickcard { cursor: pointer; transition: transform .15s, box-shadow .15s; }
+  .clickcard:hover, .clickcard.focus { box-shadow: 0 0 0 3px var(--blue), 0 2px 6px rgba(20,30,50,0.10); transform: translateY(-2px); }   
+  .tile:hover, .tile.focus { border-color: var(--blue); transform: translateY(-2px); }
+  .tile h3 { margin: 0; font-size: var(--fs-title); white-space: nowrap; color: var(--blue); line-height: 1.15; }
+  .tile .venue { font-size: var(--fs-gray); color: var(--muted); margin-top: 3px; }
+  .tile .thumb { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
+  .tile .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .tile .res { font-size: var(--fs-text); line-height: 1.3; }
+  .tile .open { text-align: right; margin-top: 4px; line-height: 0; }
+  .tile .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+  .tile .foot .venue { margin-top: 0; font-size: var(--fs-gray); white-space: nowrap; }
+  .tile .res { white-space: nowrap; }
+
+  .num { position: absolute; }
+  .badge { display: inline-block; background: var(--gold-soft); border: 2px solid var(--gold); color: #6b4e00; border-radius: 8px;
+           padding: 2px 8px; font-size: 15px; font-weight: 700; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { border: 2px solid var(--blue); background: var(--blue-soft); color: var(--blue); border-radius: 8px; padding: 3px 9px; font-size: 16px; font-weight: 700; }
+  ul.tight { margin: 6px 0 0; padding-left: 22px; font-size: 18px; line-height: 1.35; }
+  ul.tight li { margin-bottom: 4px; }
+  .big140 { font-size: 46px; font-weight: 800; color: var(--blue); line-height: 1; }
+  
+  .loop { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: center; text-align: center; font-size: 15px; margin-top: 8px; }
+  .loop div.b { border-radius: 8px; padding: 6px 4px; border: 2px solid var(--line); }
+  .loop .p { background: #eaf2fa; } .loop .mf { background: #e7f3e8; } .loop .x { background: #fdf0e3; }
+  .loop .back { grid-column: 1 / span 3; background: #fbeaea; }
+  
+  #detail { position: absolute; top: 144px; left: 0; width: 2117px; height: 1032px; transform: scale(0.907); transform-origin: 0 0; box-sizing: border-box; background: rgba(16,21,31,0.55); display: none; padding: 26px 132px; }
+  #detail.on { display: block; }
+  #detail .panel { background: #fff; border-radius: 18px; height: 100%; display: grid; grid-template-columns: 560px 1fr; overflow: hidden; }
+  #detail .text { padding: 30px 30px 24px; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+  #detail h2 { margin: 0 0 6px; font-size: var(--fs-view); color: var(--blue); line-height: 1.1; }
+  #detail .venue { font-size: var(--fs-gray); color: var(--muted); margin-bottom: 14px; }
+  #detail ul { margin: 0; padding-left: 24px; font-size: var(--fs-text); line-height: 1.45; }
+  #detail li { margin-bottom: 12px; }
+  #detail .formula { background: var(--blue-soft); border-radius: 10px; padding: 12px 14px; font-size: var(--fs-eq); margin: 6px 0 16px; text-align: center; }
+  #detail .refs { margin-top: auto; font-size: var(--fs-gray); color: var(--muted); line-height: 1.4; }
+  #detail .figs { padding: 70px 24px 80px; display: flex; overflow: hidden; flex-direction: column; gap: 12px; justify-content: center; min-height: 0; }
+  #detail .figs .cap { font-size: var(--fs-gray); color: var(--muted); text-align: center; }
+  #detail .grid3 { display: grid; grid-template-columns: 150px repeat(3, 1fr); gap: 10px; align-items: center; }
+  #detail .grid3 img { width: 100%; }
+  #detail .grid3 .rl { font-size: var(--fs-text); font-weight: 700; text-align: right; }
+  #detail .grid3 .ct { text-align: center; font-size: var(--fs-gray); color: var(--muted); }
+  #detail .fp-goal { font-size: var(--fs-eq); text-align: center; margin: 4px 0 30px; }
+  #detail .fp-step { font-size: var(--fs-text); margin: 0 0 26px; color: var(--muted); line-height: 1.45; }
+  #detail .fp-step b { color: var(--blue); font-size: var(--fs-text); }
+  #detail .fp-step .eq { color: var(--ink); font-size: var(--fs-eq); text-align: center; margin-top: 14px; }
+  #detail .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; }
+  #detail .frac > span:first-child { border-bottom: 2px solid var(--ink); padding: 0 6px 2px; }
+  #detail .frac > span:last-child { padding: 2px 6px 0; }
+  #detail .fp-rec { font-size: var(--fs-eq) !important; background: var(--blue-soft); border-radius: 10px; padding: 12px; font-size: 28px; text-align: center; color: var(--blue); font-weight: 700; margin: 0 0 24px; }
+  #detail .fp-note { font-size: var(--fs-text); line-height: 1.45; margin: 0; text-align: center; color: var(--muted); }
+  #detail .ka { color: #00478c; font-style: italic; } #detail .kh { color: #8a6100; font-style: italic; }
+  #detail .mat { display: inline-grid; grid-template-columns: auto auto; gap: 2px 16px; vertical-align: middle; padding: 2px 12px;
+                 border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); border-radius: 6px; font-size: inherit; }
+  #detail .mat span { text-align: center; }
+  #detail .ov { text-decoration: overline; text-decoration-thickness: 1.5px; }
+  #detail .kt-row { display: grid; grid-template-columns: 560px 560px; gap: 26px; justify-content: center; align-items: start; }
+  #detail .kt-fig { display: flex; flex-direction: column; align-items: center; }
+  #detail .kt-h { font-size: var(--fs-title); font-weight: 700; color: var(--blue); text-align: center; margin-bottom: 8px; }
+  #detail .kt-ot { background: #f6f8fb; border: 1px solid var(--line); border-radius: 14px; padding: 18px 26px; }
+  #detail .kt-eq { font-size: var(--fs-eq); text-align: center; margin: 6px 0; }
+  #detail .kt-sm { font-size: var(--fs-gray); color: var(--muted); text-align: center; margin: 4px 0 14px; }
+  #detail .kt-res { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  #detail .kt-res > div { background: #fff; border-radius: 10px; padding: 12px 16px; font-size: var(--fs-text); line-height: 1.5; border-left: 5px solid var(--green); }
+  #detail .kt-res b { color: var(--green); }
+  #detail .kt-res.stack { grid-template-columns: 1fr; gap: 12px; margin: 14px 0 12px; }
+  #detail .kt-res.stack > div { font-size: var(--fs-text); line-height: 1.42; padding: 9px 14px; background: #f6f8fb; }
+  #detail .kt-res.stack .kt-eq { font-size: var(--fs-eq); }
+  #detail .mn-row { display: grid; grid-template-columns: 880px 1fr; gap: 26px; align-items: center; }
+  #detail .panel { position: relative; }
+  #detail .lb { position: absolute; inset: 0; background: rgba(255,255,255,0.98); display: none; align-items: center; justify-content: center; gap: 40px; z-index: 3; cursor: zoom-out; }
+  #detail .lb.on { display: flex; }
+  #detail .lb-box { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #detail .lb-box img { display: block; }
+  #detail .lb-box .cap { max-width: 760px; }
+  #detail .lb-close { position: absolute; bottom: 40px; left: 0; right: 0; text-align: center; font-size: var(--fs-gray); color: var(--muted); }
+  #detail .mn-col { display: flex; flex-direction: column; gap: 8px; }
+  #detail .ot-rows { display: grid; grid-template-columns: 170px 1fr; align-items: center; column-gap: 12px; row-gap: 4px; }
+  #detail .ot-lab { font-size: var(--fs-text); font-weight: 700; color: var(--blue); line-height: 1.2; }
+  #detail .ot-lab span { font-weight: 400; color: var(--muted); font-size: var(--fs-gray); }
+  #detail .ot-pts { font-size: var(--fs-text); line-height: 1.35; margin: 10px 0 0; padding-left: 24px; columns: 3; column-gap: 28px; }
+  #detail .ot-pts li { margin: 0; break-inside: avoid; }
+  #detail .mdl { display: flex; justify-content: center; align-items: baseline; gap: 12px; font-size: var(--fs-eq); }
+  #detail .mdl .mdl-note { font-size: var(--fs-gray); color: var(--muted); margin-right: 28px; }
+  #detail .gloss { font-size: var(--fs-gray); line-height: 1.45; color: #8a93a3; margin-right: -24px; }   
+  #detail .gloss b { color: #6b7485; }
+  #detail .vdash { width: 0; border-left: 3px dashed #9aa3b2; margin: 40px 0 10px; }
+  #detail .sph-t { font-size: var(--fs-title); font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+  #detail .kt-opt { cursor: pointer; display: flex; flex-direction: column; }
+  #detail .kt-opt:hover { box-shadow: 0 0 0 3px var(--blue); }
+  #detail .kt-go { margin-top: auto; padding-top: 10px; text-align: right; }
+  #detail .fp-step .eq.bp { display: flex; align-items: flex-start; justify-content: center; gap: 4px; white-space: nowrap; }
+  #detail .fp-step .eq.kt { font-size: var(--fs-eq); }                       
+  #detail .bp .op { line-height: 70px; }
+  #detail .ub { display: inline-flex; flex-direction: column; align-items: center; }
+  #detail .ub > span:first-child { height: 70px; display: flex; align-items: center; }
+  #detail .ub .br { align-self: stretch; height: 9px; margin: 2px 4px 0; border: 2px solid #9aa3b2; border-top: none; border-radius: 0 0 8px 8px; }
+  #detail .ub .lab { font-size: var(--fs-gray); color: var(--muted); margin-top: 3px; }
+  math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "DejaVu Math TeX Gyre", math; }
+  #detail .fp-step .eq math, #detail .kt-eq math { font-size: 1em; }
+  #detail .eq.aligned { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: baseline; row-gap: 18px; column-gap: 0; }
+  #detail .eq.aligned .l { text-align: right; } #detail .eq.aligned .r { text-align: left; }
+  #detail .cite { margin-top: 4px; }
+  #detail .cite a { color: var(--blue); font-weight: 700; }
+  #detail .venue.cites { line-height: 1.35; }
+  #detail .pubs-h { margin: 18px 0 6px; font-size: 22px; color: var(--blue); }
+  #detail .pubs { font-size: 15px; line-height: 1.3; }
+  #detail .pub-y { font-weight: 700; margin: 6px 0 2px; }
+  #detail .pub { margin: 0 0 3px 12px; }
+  #detail .pub a { color: var(--blue); font-weight: 700; }
+  #detail .split { grid-column: 1 / -1; display: flex; flex-direction: column; height: 100%; padding: 58px 30px 62px; }
+  #detail .half { flex: 1; display: grid; grid-template-columns: 560px 1fr; gap: 24px; min-height: 0; align-items: center; }
+  #detail .half .text { border-right: none; padding: 0; }
+  #detail .half h2 { margin-bottom: 4px; }
+  #detail .sub-h { font-size: var(--fs-title); font-weight: 700; color: var(--blue); margin: 0 0 4px; }
+  #detail .sub-h .badge { font-size: var(--fs-gray); vertical-align: middle; }
+  #detail .hfigs { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; align-items: center; gap: 26px; }   
+  #detail .hfigs > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #detail .hfigs .cap { max-width: 560px; }
+  #detail .dashdot { width: 100%; height: 6px; margin: 4px 0; flex: none; }
+  #detail [style*="color:var(--muted)"] { font-size: var(--fs-gray); }   
+  #detail .lane { display: grid; grid-template-columns: 290px 900px; align-items: center; justify-content: center; margin: 4px 0; }   
+  #detail .lane .lab { text-align: left; font-size: var(--fs-text); line-height: 1.3; }
+  #detail .lane .lab b { display: block; font-size: 1.25em; }
+  #detail .lane .lab .verb { color: #146EB4; font-weight: 400; }
+  #detail .lanelegend { display: flex; justify-content: center; gap: 26px; margin: 6px 0 4px 290px; font-size: var(--fs-text); }
+  #detail .lanelegend span { display: inline-flex; align-items: center; gap: 7px; }
+  #detail .lanelegend .ldots { display: inline-flex; gap: 3px; }
+  #detail .lanelegend .ldots b { width: 9px; height: 9px; border-radius: 50%; opacity: 0.7; display: inline-block; }
+  #detail .lanelegend .lline { width: 26px; height: 0; border-top: 3px solid #5b6475; display: inline-block; }
+  #detail .lanelegend .lgray { width: 22px; height: 12px; background: rgba(120,130,150,0.35); display: inline-block; }
+  #detail .cmp-model { font-size: 28px; text-align: center; background: none; border-radius: 10px;   
+                       padding: 8px 14px; margin-bottom: 8px; }
+  #detail .knobs { display: grid; grid-template-columns: 96px 1fr 52px 110px; grid-template-rows: 44px 44px; align-items: center; column-gap: 10px; row-gap: 6px; margin: 20px 0 12px; font-size: var(--fs-text); }
+  #detail .knobs input[type=range] { width: 100%; }
+  #detail .knobs #play2 { grid-column: 4; grid-row: 1 / span 2; height: 100%; font-size: var(--fs-text); }
+  #detail .bayes-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 10px; font-size: var(--fs-gray); color: var(--muted); }
+  #detail .bayes-key b { color: var(--ink); font-weight: 400; }
+  #detail .sh-row { display: flex; justify-content: center; align-items: flex-start; gap: 28px; }
+  #detail .sh-ctl { display: flex; justify-content: center; gap: 16px; margin-top: 6px; }
+  
+  #detail .shbtn { font: inherit; font-size: 19px; padding: 6px 18px; border-radius: 8px; cursor: pointer; border: 1.5px solid #146EB4; background: #fff; color: #146EB4; }
+  #detail .shbtn:hover { background: #146EB4; color: #fff; }
+  #detail .shbtn i { font-family: "Times New Roman", Times, serif; font-size: 1.15em; }
+  #detail .nav { position: absolute; bottom: 40px; right: 150px; display: flex; gap: 12px; }
+  #detail .close { position: absolute; top: 40px; right: 150px; }
+  table.pt { border-collapse: collapse; font-size: var(--fs-text); margin: 10px 0; }
+  table.pt td, table.pt th { padding: 6px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+  table.pt td:first-child, table.pt th:first-child { text-align: left; }
+  table.gen { border-collapse: collapse; font-size: var(--fs-text); width: 100%; }
+  table.gen td, table.gen th { padding: 6px 8px; text-align: center; border-bottom: 1px solid var(--line); }
+  table.gen th { color: var(--blue); }
+  table.gen td:first-child { color: var(--muted); text-align: left; }
+  #tourbar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,71,140,0.92); color: #fff;
+             border-radius: 999px; padding: 6px 18px; font-size: 17px; display: none; z-index: 5; }
+  #tourbar.on { display: block; }
+  
+  .quad canvas { cursor: zoom-in; }
+  .quad .expand { position: absolute; right: 6px; top: -4px; width: 30px; height: 30px; border-radius: 8px; border: 2px solid var(--blue); background: var(--blue-soft);
+                  color: var(--blue); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+  .quad .expand:hover { background: var(--blue); color: #fff; }
+  #bigdemo { position: absolute; top: 144px; left: 0; right: 0; bottom: 0; background: rgba(16,21,31,0.55); display: none; padding: 26px 34px; z-index: 4; }
+  #bigdemo.on { display: block; }
+  #bigdemo .bpanel { background: #fff; border-radius: 18px; height: 100%; position: relative; overflow: hidden; }
+  #bigdemo h2 { position: absolute; left: 30px; top: 22px; margin: 0; font-size: var(--fs-view); color: var(--blue); }
+  #bigdemo .bwrap { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
+  #bigdemo .bwrap #demo-wrap { width: 580px; }
+  #bigdemo .bwrap .quad canvas { cursor: default; }
+  #bigdemo .bwrap .expand { display: none; }
+  #bigdemo .close { position: absolute; top: 40px; right: 52px; }
+  
+  .tourswitch { position: absolute; right: 262px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px;
+                border-radius: 999px; border: 2px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.12); color: #fff; font-size: 15px; cursor: pointer; }
+  .tourswitch:hover { background: rgba(255,255,255,0.25); }
+  .tourswitch .knob { width: 30px; height: 16px; border-radius: 999px; background: #ffd24d; position: relative; }
+  .tourswitch .knob::after { content: ''; position: absolute; top: 2px; left: 16px; width: 12px; height: 12px; border-radius: 50%; background: #00478c; }
+  .tourswitch.off .knob { background: rgba(255,255,255,0.35); } .tourswitch.off .knob::after { left: 2px; background: #fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<header>
+  <div class="logo"><img src="img/fig-01.png" alt="University of Washington"></div>
+  <div class="titles">
+    <h1>Conditioning via Transport Maps</h1>
+    <div class="sub">Applications to nonlinear filtering, conditional sampling, and robot policies</div>
+    <div class="who"><b style="font-size:24px">Mohammad Al-Jarrah</b> &nbsp;·&nbsp; Ph.D. Candidate, Aeronautics and Astronautics, University of Washington<br>co-advised by Professors Amirhossein Taghvaei and Bamdad Hosseini</div>
+    
+  </div>
+  <button id="autotour" class="tourswitch" title="Return to the auto tour after 45 s without input (key A)"><span class="knob"></span>Auto tour: <b>on</b></button>
+  <a class="qr" href="https://mohd9485.github.io" target="_blank" rel="noopener" title="Open the website"><img src="img/fig-02.svg" alt="QR code to the website"><div>Website<br>Papers<br>Code</div></a>
+</header>
+
+<main>
+  
+  <section class="col">
+    <div class="card clickcard" data-v="8">
+      <h2>The filtering problem</h2>
+      <svg viewBox="-34 0 580 160" width="500" height="138" style="display:block; margin:0 auto" aria-label="hidden Markov model with dynamics kernel a and observation kernel h">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2330"/></marker></defs>
+        <g font-family="Helvetica, Arial" text-anchor="middle">
+          <g fill="#e8f0f8" stroke="#00478c" stroke-width="3"><circle cx="34" cy="40" r="28"/><circle cx="176" cy="40" r="28"/><circle cx="318" cy="40" r="28"/></g>
+          <g fill="#fdf0e3" stroke="#b8860b" stroke-width="3"><circle cx="176" cy="133" r="25"/><circle cx="318" cy="133" r="25"/></g>
+          <text x="32" y="47" font-size="22">X<tspan font-size="16" dy="7">0</tspan></text><text x="174" y="47" font-size="22">X<tspan font-size="16" dy="7">1</tspan></text><text x="316" y="47" font-size="22">X<tspan font-size="16" dy="7">2</tspan></text><text x="174" y="140" font-size="21">Y<tspan font-size="15" dy="6">1</tspan></text><text x="316" y="140" font-size="21">Y<tspan font-size="15" dy="6">2</tspan></text>
+          <g stroke="#1d2330" stroke-width="3" marker-end="url(#ar)">
+            <line x1="63" y1="40" x2="145" y2="40"/><line x1="205" y1="40" x2="287" y2="40"/><line x1="347" y1="40" x2="382" y2="40"/>
+            <line x1="176" y1="69" x2="176" y2="105"/><line x1="318" y1="69" x2="318" y2="105"/>
+          </g>
+          <text x="398" y="48" font-size="21">…</text>
+          <g font-size="17" fill="#00478c" font-style="italic"><text x="101" y="20" text-anchor="middle">a( · | X<tspan font-size="13" dy="4">0</tspan><tspan dy="-4">)</tspan></text><text x="243" y="20" text-anchor="middle">a( · | X<tspan font-size="13" dy="4">1</tspan><tspan dy="-4">)</tspan></text></g>
+          <g font-size="17" fill="#8a6100" font-style="italic"><text x="196" y="93" text-anchor="start">h( · | X<tspan font-size="13" dy="4">1</tspan><tspan dy="-4">)</tspan></text><text x="338" y="93" text-anchor="start">h( · | X<tspan font-size="13" dy="4">2</tspan><tspan dy="-4">)</tspan></text></g>
+          <g font-size="15" text-anchor="start">
+            <text x="424" y="45" fill="#5b6475">hidden state</text>
+            <text x="424" y="138" fill="#5b6475">observations</text>
+          </g>
+        </g>
+      </svg>
+      
+      <div class="find goal"><b>Find</b>&nbsp; π<sub>t</sub> = P( X<sub>t</sub> ∈ · | Y<sub>1</sub>, …, Y<sub>t</sub> ) <span class="goal-note">the posterior</span></div>
+      <div class="cardfoot"><div class="apps">navigation · satellite orbit determination · weather forecasting</div><a href="#" id="fp-link" class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</a></div>
+      
+    </div>
+
+    <div class="card" style="flex:1; display:flex; flex-direction:column;">   
+      <h2>Key idea: conditioning as transport</h2>
+      <div class="pills">
+        <span class="pill e">EnKF <i>shifts</i><small>ensemble Kalman filter</small><b style="color:var(--red)">✗ one mode</b></span>
+        <span class="pill s">SIR <i>reweights</i><small>sequential importance resampling particle filter</small><b style="color:var(--red)">✗ degenerates</b></span>
+        <span class="pill t">Transport <i>moves</i><small>OTF and generative filters</small><b style="color:var(--green)">✓ multimodal</b></span>
+      </div>
+      
+      <div id="demo-wrap">   
+      <div class="model">X ~ N(0, 1), &nbsp;&nbsp; Y = ½ X² + <b class="cs">σ</b> W, &nbsp;&nbsp; observe &nbsp;Y = <b class="cy">y*</b></div>
+      
+      <div class="demo-controls">
+        <span>noise&nbsp;<b class="cs">σ</b></span><input id="sslider" class="rs" type="range" min="0" max="1" step="0.01" value="0.23"><b id="sval" class="cs" style="width:50px">0.10</b>
+        <span>&nbsp;<b class="cy">y*</b></span><input id="yslider" class="ry" type="range" min="0.2" max="2.5" step="0.05" value="1"><b id="yval" class="cy" style="width:50px">1.00</b>
+        <label class="ychk" title="Show or hide the line Y = y* and its samples in (a) and (b), as on the slide"><input type="checkbox" id="ylinechk">line&nbsp;<b class="cy">y*</b></label>
+        <button class="btn" id="play" style="white-space:nowrap; padding:6px 14px">▶ Play</button>
+      </div>
+      <div class="quad">
+        <canvas id="c-a" width="568" height="470"></canvas><canvas id="c-b" width="568" height="470"></canvas>
+        <canvas id="c-c" width="568" height="470"></canvas><canvas id="c-d" width="568" height="470"></canvas>
+        <div class="garrow"><span class="g">G</span><svg class="ar" viewBox="0 0 100 16" width="100" height="16" aria-hidden="true"><line x1="4" y1="8" x2="88" y2="8" stroke="#00478c" stroke-width="2.5" stroke-linecap="round"/><path d="M86,3 L97,8 L86,13 z" fill="#00478c"/></svg><span class="s">keep y<br>move x</span></div>
+        <button class="expand" id="bigbtn" title="Open the illustration full screen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 4h6v2H7.4l3.3 3.3-1.4 1.4L6 7.4V10H4V4zm10 0h6v6h-2V7.4l-3.3 3.3-1.4-1.4L16.6 6H14V4zM4 14h2v2.6l3.3-3.3 1.4 1.4L7.4 18H10v2H4v-6zm14.6 4l-3.3-3.3 1.4-1.4 3.3 3.3V14h2v6h-6v-2h2.6z"/></svg></button>
+      </div>
+      </div>
+      <div class="cardfoot kfoot" style="margin-top:auto; padding-top:6px"><a href="#" id="cmp-link" class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>Compare with EnKF and SIR</a><a href="#" id="ic-link" class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>Create independent coupling</a><a href="#" id="kt-link" class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</a></div>
+      
+      
+    </div>
+  </section>
+
+  
+  <section class="col">
+    <div class="tiles" id="tiles">
+      <div class="tile" data-k="0">
+        <h3>1 · Optimal transport filter (OTF)</h3>
+        <div class="thumb"><img src="img/fig-03.png" alt=""></div>
+        <div class="res">✓ multimodal where SIR and the EnKF fail</div><div class="foot"><span class="venue">CDC 2023 · ICML 2024</span><span class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</span></div>
+      </div>
+      <div class="tile" data-k="1">
+        <h3>2 · Generative models as filters</h3>
+        <div class="thumb"><img src="img/fig-04.png" alt=""></div>
+        <div class="res">✓ all generative filters below EnKF and SIR</div><div class="foot"><span class="venue">IEEE L-CSS 2026 · Morgan Stanley</span><span class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</span></div>
+      </div>
+      <div class="tile" data-k="2">
+        <h3>3 · Fast online filtering</h3>
+        <div class="thumb"><img src="img/fig-05.png" alt=""></div>
+        <div class="res">✓ online cost on the scale of EnKF and SIR</div><div class="foot"><span class="venue">CDC 2024 · IEEE L-CSS 2025</span><span class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</span></div>
+      </div>
+      <div class="tile" data-k="3">
+        <h3>4 · Learned latent spaces</h3>
+        <div class="thumb"><svg viewBox="0 60 660 240" width="100%" height="170" aria-label="CWAE conditional sampling"><defs><marker id="cwt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2330"/></marker></defs>
+<g font-family="Helvetica, Arial" text-anchor="middle">
+  <text x="18" y="148" font-style="italic" fill="#ef6c00" font-size="28">y</text>
+  <rect x="84" y="104" width="120" height="72" rx="12" fill="#e8f0f8" stroke="#00478c" stroke-width="3"/><text x="144.0" y="140.0" fill="#00478c" font-weight="700" font-size="24">Φ<tspan font-size="70%" dy="5">Y</tspan><tspan dy="-5"> </tspan></text><text x="144.0" y="164.0" font-size="15" fill="#5b6475">encoder</text>
+  <polygon points="250,112 288,127 288,153 250,168" fill="#fdf0e3" stroke="#b8860b" stroke-width="2.5"/><text x="269" y="148" font-style="italic" font-size="22">z</text>
+  <rect x="346" y="104" width="120" height="72" rx="12" fill="#e7f3e8" stroke="#2e7d32" stroke-width="3"/><text x="406.0" y="140.0" fill="#2e7d32" font-weight="700" font-size="24">G<tspan font-size="70%" dy="5">X</tspan><tspan dy="-5"> </tspan></text><text x="406.0" y="164.0" font-size="15" fill="#5b6475">decoder</text>
+  <text x="406" y="262" font-size="22"><tspan font-style="italic">U</tspan> ~ P<tspan font-size="70%" dy="5">U</tspan><tspan dy="-5"> </tspan></text>
+  <text x="406" y="286" font-size="15" fill="#5b6475">low-dimensional noise</text>
+  <text x="520" y="148" font-size="23" text-anchor="start"><tspan font-style="italic">X</tspan> ~ P<tspan font-size="70%" dy="5">X|Y=y</tspan><tspan dy="-5"> </tspan></text>
+  <text x="269" y="96" font-size="15" fill="#5b6475">latent code</text>
+  <g stroke="#1d2330" stroke-width="3" fill="none" marker-end="url(#cwt)">
+    <line x1="36" y1="140" x2="80" y2="140"/><line x1="204" y1="140" x2="246" y2="140"/><line x1="288" y1="140" x2="342" y2="140"/>
+    <line x1="406" y1="238" x2="406" y2="180"/><line x1="466" y1="140" x2="512" y2="140"/>
+  </g>
+</g></svg></div>
+        <div class="res">✓ beats the low-rank EnKF across dimensions</div><div class="foot"><span class="venue">IEEE CDC 2026</span><span class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</span></div>
+      </div>
+      <div class="tile" data-k="4">
+        <h3>5 · Generative filters as policies</h3>
+        <div class="thumb"><img src="img/fig-06.png" alt=""></div>
+        <div class="res">✓ one network call per action, 0.23M params</div><div class="foot"><span class="venue">arXiv 2026 · imitation learning</span><span class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</span></div>
+      </div>
+      <div class="tile" data-k="5">
+        <h3>Highlights</h3>
+        <div class="thumb" style="flex-direction:column; gap:8px; align-items:flex-start; justify-content:center;">
+          <span class="badge" style="font-size:var(--fs-gray); white-space:nowrap">★ Outstanding Student Paper Award, CDC 2024</span>
+          <div class="chips"><span class="chip">ICML</span><span class="chip">L4DC</span><span class="chip">L-CSS</span><span class="chip">CDC</span><span class="chip">IEEE ACC</span></div>
+          
+          <div style="font-size:var(--fs-text); line-height:1.3">ML research intern, Morgan Stanley (2025)</div>
+          <div style="font-size:var(--fs-text); line-height:1.3"><b style="color:var(--blue)">Teaching:</b> designed and taught AE 598 (2026), ML and generative AI, 140+ students</div>
+          
+        </div>
+        <div class="open"><span class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</span></div>
+      </div>
+      
+    </div>
+  </section>
+
+</main>
+
+<div id="detail"><div class="panel" id="dpanel"></div>
+  <button class="btn close" id="dclose">✕ Close (Esc)</button>
+  <div class="nav"><button class="btn ghost" id="dprev">‹ Previous</button><button class="btn" id="dnext">Next ›</button></div>
+</div>
+<div id="bigdemo"><div class="bpanel" id="bpanel"><h2>Key idea: conditioning as transport</h2><div class="bwrap" id="bwrap"></div></div>
+  <button class="btn close" id="bclose">✕ Close (Esc)</button>
+</div>
+<div id="tourbar">Auto tour · press any key or click to explore</div>
+
+<template id="d0">
+  <div class="text">
+    <h2>Optimal transport filter (OTF)</h2>
+    <div class="venue cites"><div class="cite">Al-Jarrah, Hosseini, Taghvaei, CDC 2023 &nbsp;<a href="https://arxiv.org/abs/2304.00392" target="_blank" rel="noopener">arXiv</a></div><div class="cite">Al-Jarrah, Jin, Hosseini, Taghvaei, ICML 2024 &nbsp;<a href="https://arxiv.org/abs/2310.13886" target="_blank" rel="noopener">arXiv</a></div></div>
+    <div class="formula" style="margin:4px 0 14px;"><math display="block"><msub><mi>P</mi><mrow><mi>X</mi><mo lspace="0.05em" rspace="0.05em">|</mo><mi>Y</mi><mo lspace="0.05em" rspace="0.05em">=</mo><mi>y</mi></mrow></msub><mo>=</mo><mover><mrow><mi>T</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mo stretchy="false">(</mo><mo>·</mo><mo>,</mo><mi>y</mi><msub><mo stretchy="false">)</mo><mi mathvariant="normal">#</mi></msub><mspace width="0.17em"/><msub><mi>P</mi><mi>X</mi></msub></math><div style="color:var(--muted); margin-top:4px"><math><mover><mrow><mi>T</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover></math>( · , y): the Brenier map, the gradient of a convex function</div></div>
+    <ul style="line-height:1.35">
+      <li style="margin-bottom:6px">f and T are neural networks, learned from samples; no likelihood evaluations</li>
+      <li style="margin-bottom:6px">Error bounds uniform in time (mean-field limit)</li>
+      <li style="margin-bottom:6px">Multimodal posteriors and high-dimensional problems</li>
+    </ul>
+    
+    <div class="kt-res stack">
+        <div><b>Existence and uniqueness.</b> Under assumptions on π and B<sub>y</sub>π, a unique optimal pair ( <math><mover><mrow><mi>f</mi><mspace height="0.755em"/></mrow><mo>‾</mo></mover></math>, <math><mover><mrow><mi>T</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover></math> ) (<math><mover><mrow><mi>f</mi><mspace height="0.755em"/></mrow><mo>‾</mo></mover></math> up to a constant); <math><mover><mrow><mi>T</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover></math>( · , y) is the OT map from π to B<sub>y</sub>π.</div>
+        <div><b>Stability.</b> Under a strong convexity assumption with modulus α, any pair (f, T) with optimality gap ε(f, T) satisfies
+          <div class="kt-eq" style="margin:10px 0"><math display="block"><mi mathvariant="double-struck">E</mi><mspace width="0.15em"/><mo stretchy="false">‖</mo><mi>T</mi><mo stretchy="false">(</mo><mover><mrow><mi>X</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mo>,</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>−</mo><mover><mrow><mi>T</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mo stretchy="false">(</mo><mover><mrow><mi>X</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mo>,</mo><mi>Y</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">‖</mo><mn>2</mn></msup><mo>≤</mo><mfrac><mn>4</mn><mi>α</mi></mfrac><mspace width="0.17em"/><mi>ε</mi><mo stretchy="false">(</mo><mi>f</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo></math></div></div>
+      </div>
+    <div class="refs">Quantitative rates for conditional Brenier maps:<div class="cite">Al-Jarrah, Hosseini, Jin, Martino, Taghvaei, 2025, submitted to the SIAM Journal on Uncertainty Quantification &nbsp;<a href="https://arxiv.org/abs/2510.19283" target="_blank" rel="noopener">arXiv</a></div></div>
+    
+  </div>
+  <div class="figs" style="padding:60px 24px 96px; gap:22px">
+    <div class="cap" style="color:var(--ink)">High-dimensional image in-painting: the observation window scans the lower part of a digit</div>
+    <div class="mn-row" style="grid-template-columns:1fr; gap:12px">   
+      <img src="img/fig-08.png" alt="true digit, observed part, and 16 particles of the EnKF, OTF, and SIR" style="width:100%">
+      <div class="mn-col" style="flex-direction:row; justify-content:center; gap:20px">
+        <a href="#" class="morebtn" style="align-self:flex-start" onclick="event.preventDefault(); document.getElementById('lb-otf').classList.add('on')"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>OTF particles over time</a>
+        <a href="#" class="morebtn" style="align-self:flex-start" onclick="event.preventDefault(); document.getElementById('lb-dist').classList.add('on')"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>Digits of the particles: EnKF, OTF, SIR</a>
+      </div>
+    </div>
+    <div class="lb" id="lb-otf" onclick="this.classList.remove('on')">   
+      <div class="lb-box">
+        <div class="kt-h">OTF particles over time</div>
+        <img src="img/fig-09.png" alt="OTF particles at time steps 0 to 15, under the cumulative observations" style="height:740px">
+        <div class="cap">Columns: time steps; 16 OTF particles.</div>
+      </div>
+      <div class="lb-close">Click anywhere to close</div>
+    </div>
+    <div class="lb" id="lb-dist" onclick="this.classList.remove('on')">   
+      <div class="lb-box">
+        <div class="kt-h">Digits of the particles: EnKF, OTF, and SIR</div>
+        <img src="img/fig-10.png" alt="fraction of particles per digit for the EnKF, OTF, and SIR at time steps 0 to 15" style="height:auto; width:1540px">
+        <div class="cap" style="max-width:1200px">Digits of the particles, by an accurate MNIST classifier. SIR collapses onto 2 and the EnKF onto 0; the OTF keeps 0, 2, 3, and 8.</div>
+      </div>
+      <div class="lb-close">Click anywhere to close</div>
+    </div>
+    
+    
+    <div class="kt-ot">
+      <div class="kt-h" style="text-align:left">Conditional semi-dual optimal transport formulation</div>
+      <div style="text-align:center">
+        <div class="kt-eq"><math display="block"><munder><mo movablelimits="false">max</mo><mi>f</mi></munder><mspace width="0.2em"/><munder><mo movablelimits="false">min</mo><mi>T</mi></munder><mspace width="0.4em"/><mi mathvariant="double-struck">E</mi><mspace width="0.15em"/><mrow><mo>[</mo><mi>f</mi><mo stretchy="false">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>]</mo></mrow><mo>+</mo><mi mathvariant="double-struck">E</mi><mspace width="0.15em"/><mrow><mo>[</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">‖</mo><mi>T</mi><mo stretchy="false">(</mo><mover><mrow><mi>X</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mo>,</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>−</mo><mover><mrow><mi>X</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><msup><mo stretchy="false">‖</mo><mn>2</mn></msup><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">(</mo><mover><mrow><mi>X</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mo>,</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>,</mo><mi>Y</mi><mo stretchy="false">)</mo><mo>]</mo></mrow></math></div>
+        <div style="font-size:var(--fs-gray); color:var(--muted); margin-top:2px"><math><mover><mrow><mi>X</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover></math>: an independent (shuffled) copy of X</div>
+      </div>
+      
+    </div>
+    <div class="kt-h" style="text-align:left; margin:0 10px -14px">Computational properties</div>
+    <ul class="ot-pts" style="columns:1; margin:0 10px">   
+      <li>Requires only joint samples</li>
+      <li>f and T approximated by neural networks</li>
+      <li>Solved by stochastic optimization</li>
+      <li>If f is restricted to quadratic functions, the OTF becomes the (deterministic) EnKF</li>   
+    </ul>
+  </div>
+</template>
+
+<template id="d1">
+  <div class="text">
+    <h2>Generative models as filters</h2>
+    <div class="venue cites"><div class="cite">Al-Jarrah, Deng, Hosseini, Taghvaei, IEEE L-CSS 2026 &nbsp;<a href="https://arxiv.org/abs/2609.16317" target="_blank" rel="noopener">arXiv</a></div><div>In part during an internship at Morgan Stanley</div></div>
+    <div class="formula"><div class="eq aligned"><span class="l"><math><mi>G</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></math></span><span class="r"><math><mo>=</mo><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></math></span><span class="l"><math><msub><mi>G</mi><mi mathvariant="normal">#</mi></msub><mspace width="0.3em"/><mo stretchy="false">(</mo><msub><mi>P</mi><mi>X</mi></msub><mo style="font-size:0.85em">⊗</mo><msub><mi>P</mi><mi>Y</mi></msub><mo stretchy="false">)</mo></math></span><span class="r"><math><mo>=</mo><msub><mi>P</mi><mrow><mi>X</mi><mo lspace="0.05em" rspace="0.05em">,</mo><mi>Y</mi></mrow></msub></math></span><span class="l"><math><mo stretchy="false" style="font-size:1.5em">⟹</mo><mspace width="0.6em"/><mi>T</mi><mo stretchy="false">(</mo><mo>·</mo><mo>,</mo><mi>y</mi><msub><mo stretchy="false">)</mo><mi mathvariant="normal">#</mi></msub><mspace width="0.17em"/><msub><mi>P</mi><mi>X</mi></msub></math></span><span class="r"><math><mo>=</mo><msub><mi>P</mi><mrow><mi>X</mi><mo lspace="0.05em" rspace="0.05em">|</mo><mi>Y</mi><mo lspace="0.05em" rspace="0.05em">=</mo><mi>y</mi></mrow></msub></math></span></div></div>
+    <ul style="line-height:1.4">
+      <li>Any triangular map that transports the independent coupling to the joint law performs the conditioning step</li>
+      <li>New filters from flow matching, stochastic interpolants, and Schrödinger bridges, in one common template</li>
+      <li>Every generative filter attains a lower error than the EnKF and SIR on a bimodal benchmark at every dimension tested; the price is the online cost</li>
+    </ul>
+    <div class="refs gloss">
+      <div><b>FMF</b>: flow matching filter (ours)</div>
+      <div><b>SIF</b>: stochastic interpolant filter (ours); ODE/SDE sampling</div>
+      <div><b>SBF</b>: Schrödinger bridge filter (ours)</div>
+      <div><b>KRF</b>: Knothe–Rosenblatt rearrangement filter; Spantini, Baptista, Marzouk, SIAM Review 2022</div>
+    </div>
+    
+    
+  </div>
+  <div class="figs" style="padding:72px 24px 88px; gap:8px">
+    <div class="mdl cmp-model" style="margin:0 10px"><math><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mi>F</mi><mspace width="0.1em"/><msub><mi>X</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>σ</mi><mspace width="0.1em"/><msub><mi>V</mi><mi>t</mi></msub></math><span class="mdl-note">linear dynamics</span><math><msub><mi>Y</mi><mi>t</mi></msub><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>γ</mi><mspace width="0.1em"/><msub><mi>W</mi><mi>t</mi></msub></math><span class="mdl-note">quadratic observation</span></div>
+    
+    <img src="img/fig-11.png" alt="" style="width:1110px; display:block; margin:0 auto">
+    <div class="cap">Quadratic (bimodal) benchmark, n = 10, N = 10<sup>4</sup></div>
+    
+    <div style="border-top:3px dashed #9aa3b2; margin:6px 10px"></div>   
+    <div style="display:grid; grid-template-columns:400px 1fr; gap:20px; align-items:center">
+    <img src="img/fig-04.png" alt="" style="width:100%">
+    <table class="gen">
+      <tr><td></td><th>OTF</th><th>FMF</th><th>SIF</th><th>SBF</th></tr>
+      <tr><td>map</td><td>OT map T</td><td>deterministic interpolant</td><td>stochastic interpolant</td><td>forward/backward drifts</td></tr>
+      <tr><td>learning</td><td>adversarial (max–min)</td><td>regression</td><td>regression</td><td>minimum energy</td></tr>
+      <tr><td>inference</td><td>one-shot</td><td>ODE</td><td>ODE or SDE</td><td>SDE</td></tr>
+    </table>
+    </div>
+    
+  </div>
+</template>
+
+<template id="d2">
+  <div class="split">
+    <h2 style="margin:-28px 0 4px">Fast online filtering</h2>   
+    <div class="half">
+      <div class="text">
+        <div class="sub-h" style="margin-top:22px">OT-DDF: one map, trained offline &nbsp;<span class="badge">★ Outstanding Student Paper Award, IEEE CDC 2024</span></div>
+        <div class="venue cites" style="margin-bottom:10px"><div class="cite">Al-Jarrah, Hosseini, Taghvaei, CDC 2024 &nbsp;<a href="https://arxiv.org/abs/2403.15630" target="_blank" rel="noopener">arXiv</a></div></div>
+        <div class="formula" style="margin:2px 0 10px"><math display="block"><msubsup><mi>X</mi><mi>t</mi><mi>i</mi></msubsup><mo>=</mo><mover><mrow><mspace width="0.14em"/><mi>T</mi><mspace width="0.14em" height="0.76em"/></mrow><mo stretchy="true">^</mo></mover><mo stretchy="false">(</mo><msup><mi>X</mi><mi>i</mi></msup><mo>,</mo><msub><mi>Y</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">−</mo><mi>w</mi><mo lspace="0" rspace="0">+</mo><mn>1</mn></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>Y</mi><mi>t</mi></msub><mo stretchy="false">)</mo></math><div style="color:var(--muted); margin-top:12px">a window of the last w observations</div></div>
+        <ul style="line-height:1.35"><li style="margin:0">Online time of OT-DDF is of the same order of magnitude as the EnKF and SIR, without a significant loss of accuracy relative to the OTF</li></ul>
+        
+      </div>
+      <div class="hfigs">
+        <div><img src="img/fig-05.png" alt="error versus window size" style="height:410px"></div>
+        <div><img src="img/fig-12.png" alt="online time per step" style="height:410px"></div>
+        
+      </div>
+    </div>
+    <div style="border-top:3px dashed #9aa3b2; margin:4px 0; flex:none"></div>   
+    <div class="half">
+      <div class="text">
+        <div class="sub-h" style="margin-top:4px">A-OTF: amortized OTF</div>
+        <div class="venue cites" style="margin-bottom:10px"><div class="cite">Al-Jarrah, Hosseini, Taghvaei, IEEE L-CSS 2025 &nbsp;<a href="https://arxiv.org/abs/2503.12633" target="_blank" rel="noopener">arXiv</a></div></div>
+        <div class="formula" style="margin:2px 0 10px"><math display="block"><msub><mover><mrow><mspace width="0.14em"/><mi>T</mi><mspace width="0.14em" height="0.76em"/></mrow><mo stretchy="true">^</mo></mover><mi>t</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msubsup><mi>w</mi><mi>t</mi><mi>k</mi></msubsup><mspace width="0.1em"/><msubsup><mi>T</mi><mi>k</mi><mo lspace="0" rspace="0">∗</mo></msubsup></math><div style="height:14px"></div><math display="block"><msubsup><mi>w</mi><mi>t</mi><mi>k</mi></msubsup><mo>∝</mo><mi>exp</mi><mo stretchy="false">(</mo><mo>−</mo><mi>λ</mi><mspace width="0.1em"/><mi>ρ</mi><mo stretchy="false">(</mo><msubsup><mi>S</mi><mi>k</mi><mo lspace="0" rspace="0">∗</mo></msubsup><mo>,</mo><msub><mi>S</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math><div style="color:var(--muted); margin-top:12px"><math><msub><mi>S</mi><mi>t</mi></msub></math>: current prior samples; <math><msubsup><mi>S</mi><mi>k</mi><mo lspace="0" rspace="0">∗</mo></msubsup><mo>,</mo><msubsup><mi>T</mi><mi>k</mi><mo lspace="0" rspace="0">∗</mo></msubsup></math>: library of pre-trained OTF maps</div></div>
+        <ul style="line-height:1.35"><li style="margin:0 0 4px">Non-stationary systems: OTF accuracy at a fraction of the online time</li><li style="margin:0">Far below the EnKF and SIR in 8 dimensions</li></ul>
+        
+      </div>
+      <div class="hfigs">
+        <div><img src="img/fig-13.png" alt="2D" style="height:410px"></div>
+        <div><img src="img/fig-14.png" alt="8D" style="height:410px"></div>
+        
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="d3">
+  <div class="text">
+    <h2>Conditioning in learned low-dimensional spaces</h2>
+    <div class="venue cites"><div class="cite">Al-Jarrah, Martino, Yim, Hosseini, Taghvaei, IEEE CDC 2026 &nbsp;<a href="https://arxiv.org/abs/2604.02644" target="_blank" rel="noopener">arXiv</a></div></div>
+    <div class="formula"><math display="block"><msub><mi>P</mi><mrow><mi>X</mi><mo lspace="0.05em" rspace="0.05em">|</mo><mi>Y</mi><mo lspace="0.05em" rspace="0.05em">=</mo><mi>y</mi></mrow></msub><mo>≈</mo><msub><mi>G</mi><mi>X</mi></msub><mo stretchy="false">(</mo><msub><mi>Φ</mi><mi>Y</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>,</mo><mo>·</mo><msub><mo stretchy="false">)</mo><mi mathvariant="normal">#</mi></msub><mspace width="0.17em"/><msub><mi>P</mi><mi>U</mi></msub></math></div>
+    <ul>
+      <li>Conditional Wasserstein autoencoder (CWAE): a block-triangular decoder; conditioning in a learned low-dimensional latent space, one forward pass per sample</li>
+      <li>Outperforms the low-rank EnKF across problem dimensions</li>
+    </ul>
+    
+  </div>
+  <div class="figs" style="padding:56px 20px 80px; gap:22px">
+    <div style="display:flex; justify-content:center; align-items:stretch; gap:22px"><svg viewBox="0 0 660 330" width="610" height="305" aria-label="CWAE training"><defs><marker id="ctr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2330"/></marker></defs>
+<g font-family="Helvetica, Arial" text-anchor="middle">
+  <text x="10" y="30" text-anchor="start" font-size="22" font-weight="700" fill="#00478c">Training (offline, samples of (Y, X))</text>
+  <text x="18" y="102" font-style="italic" fill="#ef6c00" font-size="28">Y</text>
+  <rect x="84" y="58" width="120" height="72" rx="12" fill="#e8f0f8" stroke="#00478c" stroke-width="3"/><text x="144.0" y="94.0" fill="#00478c" font-weight="700" font-size="24">Φ<tspan font-size="70%" dy="5">Y</tspan><tspan dy="-5"> </tspan></text><text x="144.0" y="118.0" font-size="15" fill="#5b6475">encoder</text>
+  <polygon points="250,66 288,81 288,107 250,122" fill="#fdf0e3" stroke="#b8860b" stroke-width="2.5"/><text x="269" y="102" font-style="italic" font-size="22">Z</text>
+  <rect x="364" y="58" width="120" height="72" rx="12" fill="#fff" stroke="#00478c" stroke-width="3" stroke-dasharray="8 6"/><text x="424.0" y="94.0" fill="#00478c" font-weight="700" font-size="24">G<tspan font-size="70%" dy="5">Y</tspan><tspan dy="-5"> </tspan></text><text x="424.0" y="118.0" font-size="15" fill="#5b6475">decoder</text>
+  <text x="586" y="102" font-size="24" font-family="DejaVu Sans, Arial"><tspan font-style="italic">Ŷ</tspan> ≈ <tspan font-style="italic">Y</tspan></text>
+  <text x="18" y="268" font-style="italic" font-size="28">X</text>
+  <rect x="84" y="224" width="120" height="72" rx="12" fill="#fff" stroke="#b8860b" stroke-width="3" stroke-dasharray="8 6"/><text x="144.0" y="260.0" fill="#b8860b" font-weight="700" font-size="24">Q</text><text x="144.0" y="284.0" font-size="15" fill="#5b6475">encoder of U</text>
+  <polygon points="250,232 288,247 288,273 250,288" fill="#fdf0e3" stroke="#b8860b" stroke-width="2.5"/><text x="269" y="268" font-style="italic" font-size="22">U</text>
+  <rect x="364" y="224" width="120" height="72" rx="12" fill="#e7f3e8" stroke="#2e7d32" stroke-width="3"/><text x="424.0" y="260.0" fill="#2e7d32" font-weight="700" font-size="24">G<tspan font-size="70%" dy="5">X</tspan><tspan dy="-5"> </tspan></text><text x="424.0" y="284.0" font-size="15" fill="#5b6475">decoder</text>
+  <text x="586" y="268" font-size="24" font-family="DejaVu Sans, Arial"><tspan font-style="italic">X̂</tspan> ≈ <tspan font-style="italic">X</tspan></text>
+  <g stroke="#1d2330" stroke-width="3" fill="none" marker-end="url(#ctr)">
+    <line x1="38" y1="94" x2="80" y2="94"/><line x1="204" y1="94" x2="246" y2="94"/><line x1="288" y1="94" x2="360" y2="94"/><line x1="484" y1="94" x2="534" y2="94"/>
+    <line x1="38" y1="260" x2="80" y2="260"/><line x1="204" y1="260" x2="246" y2="260"/><line x1="288" y1="260" x2="360" y2="260"/><line x1="484" y1="260" x2="534" y2="260"/>
+    <polyline points="269,122 269,168 144,168 144,220"/><polyline points="322,94 322,240 360,240"/>
+  </g>
+  <circle cx="322" cy="94" r="5" fill="#1d2330"/>
+</g></svg><div class="vdash"></div><svg viewBox="0 0 660 300" width="610" height="277" aria-label="CWAE conditional sampling"><defs><marker id="csp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2330"/></marker></defs>
+<g font-family="Helvetica, Arial" text-anchor="middle"><text x="10" y="30" text-anchor="start" font-size="22" font-weight="700" fill="#2e7d32">Conditional sampling (online, one pass)</text>
+  <text x="18" y="148" font-style="italic" fill="#ef6c00" font-size="28">y</text>
+  <rect x="84" y="104" width="120" height="72" rx="12" fill="#e8f0f8" stroke="#00478c" stroke-width="3"/><text x="144.0" y="140.0" fill="#00478c" font-weight="700" font-size="24">Φ<tspan font-size="70%" dy="5">Y</tspan><tspan dy="-5"> </tspan></text><text x="144.0" y="164.0" font-size="15" fill="#5b6475">encoder</text>
+  <polygon points="250,112 288,127 288,153 250,168" fill="#fdf0e3" stroke="#b8860b" stroke-width="2.5"/><text x="269" y="148" font-style="italic" font-size="22">z</text>
+  <rect x="346" y="104" width="120" height="72" rx="12" fill="#e7f3e8" stroke="#2e7d32" stroke-width="3"/><text x="406.0" y="140.0" fill="#2e7d32" font-weight="700" font-size="24">G<tspan font-size="70%" dy="5">X</tspan><tspan dy="-5"> </tspan></text><text x="406.0" y="164.0" font-size="15" fill="#5b6475">decoder</text>
+  <text x="406" y="262" font-size="22"><tspan font-style="italic">U</tspan> ~ P<tspan font-size="70%" dy="5">U</tspan><tspan dy="-5"> </tspan></text>
+  <text x="406" y="286" font-size="15" fill="#5b6475">low-dimensional noise</text>
+  <text x="520" y="148" font-size="23" text-anchor="start"><tspan font-style="italic">X</tspan> ~ P<tspan font-size="70%" dy="5">X|Y=y</tspan><tspan dy="-5"> </tspan></text>
+  <text x="269" y="96" font-size="15" fill="#5b6475">latent code</text>
+  <g stroke="#1d2330" stroke-width="3" fill="none" marker-end="url(#csp)">
+    <line x1="36" y1="140" x2="80" y2="140"/><line x1="204" y1="140" x2="246" y2="140"/><line x1="288" y1="140" x2="342" y2="140"/>
+    <line x1="406" y1="238" x2="406" y2="180"/><line x1="466" y1="140" x2="512" y2="140"/>
+  </g>
+</g></svg></div>
+    <div style="border-top:3px dashed #9aa3b2; margin:0 10px"></div>   
+    <div class="cmp-model" style="margin:0 10px">Spherical posterior: &nbsp;&nbsp; Y = ‖X‖² + <b class="cs">σ</b> W</div>   
+    <div style="display:flex; justify-content:center; gap:40px">
+      <div style="text-align:center"><div class="sph-t">Y = 1</div><img src="img/fig-15.png" alt="" style="height:400px"></div>
+      <div style="text-align:center"><div class="sph-t">Y = 2</div><img src="img/fig-16.png" alt="" style="height:400px"></div>
+    </div>
+    
+  </div>
+</template>
+
+<template id="d4">
+  <div class="text">
+    <h2>Generative filters as policies</h2>
+    <div class="venue cites"><div class="cite">Al-Jarrah, Mei, Leung, Hosseini, Taghvaei, 2026 &nbsp;<a href="https://arxiv.org/abs/2611.19815" target="_blank" rel="noopener">arXiv</a></div></div>
+    <div class="formula"><div style="color:var(--muted); margin-bottom:6px">actions given observations</div><math display="block"><msub><mover><mrow><mspace width="0.14em"/><mi>A</mi><mspace width="0.14em" height="0.76em"/></mrow><mo stretchy="true">^</mo></mover><mi>t</mi></msub><mo>=</mo><mi>T</mi><mo stretchy="false">(</mo><msub><mi>S</mi><mi>t</mi></msub><mo>,</mo><msub><mover><mrow><mi>A</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mi>t</mi></msub><mo stretchy="false">)</mo></math><div style="height:10px"></div><math display="block"><msub><mover><mrow><mi>A</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mi>t</mi></msub><mo>∼</mo><msub><mi>P</mi><mi>A</mi></msub></math></div>
+    <table class="pt">
+      <tr><th>Push-T</th><th>Score</th><th>Evals</th><th>Params</th></tr>
+      <tr><td><b style="color:var(--blue)">OTP (ours)</b></td><td><b>0.943</b></td><td><b>1</b></td><td><b>0.23M</b></td></tr>
+      <tr><td>Diffusion Policy</td><td>0.915</td><td>100</td><td>65.8M</td></tr>
+      <tr><td>Consistency Policy</td><td>0.938</td><td>1</td><td>69.5M</td></tr>
+    </table>
+    
+    <ul><li>Imitation learning as a conditioning step, solved with the same triangular transport maps as the filters</li></ul>
+  </div>
+  <div class="figs">
+    <img src="img/fig-17.gif" alt="Push-T rollouts of eight policies" style="width:100%; max-height:720px; object-fit:contain">
+    <div class="cap">Push-T rollouts of eight policies from the same 9 held-out initial conditions (green frame: task completed)</div>
+    
+  </div>
+</template>
+
+<template id="d5">
+  <div class="text">
+    <h2 style="margin-bottom:24px">Highlights</h2>
+    <ul>
+      <li><b>Outstanding Student Paper Award</b>, IEEE CDC 2024</li>
+      <li>UW Amazon Robotics Award (2026)</li>
+      <li>UW SPEEA Aerospace Career Enhancement (ACE) Fellowship (2024–2026)</li>
+      <li>A&amp;A Student Excellence Award, sole doctoral recipient (2024)</li>
+      <li>UW Sarchin Fellowship (2024)</li>
+      <li>Machine learning research Ph.D. intern, Morgan Stanley (2025)</li>
+    </ul>
+    
+    <h3 class="pubs-h">Publications</h3>
+    <div class="pubs">
+      <div class="pub-y">2026</div>
+      <div class="pub">Generative models for simulation-based filtering: formulations and empirical comparisons. <i>IEEE L-CSS 2026</i> &nbsp;<a href="https://arxiv.org/abs/2609.16317" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub">Conditional sampling via Wasserstein autoencoders and triangular transport. <i>IEEE CDC 2026</i> &nbsp;<a href="https://arxiv.org/abs/2604.02644" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub">Conditional optimal transport and triangular maps for imitation learning. <i>submitted to L4DC 2027</i> &nbsp;<a href="https://arxiv.org/abs/2611.19815" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub-y">2025</div>
+      <div class="pub">Fast filtering of non-Gaussian models using amortized optimal transport maps. <i>IEEE L-CSS 2025</i> &nbsp;<a href="https://arxiv.org/abs/2503.12633" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub">Flow matching for stochastic linear control systems. <i>L4DC 2025</i> &nbsp;<a href="https://arxiv.org/abs/2412.00617" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub">Error analysis of triangular optimal transport maps for filtering. <i>submitted to SIAM JUQ</i> &nbsp;<a href="https://arxiv.org/abs/2510.19283" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub-y">2024</div>
+      <div class="pub">Nonlinear filtering with Brenier optimal transport maps. <i>ICML 2024</i> &nbsp;<a href="https://arxiv.org/abs/2310.13886" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub">Data-driven approximation of stationary nonlinear filters with optimal transport maps. <i>IEEE CDC 2024</i> &nbsp;<a href="https://arxiv.org/abs/2403.15630" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub-y">2023</div>
+      <div class="pub">Optimal transport particle filters. <i>IEEE CDC 2023</i> &nbsp;<a href="https://arxiv.org/abs/2304.00392" target="_blank" rel="noopener">arXiv</a></div>
+      <div class="pub">Computational optimal transport and filtering on Riemannian manifolds. <i>IEEE L-CSS 2023</i> &nbsp;<a href="https://arxiv.org/abs/2309.08847" target="_blank" rel="noopener">arXiv</a></div>
+    </div>
+    
+  </div>
+  <div class="figs" style="align-items:center">
+    <div class="chips" style="justify-content:center; transform:scale(1.5)"><span class="chip">ICML</span><span class="chip">L4DC</span><span class="chip">IEEE L-CSS</span><span class="chip">IEEE CDC</span><span class="chip">IEEE ACC</span></div>
+    <img src="img/fig-02.svg" alt="" style="height:300px; margin-top:40px">
+    <div class="cap">mohd9485.github.io · mohd9485@uw.edu</div>
+  </div>
+</template>
+
+<template id="d8">
+  <div class="text">
+    <h2>The filtering problem</h2>
+    <div class="venue">Hidden Markov model and the recursive update</div>
+    <div class="formula">X<sub>0</sub> ~ π<sub>0</sub>, &nbsp; X<sub>t</sub> ~ <span class="ka">a</span>( · | X<sub>t−1</sub>), &nbsp; Y<sub>t</sub> ~ <span class="kh">h</span>( · | X<sub>t</sub>)</div>
+    <div class="fp-goal">Find the posterior &nbsp;π<sub>t</sub> := P( X<sub>t</sub> ∈ · | Y<sub>1</sub>, …, Y<sub>t</sub> )</div>
+    <div class="fp-step"><b>Step 1. Forecast</b> (propagation by the dynamics)
+      <div class="eq">Aπ := ∫ <span class="ka">a</span>( · | x) π(x) dx</div></div>
+    <div class="fp-step"><b>Step 2. Analysis</b> (conditioning by Bayes' law)
+      <div class="eq">B<sub>y</sub>π := <span class="frac"><span><span class="kh">h</span>(y | · ) π( · )</span><span>∫ <span class="kh">h</span>(y | x) π(x) dx</span></span></div></div>
+    <div class="fp-step" style="margin-bottom:10px"><b>Recursive step</b>
+      <svg viewBox="0 0 500 92" width="100%" aria-label="recursive step: forecast A then analysis B_Yk">
+        <defs><marker id="rs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2330"/></marker></defs>
+        <g font-family="Helvetica, Arial" font-size="21" text-anchor="middle" fill="#1d2330">
+          <rect x="4" y="34" width="96" height="46" rx="10" fill="#fff" stroke="#9aa3b2" stroke-width="2"/><text x="52" y="64">π<tspan font-size="15" dx="1.5" dy="6">t−1</tspan></text>
+          <rect x="196" y="34" width="116" height="46" rx="10" fill="#eaf2fa" stroke="#00478c" stroke-width="2"/><text x="254" y="64">Aπ<tspan font-size="15" dx="1.5" dy="6">t−1</tspan></text>
+          <rect x="410" y="34" width="86" height="46" rx="10" fill="#fdf0e3" stroke="#b3261e" stroke-width="2"/><text x="453" y="64" fill="#b3261e" font-weight="700">π<tspan font-size="15" dx="1.5" dy="6">t</tspan></text>
+          <g stroke="#1d2330" stroke-width="2.5" fill="none" marker-end="url(#rs)"><line x1="100" y1="57" x2="192" y2="57"/><line x1="312" y1="57" x2="406" y2="57"/></g>
+          <text x="146" y="44" fill="#00478c" font-weight="700">A</text>
+          <text x="359" y="38" fill="#8a6100" font-weight="700">B<tspan font-size="15" dx="1" dy="5">Y</tspan><tspan font-size="11" dx="1" dy="3">t</tspan></text>
+        </g>
+      </svg></div>
+    <div class="fp-rec">π<sub>t</sub> = B<sub>Y<sub>t</sub></sub> A π<sub>t−1</sub></div>
+    <div class="fp-note">For nonlinear, non-Gaussian, high-dimensional models, these integrals are intractable.</div>
+    
+    <div class="refs"><div class="cite">Al-Jarrah, Hosseini, Taghvaei, CDC 2023, Sec. II &nbsp;<a href="https://arxiv.org/abs/2304.00392" target="_blank" rel="noopener">arXiv</a></div></div>
+  </div>
+  <div class="figs" style="padding:64px 22px 84px">
+    <div class="cmp-model">One filter step, repeated: X<sub>t</sub> = 0.6 X<sub>t−1</sub> + 0.8 V<sub>t</sub>, &nbsp; Y<sub>t</sub> = ½ X<sub>t</sub>² + 0.2 W<sub>t</sub> &nbsp;<span id="fp-k" style="color:var(--blue); font-weight:700"></span></div>
+    <canvas id="fp-row" width="2480" height="600" style="width:1240px; height:300px"></canvas>
+    <canvas id="fp-heat" width="2480" height="560" style="width:1240px; height:280px"></canvas>
+    <div class="sh-ctl"><button class="shbtn" id="fp-pause">❚❚ pause</button><button class="shbtn" id="fp-step">step ▶</button></div>   
+    
+  </div>
+</template>
+
+<template id="d9">
+  <div class="text">
+    <h2>Conditioning as transport</h2>
+    <div class="venue">Bayes' law rewritten as a transport problem</div>
+    <div class="fp-step"><b>1. Bayes' law as a push-forward.</b> The analysis step, written two ways:
+      <div class="eq bp kt">
+        <span class="ub"><span><math style="math-style: normal"><mfrac><mrow><mi style="color:#8a6100">h</mi><mo stretchy="false">(</mo><msub><mi>Y</mi><mi>t</mi></msub><mo>|</mo><mo>·</mo><mo stretchy="false">)</mo><mspace width="0.17em"/><mi>A</mi><msub><mi>π</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">−</mo><mn>1</mn></mrow></msub></mrow><mrow><mo>∫</mo><mi style="color:#8a6100">h</mi><mo stretchy="false">(</mo><msub><mi>Y</mi><mi>t</mi></msub><mo>|</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.17em"/><mi>A</mi><msub><mi>π</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">−</mo><mn>1</mn></mrow></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.17em"/><mi mathvariant="normal">d</mi><mi>x</mi></mrow></mfrac></math></span><span class="br"></span><span class="lab">Bayes' law</span></span>
+        <span class="op"><math><mo>=</mo></math></span>
+        <span class="ub"><span><math><msub><mi>π</mi><mi>t</mi></msub></math></span><span class="br"></span><span class="lab">posterior</span></span>
+        <span class="op"><math><mo>=</mo></math></span>
+        <span class="ub"><span><math><msub><mi>T</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mo>·</mo><mo>,</mo><msub><mi>Y</mi><mi>t</mi></msub><msub><mo stretchy="false">)</mo><mi mathvariant="normal">#</mi></msub><mspace width="0.17em"/><mi>A</mi><msub><mi>π</mi><mrow><mi>t</mi><mo lspace="0" rspace="0">−</mo><mn>1</mn></mrow></msub></math></span><span class="br"></span><span class="lab">push-forward</span></span>
+      </div></div>
+    
+    <div class="fp-step"><b>2. Block-triangular map.</b> G keeps y and moves x:
+      <div class="eq kt" style="white-space:nowrap"><math><mi>G</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"/><mo>∇</mo><mi>G</mi><mo>=</mo></math>&thinsp;<span class="mat"><span><math><msub><mo>∇</mo><mi>x</mi></msub><mi>T</mi></math></span><span><math><msub><mo>∇</mo><mi>y</mi></msub><mi>T</mi></math></span><span><math><mn>0</mn></math></span><span><math><mi>I</mi></math></span></span></div></div>
+    <div class="fp-step"><b>3. Transport the coupling, then condition.</b>
+      <div class="eq aligned kt"><span class="l"><math><msub><mi>G</mi><mi mathvariant="normal">#</mi></msub><mspace width="0.3em"/><mo stretchy="false">(</mo><msub><mi>P</mi><mi>X</mi></msub><mo style="font-size:0.85em">⊗</mo><msub><mi>P</mi><mi>Y</mi></msub><mo stretchy="false">)</mo></math></span><span class="r"><math><mo>=</mo><msub><mi>P</mi><mrow><mi>X</mi><mo lspace="0.05em" rspace="0.05em">,</mo><mi>Y</mi></mrow></msub></math></span><span class="l"><math><mo stretchy="false" style="font-size:1.5em">⟹</mo><mspace width="0.6em"/><mi>T</mi><mo stretchy="false">(</mo><mo>·</mo><mo>,</mo><mi>y</mi><msub><mo stretchy="false">)</mo><mi mathvariant="normal">#</mi></msub><mspace width="0.17em"/><msub><mi>P</mi><mi>X</mi></msub></math></span><span class="r"><math><mo>=</mo><msub><mi>P</mi><mrow><mi>X</mi><mo lspace="0.05em" rspace="0.05em">|</mo><mi>Y</mi><mo lspace="0.05em" rspace="0.05em">=</mo><mi>y</mi></mrow></msub></math></span></div></div>
+    
+    <div class="refs">Block-triangular transport for conditional sampling (monotone GANs):<div class="cite">Baptista, Hosseini, Kovachki, Marzouk, SIAM/ASA JUQ 2024</div>
+    
+    <div style="margin-top:8px">Our filters:</div><div class="cite">Al-Jarrah, Jin, Hosseini, Taghvaei, ICML 2024, Sec. 2 &nbsp;<a href="https://arxiv.org/abs/2310.13886" target="_blank" rel="noopener">arXiv</a></div><div class="cite">Al-Jarrah, Deng, Hosseini, Taghvaei, IEEE L-CSS 2026, Sec. II &nbsp;<a href="https://arxiv.org/abs/2609.16317" target="_blank" rel="noopener">arXiv</a></div></div>
+  </div>
+  <div class="figs" style="padding:64px 20px 84px; gap:18px">
+    <div class="kt-row">
+      <div class="kt-fig">
+        <div class="kt-h">The map G, opened up</div>
+        <svg viewBox="0 -20 600 340" width="560" height="317" aria-label="block diagram of the triangular map G">
+          <defs><marker id="ka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2330"/></marker>
+                <marker id="kr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef6c00"/></marker></defs>
+          <g font-family="Helvetica, Arial" font-size="30" text-anchor="middle">
+            <rect x="70" y="12" width="400" height="276" rx="18" fill="#fbfcfe" stroke="#00478c" stroke-width="2.5" stroke-dasharray="9 7"/>
+            <text x="270" y="46" fill="#00478c" font-weight="700" font-size="26">G</text>
+            <text x="30" y="106" font-style="italic">x</text><text x="30" y="246" font-style="italic" fill="#ef6c00">y</text>
+            <rect x="208" y="66" width="124" height="66" rx="10" fill="#e8f0f8" stroke="#00478c" stroke-width="3"/>
+            <text x="270" y="110" font-weight="700" fill="#00478c">T</text>
+            <g stroke="#1d2330" stroke-width="3" fill="none" marker-end="url(#ka)"><line x1="48" y1="96" x2="204" y2="96"/><line x1="332" y1="99" x2="488" y2="99"/></g>
+            <g stroke="#ef6c00" stroke-width="3" fill="none" marker-end="url(#kr)"><line x1="48" y1="236" x2="488" y2="236"/><polyline points="140,236 140,120 204,120"/></g>
+            <circle cx="140" cy="236" r="6" fill="#ef6c00"/>
+            <text x="544" y="108">T(<tspan font-style="italic">x</tspan>, <tspan font-style="italic" fill="#ef6c00">y</tspan>)</text>
+            <text x="544" y="246" font-style="italic" fill="#ef6c00">y</text>
+          </g>
+        </svg>
+      </div>
+      <div class="kt-fig">
+        <div class="kt-h">G moves every sample horizontally</div>
+        <canvas id="kt-c" width="1120" height="634" style="width:560px; height:317px"></canvas>
+      </div>
+    </div>
+    <div class="kt-ot">
+      <div class="kt-h" style="text-align:left">Which map T?</div>
+      <div class="kt-sm" style="text-align:left; color:var(--ink); margin-bottom:16px">The block-triangular condition does not determine T uniquely; each method selects one map and learns it from samples.</div>
+      <div class="kt-res">
+        <div class="kt-opt" onclick="openDetail(0)"><div><b>Optimal transport</b> (the OTF). T( · , y) is the optimal transport map from the prior to the posterior, for every y.</div>
+          <div class="kt-go"><span class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</span></div></div>
+        <div class="kt-opt" onclick="openDetail(1)"><div><b>Generative models.</b> Flow matching, stochastic interpolants, and Schrödinger bridges learn a triangular map in one common template.</div>
+          <div class="kt-go"><span class="morebtn"><svg class="tap" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>More</span></div></div>
+      </div>
+      
+    </div>
+
+  </div>
+</template>
+
+<template id="d6">
+  <div class="text">
+    <h2>Why transport? For illustration: EnKF, SIR, and transport on the same problem</h2>
+    
+    <div class="knobs">
+      <span>noise&nbsp;<b class="cs">σ</b> =</span><input id="s2slider" class="rs" type="range" min="0" max="3" step="1" value="0"><b id="s2val" class="cs">0.03</b>
+      <button class="btn" id="play2">▶ Update</button>
+      <span><b class="cy">y*</b> =</span><input id="y2slider" class="ry" type="range" min="0.1" max="2.4" step="0.05" value="2"><b id="y2val" class="cy">2.00</b>
+    </div>
+  </div>
+  <div class="figs">
+    <div class="cmp-model">X ~ N(0, 1), &nbsp;&nbsp; Y = ½ X² + <b class="cs">σ</b> W, &nbsp;&nbsp; observe &nbsp;Y = <b class="cy">y*</b></div>
+    <div class="lanelegend"><span><i class="ldots"><b style="background:#1f77b4"></b><b style="background:#ff7f0e"></b><b style="background:#2e7d32"></b></i>particles</span><span><i class="lline"></i>density of the particles</span><span><i class="lgray"></i>exact posterior P<sub>X|Y=<b class="cy">y*</b></sub></span></div>
+    <div class="lane"><div class="lab"><b style="color:var(--enkf)">EnKF <span class="verb">shifts</span></b><span>Cov(X, Y) = 0, no move</span></div><canvas id="c-enkf" width="1700" height="360" style="width:900px; height:190px"></canvas></div>
+    <div class="lane"><div class="lab"><b style="color:var(--sir)">SIR <span class="verb">reweights</span></b><span>collapses onto <span class="cy" style="font-weight:700">one mode</span></span></div><canvas id="c-sir" width="1700" height="360" style="width:900px; height:190px"></canvas></div>
+    <div class="lane"><div class="lab"><b style="color:var(--ot)">Transport <span class="verb">moves</span></b><span>both modes, equal weights</span></div><canvas id="c-ot" width="1700" height="360" style="width:900px; height:190px"></canvas></div>
+  </div>
+</template>
+
+<template id="d12">
+  <div class="text">
+    <h2>Creating the independent coupling</h2>
+    <div class="venue">From joint samples: keep every y, shuffle the x values</div>
+    <div class="fp-step"><b>1. Joint samples</b>
+      <div class="eq"><math><mo stretchy="false">(</mo><msup><mi>X</mi><mi>i</mi></msup><mo>,</mo><msup><mi>Y</mi><mi>i</mi></msup><mo stretchy="false">)</mo><mo>∼</mo><msub><mi>P</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo>,</mo><mspace width="1em"/><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>N</mi></math></div></div>
+    <div class="fp-step"><b>2. Keep y, shuffle x</b> (random permutation τ)
+      <div class="eq"><math><msup><mover><mrow><mi>X</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mi>i</mi></msup><mo>=</mo><msup><mi>X</mi><mrow><mi>τ</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msup><mo>,</mo><mspace width="1em"/><msup><mi>Y</mi><mi>i</mi></msup><mspace width="0.3em"/><mtext>kept</mtext></math></div></div>
+    <div class="fp-step"><b>3. Independent coupling</b>
+      <div class="eq"><math><mo stretchy="false">(</mo><msup><mover><mrow><mi>X</mi><mspace height="0.715em"/></mrow><mo>‾</mo></mover><mi>i</mi></msup><mo>,</mo><msup><mi>Y</mi><mi>i</mi></msup><mo stretchy="false">)</mo><mo>∼</mo><msub><mi>P</mi><mi>X</mi></msub><mo>⊗</mo><msub><mi>P</mi><mi>Y</mi></msub></math></div></div>
+    <div class="refs">Random shuffling creates the independent coupling in the filters:<div class="cite">Al-Jarrah, Hosseini, Taghvaei, CDC 2023 &nbsp;<a href="https://arxiv.org/abs/2304.00392" target="_blank" rel="noopener">arXiv</a></div><div class="cite">Al-Jarrah, Jin, Hosseini, Taghvaei, ICML 2024 &nbsp;<a href="https://arxiv.org/abs/2310.13886" target="_blank" rel="noopener">arXiv</a></div><div class="cite">Al-Jarrah, Deng, Hosseini, Taghvaei, IEEE L-CSS 2026 &nbsp;<a href="https://arxiv.org/abs/2609.16317" target="_blank" rel="noopener">arXiv</a></div></div>
+    
+  </div>
+  <div class="figs">
+    <div class="cmp-model">X ~ N(0, 1), &nbsp;&nbsp; Y = ½ X² + <b class="cs">σ</b> W</div>
+    <div class="sh-row"><canvas id="c-sh" width="1560" height="1280" style="width:860px; height:706px"></canvas></div>
+    <div class="sh-ctl"><button class="shbtn" id="sh-play">▶ shuffle <i>x</i>, keep <i>y</i></button><button class="shbtn" id="sh-back">↺ back to joint samples</button></div>
+  </div>
+</template>
+
+</div>
+
+<script>
+
+const stage = document.getElementById('stage');
+function fit() {
+  const s = Math.min(document.documentElement.clientWidth / 1920, document.documentElement.clientHeight / 1080);
+  stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  stage.style.transformOrigin = '0 0';
+  stage.style.left = '50%'; stage.style.top = '50%';
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  stage.style.transformOrigin = 'center center';
+}
+addEventListener('resize', fit); fit();
+
+let seed = 7;
+function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+function randn() { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); }
+const G = 1001, grid = Array.from({ length: G }, (_, i) => -5 + 10 * i / (G - 1)), DX = grid[1] - grid[0];
+function normcdf(x) {
+  const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2);
+  const e = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x / 2);
+  return x >= 0 ? 0.5 * (1 + e) : 0.5 * (1 - e);
+}
+function posterior(y, sig) {
+  const lp = grid.map(x => -x * x / 2 - ((y - x * x / 2) ** 2) / (2 * sig * sig)); const m = Math.max(...lp);
+  const p = lp.map(v => Math.exp(v - m)); const z = p.reduce((a, b) => a + b, 0);
+  const cdf = new Float64Array(G); let c = 0; for (let i = 0; i < G; i++) { c += p[i] / z; cdf[i] = c; }
+  return { dens: p.map(v => v / (z * DX)), cdf };
+}
+function invcdf(cdf, u) {
+  let lo = 0, hi = G - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cdf[m] < u) lo = m; else hi = m; }
+  const f = (u - cdf[lo]) / Math.max(cdf[hi] - cdf[lo], 1e-12); return grid[lo] + Math.min(Math.max(f, 0), 1) * (grid[hi] - grid[lo]);
+}
+const T = (x, cdf) => invcdf(cdf, Math.min(Math.max(normcdf(x), 1e-7), 1 - 1e-7));
+const viridis = [[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+function vcol(t) { const k = Math.min(Math.floor(t * 4), 3), f = t * 4 - k, a = viridis[k], b = viridis[k + 1];
+  return `rgb(${a.map((v, i) => Math.round(v + f * (b[i] - v))).join(',')})`; }
+
+const NJ = 650, NP = 4000, NL = 35;
+const XI = Array.from({ length: NJ }, randn), XA = Array.from({ length: NJ }, randn), WA = Array.from({ length: NJ }, randn);
+const XP = Array.from({ length: NP }, randn);
+const XL = Array.from({ length: NL }, randn).sort((a, b) => a - b), CL = XL.map(x => vcol(normcdf(x)));
+const cv = { a: document.getElementById('c-a'), b: document.getElementById('c-b'), c: document.getElementById('c-c'), d: document.getElementById('c-d') };
+let sig = 0.1, ystar = 1, move = 1, cond = 1, S = null;
+function compute() {
+  const yI = XA.map((x, i) => x * x / 2 + sig * WA[i]);
+  const xJ = XI.map((x, i) => T(x, posterior(yI[i], sig).cdf));
+  const P = posterior(ystar, sig);
+  S = { yI, xJ, dens: P.dens, mapc: grid.map(x => T(x, P.cdf)), xPost: XP.map(x => T(x, P.cdf)), xLT: XL.map(x => T(x, P.cdf)) };
+}
+function axes(g, c, x0, x1, y0, y1, xl, yl) {
+  const L = 66, R = 12, Tp = 64, B = 80, W = c.width - L - R, H = c.height - Tp - B;
+  const X = x => L + (x - x0) / (x1 - x0) * W, Y = y => Tp + (1 - (y - y0) / (y1 - y0)) * H;
+  g.clearRect(0, 0, c.width, c.height); g.strokeStyle = '#9aa3b2'; g.lineWidth = 2; g.strokeRect(L, Tp, W, H);
+  g.fillStyle = '#5b6475'; g.font = '38px Helvetica, Arial'; g.textAlign = 'center';
+  for (const v of [-2, 0, 2]) g.fillText(String(v), X(v), Tp + H + 38);
+  g.fillText(xl, L + W / 2, c.height - 4);
+  if (yl) { g.save(); g.translate(30, Tp + H / 2); g.rotate(-Math.PI / 2); g.fillText(yl, 0, 0); g.restore(); }
+  return { X, Y, L, Tp, W, H };
+}
+function title(g, txt) {
+  const parts = typeof txt === 'string' ? [[txt, '']] : txt, big = 'bold 36px Helvetica, Arial', small = 'bold 28px Helvetica, Arial';
+  let w = 0; parts.forEach(([t, sub]) => { g.font = big; w += g.measureText(t).width; g.font = small; w += g.measureText(sub).width; });
+  let x = g.canvas.width / 2 + 18 - w / 2; g.textAlign = 'left';
+  parts.forEach(([t, sub, col]) => { g.fillStyle = col || '#00478c'; g.font = big; g.fillText(t, x, 40); x += g.measureText(t).width;
+    if (sub) { g.font = small; g.fillText(sub, x, 50); x += g.measureText(sub).width; } });
+}
+function clip(g, A) { g.save(); g.beginPath(); g.rect(A.L, A.Tp, A.W, A.H); g.clip(); }
+function dot(g, x, y, c, r = 10) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#111'; g.stroke(); }
+const YC = '#ef6c00';
+let showLine = false;
+function lineY(g, A, label) {
+  if (!showLine) return;
+  g.setLineDash([12, 8]); g.strokeStyle = YC; g.lineWidth = 3; g.beginPath(); g.moveTo(A.L, A.Y(ystar)); g.lineTo(A.L + A.W, A.Y(ystar)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = YC; g.font = 'bold 30px Helvetica, Arial'; g.textAlign = 'center'; g.fillText(label, A.L + A.W / 2, A.Tp + 34);
+}
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function drawA() {
+  const c = cv.a, g = c.getContext('2d'), A = axes(g, c, -3.2, 3.2, -1, 4.6, 'x', 'y'); clip(g, A);
+  g.fillStyle = 'rgba(120,120,120,0.35)'; for (let i = 0; i < NJ; i++) { g.beginPath(); g.arc(A.X(XI[i]), A.Y(S.yI[i]), 4, 0, 2 * Math.PI); g.fill(); }
+  lineY(g, A, 'on the line: prior'); if (showLine) XL.forEach((x, i) => dot(g, A.X(x), A.Y(ystar), CL[i])); g.restore();
+  title(g, [['(a) coupling P', 'X'], [' ⊗ P', 'Y']]);
+}
+function drawB() {
+  const c = cv.b, g = c.getContext('2d'), A = axes(g, c, -3.2, 3.2, -1, 4.6, 'x', ''), e = ease(move); clip(g, A);
+  g.fillStyle = 'rgba(120,120,120,0.35)';
+  for (let i = 0; i < NJ; i++) { g.beginPath(); g.arc(A.X(XI[i] + e * (S.xJ[i] - XI[i])), A.Y(S.yI[i]), 4, 0, 2 * Math.PI); g.fill(); }
+  lineY(g, A, move > 0.5 ? 'on the line: posterior' : 'moving…');
+  if (showLine) XL.forEach((x, i) => dot(g, A.X(x + e * (S.xLT[i] - x)), A.Y(ystar), CL[i])); g.restore();
+  title(g, [['(b) joint law P', 'X,Y']]);
+}
+function drawC() {
+  const c = cv.c, g = c.getContext('2d'), A = axes(g, c, -3.2, 3.2, -3.2, 3.2, 'x (prior sample)', 'T(x, y*)'); clip(g, A);
+  g.setLineDash([4, 6]); g.strokeStyle = '#9aa3b2'; g.lineWidth = 2; g.beginPath(); g.moveTo(A.X(-3.2), A.Y(-3.2)); g.lineTo(A.X(3.2), A.Y(3.2)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = '#c62828'; g.lineWidth = 4; g.beginPath();
+  grid.forEach((x, i) => { if (x >= -3.3 && x <= 3.3) (i ? g.lineTo : g.moveTo).call(g, A.X(x), A.Y(S.mapc[i])); }); g.stroke();
+  XL.forEach((x, i) => dot(g, A.X(x), A.Y(S.xLT[i]), CL[i], 9)); g.restore();
+  title(g, [['(c) exact map T(·, ', ''], ['y*', '', YC], [')', '']]);
+}
+function drawD() {
+  const ymax = Math.max(1.1, 1.12 * Math.max(...S.dens)), c = cv.d, g = c.getContext('2d'), A = axes(g, c, -3.2, 3.2, 0, ymax, 'x', ''), e = ease(cond);
+  clip(g, A);
+  const nb = 100, w = 6.4 / nb, h = new Array(nb).fill(0);
+  XP.forEach((x, i) => { const v = x + e * (S.xPost[i] - x), k = Math.floor((v + 3.2) / w); if (k >= 0 && k < nb) h[k]++; });
+  g.fillStyle = 'rgba(198,40,40,0.38)';
+  h.forEach((n, k) => { const d = n / (NP * w); g.fillRect(A.X(-3.2 + k * w), A.Y(d), A.X(-3.2 + (k + 1) * w) - A.X(-3.2 + k * w), A.Y(0) - A.Y(d)); });
+  g.setLineDash([8, 6]); g.strokeStyle = '#1f77b4'; g.lineWidth = 2.5; g.beginPath();
+  grid.forEach((x, i) => (i ? g.lineTo : g.moveTo).call(g, A.X(x), A.Y(Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI)))); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = '#111'; g.lineWidth = 3; g.beginPath(); grid.forEach((x, i) => (i ? g.lineTo : g.moveTo).call(g, A.X(x), A.Y(S.dens[i]))); g.stroke();
+  XL.forEach((x, i) => dot(g, A.X(x + e * (S.xLT[i] - x)), A.Tp + A.H - 11, CL[i], 9)); g.restore();
+  g.font = '30px Helvetica, Arial'; g.textAlign = 'left';
+  const lx = A.L + A.W / 2 - (52 + g.measureText('posterior').width) / 2;
+  g.setLineDash([8, 6]); g.strokeStyle = '#1f77b4'; g.lineWidth = 3; g.beginPath(); g.moveTo(lx, A.Tp + 30); g.lineTo(lx + 40, A.Tp + 30); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#1f77b4'; g.fillText('prior', lx + 52, A.Tp + 40);
+  g.strokeStyle = '#111'; g.beginPath(); g.moveTo(lx, A.Tp + 70); g.lineTo(lx + 40, A.Tp + 70); g.stroke();
+  g.fillStyle = '#111'; g.fillText('posterior', lx + 52, A.Tp + 80);
+  title(g, '(d) prior → posterior');
+}
+function drawDemo() { drawA(); drawB(); drawC(); drawD(); }
+let anim = null;
+function tween(set, ms) { return new Promise(res => { const t0 = performance.now();
+  (function f(now) { const t = Math.min((now - t0) / ms, 1); set(t); drawDemo(); if (t < 1) anim = requestAnimationFrame(f); else res(); })(t0); }); }
+async function playDemo() { cancelAnimationFrame(anim); move = 0; cond = 0; drawDemo();
+  await new Promise(r => setTimeout(r, 800)); await tween(t => { move = t; cond = t; }, 2600); }
+const ss = document.getElementById('sslider'), sv = document.getElementById('sval'), ys = document.getElementById('yslider'), yv = document.getElementById('yval');
+function readSliders() { sig = 0.05 * Math.pow(20, +ss.value); ystar = +ys.value; sv.textContent = sig.toFixed(2); yv.textContent = ystar.toFixed(2); compute(); drawDemo(); }
+ss.addEventListener('input', readSliders); ys.addEventListener('input', readSliders);
+const ylc = document.getElementById('ylinechk'); ylc.addEventListener('change', () => { showLine = ylc.checked; ylc.blur(); drawDemo(); });
+document.getElementById('play').addEventListener('click', playDemo);
+async function sweepSigma() { const v0 = +ss.value;
+  await tween(t => { ss.value = v0 + (0 - v0) * t; readSliders(); }, 2500);
+  await tween(t => { ss.value = t; readSliders(); }, 4000);
+  await tween(t => { ss.value = 1 + (v0 - 1) * t; readSliders(); }, 2500); }
+readSliders(); if (!location.hash.includes("still")) playDemo();
+
+const N = 300, SIGS = [0.03, 0.1, 0.3, 0.6], XMIN = -3.2, XMAX = 3.2;
+let SIG = SIGS[0];
+const X0 = Array.from({ length: N }, randn), W0 = Array.from({ length: N }, randn), JIT = Array.from({ length: N }, () => rand());
+function updates(y) {
+  const { dens, cdf } = posterior(y, SIG);
+  const Y = X0.map((x, i) => x * x / 2 + SIG * W0[i]);
+  const mx = X0.reduce((a, b) => a + b) / N, my = Y.reduce((a, b) => a + b) / N;
+  let cxy = 0, cyy = 0; for (let i = 0; i < N; i++) { cxy += (X0[i] - mx) * (Y[i] - my); cyy += (Y[i] - my) ** 2; }
+  const K = cxy / cyy, enkf = X0.map((x, i) => x + K * (y - Y[i]));
+  const w = X0.map(x => Math.exp(-((y - x * x / 2) ** 2) / (2 * SIG * SIG))), sw = w.reduce((a, b) => a + b), wn = w.map(v => v / sw);
+  const ess = 1 / wn.reduce((a, b) => a + b * b, 0), sir = []; let c = 0, j = 0;
+  for (let i = 0; i < N; i++) { const u = (i + 0.5) / N; while (c + wn[j] < u && j < N - 1) { c += wn[j]; j++; } sir.push(X0[j]); }
+  return { dens, enkf, sir, ot: X0.map(x => T(x, cdf)), wn, ess };
+}
+const colors = { enkf: '#1f77b4', sir: '#ff7f0e', ot: '#2e7d32' };
+let lstate = updates(1);
+function lsd(a) { const m = a.reduce((u, v) => u + v, 0) / a.length; return Math.sqrt(a.reduce((u, v) => u + (v - m) * (v - m), 0) / a.length); }
+const KX = grid.filter(x => x >= XMIN && x <= XMAX);
+function drawLane(key, t) {
+  const c = document.getElementById('c-' + key); if (!c) return;
+  const g = c.getContext('2d'), H = c.height, base = H - 50, px = x => 30 + (x - XMIN) / (XMAX - XMIN) * (c.width - 60);
+  const dotY = base - 16, hb = base - 36, top = 18;
+  g.clearRect(0, 0, c.width, H); const dmax = Math.max(...lstate.dens);
+  g.beginPath(); g.moveTo(px(XMIN), hb);
+  grid.forEach((x, i) => { if (x >= XMIN && x <= XMAX) g.lineTo(px(x), hb - lstate.dens[i] / dmax * (hb - top)); });
+  g.lineTo(px(XMAX), hb); g.closePath(); g.fillStyle = 'rgba(120,130,150,0.22)'; g.fill();
+  const target = lstate[key], e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, pos = X0.map((x, i) => x + (target[i] - x) * e);
+  const KH = Math.max(0.9 * Math.pow(N, -0.2) * Math.min(lsd(pos), lsd(pos.map(Math.abs))), 0.012);
+  let kde = KX.map(u => { let v = 0; for (let i = 0; i < N; i++) { const z = (u - pos[i]) / KH; if (z * z < 25) v += Math.exp(-0.5 * z * z); } return v; });
+  const kmax = Math.max(...kde) || 1;
+  kde = kde.map((v, k) => (1 - e) * Math.exp(-KX[k] * KX[k] / 2) + e * v / kmax);
+  const ky = v => hb - v * (hb - top);
+  g.beginPath(); g.moveTo(px(XMIN), hb); KX.forEach((u, k) => g.lineTo(px(u), ky(kde[k]))); g.lineTo(px(XMAX), hb); g.closePath();
+  g.fillStyle = colors[key]; g.globalAlpha = 0.18; g.fill(); g.globalAlpha = 1;
+  g.beginPath(); KX.forEach((u, k) => k ? g.lineTo(px(u), ky(kde[k])) : g.moveTo(px(u), ky(kde[k]))); g.strokeStyle = colors[key]; g.lineWidth = 5; g.stroke();
+  g.strokeStyle = '#9aa3b2'; g.lineWidth = 3; g.beginPath(); g.moveTo(20, base); g.lineTo(c.width - 20, base); g.stroke();
+  g.fillStyle = '#5b6475'; g.font = '34px Helvetica, Arial'; g.textAlign = 'center';
+  for (const v of [-3, -2, -1, 0, 1, 2, 3]) g.fillText(String(v), px(v), H - 10);
+  if (key === 'ot') { g.font = 'italic 40px "Times New Roman", serif'; g.textAlign = 'right'; g.fillText('x', c.width - 4, H - 10); }
+  g.fillStyle = colors[key];
+  for (let i = 0; i < N; i++) {
+    let r = 7; if (key === 'sir' && t > 0 && t < 0.35) r = 4 + Math.min(lstate.wn[i] * N, 6) * 2.2 * (t / 0.35) + 3 * (1 - t / 0.35);
+    g.globalAlpha = 0.45; g.beginPath(); g.arc(px(pos[i]), dotY, r, 0, 2 * Math.PI); g.fill(); }
+  g.globalAlpha = 1;
+  if (key === 'sir' && t >= 1) { g.fillStyle = colors.sir; g.font = 'bold 36px Helvetica, Arial'; g.textAlign = 'center';
+    g.fillText(`${Math.round(lstate.ess)} of ${N} particles carry the weight`, px(0), 130); }
+}
+function drawLanes(t) { ['enkf', 'sir', 'ot'].forEach(k => drawLane(k, t)); }
+function animateLanes(ms = 2600) { const t0 = performance.now();
+  (function f(now) { const t = Math.min((now - t0) / ms, 1); drawLanes(t); if (t < 1) requestAnimationFrame(f); })(t0); }
+function initLanes() {
+  const y2 = document.getElementById('y2slider'), y2v = document.getElementById('y2val'), s2 = document.getElementById('s2slider'), s2v = document.getElementById('s2val');
+  SIG = SIGS[+s2.value]; s2v.textContent = SIG.toFixed(2);
+  y2.addEventListener('input', () => { y2v.textContent = (+y2.value).toFixed(2); lstate = updates(+y2.value); drawLanes(1); });
+  s2.addEventListener('input', () => { SIG = SIGS[+s2.value]; s2v.textContent = SIG.toFixed(2); lstate = updates(+y2.value); drawLanes(1); });
+  document.getElementById('play2').addEventListener('click', () => animateLanes());
+  lstate = updates(+y2.value); if (location.hash.includes('still')) drawLanes(1); else { drawLanes(0); setTimeout(() => animateLanes(), 400); }
+}
+
+const FN = 321, FG = Array.from({ length: FN }, (_, i) => -4 + 8 * i / (FN - 1)), FDX = FG[1] - FG[0], FA = 0.6, FQ = 0.8, FR = 0.2, FK = 40;
+const FKER = FG.map(xp => FG.map(x => Math.exp(-((xp - FA * x) ** 2) / (2 * FQ * FQ)) / (Math.sqrt(2 * Math.PI) * FQ)));
+let fs = 4242; const frand = () => { fs = (fs * 16807) % 2147483647; return (fs - 1) / 2147483646; };
+const frandn = () => { let u = 0; while (u === 0) u = frand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * frand()); };
+let F = null, fTimer = null;
+function fNorm(p) { const z = p.reduce((a, b) => a + b, 0) * FDX; return p.map(v => v / z); }
+function fReset() { fs = 4242; const p0 = fNorm(FG.map(x => Math.exp(-x * x / 2))); F = { k: 0, x: frandn(), post: p0, hist: [] }; }
+function fStep() {
+  const prev = F.post, fc = FKER.map(row => row.reduce((a, v, j) => a + v * prev[j], 0) * FDX);
+  const x = FA * F.x + FQ * frandn(), y = x * x / 2 + FR * frandn();
+  const lik = FG.map(z => Math.exp(-((y - z * z / 2) ** 2) / (2 * FR * FR)));
+  const post = fNorm(fc.map((v, i) => v * lik[i]));
+  F = { k: F.k + 1, x, y, prev, fc, lik, post, hist: [...F.hist, { post, x }].slice(-FK) };
+}
+function rich(g, parts, x, y, size, align = 'center', color = '#00478c') {
+  const big = `bold ${size}px Helvetica, Arial`, sm = `bold ${Math.round(size * 0.75)}px Helvetica, Arial`; let w = 0;
+  parts.forEach(([t, sb]) => { g.font = big; w += g.measureText(t).width; g.font = sm; w += g.measureText(sb || '').width; });
+  let x0 = align === 'center' ? x - w / 2 : x; g.fillStyle = color; g.textAlign = 'left';
+  parts.forEach(([t, sb]) => { g.font = big; g.fillText(t, x0, y); x0 += g.measureText(t).width;
+    if (sb) { g.font = sm; g.fillText(sb, x0, y + size * 0.28); x0 += g.measureText(sb).width; } });
+}
+function fPanel(g, x0, w, curve, color, ttl, truth) {
+  const T0 = 110, H = 370, X = x => x0 + (x + 3.5) / 7 * w, m = Math.max(...curve), Y = v => T0 + H - v / m * (H - 20);
+  g.strokeStyle = '#9aa3b2'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, T0 + H); g.lineTo(x0 + w, T0 + H); g.stroke();
+  g.fillStyle = '#5b6475'; g.font = '34px Helvetica, Arial'; g.textAlign = 'center';
+  for (const v of [-3, 0, 3]) g.fillText(String(v), X(v), T0 + H + 44);
+  g.beginPath(); g.moveTo(X(-3.5), Y(0)); FG.forEach((x, i) => { if (x >= -3.5 && x <= 3.5) g.lineTo(X(x), Y(curve[i])); }); g.lineTo(X(3.5), Y(0)); g.closePath();
+  g.globalAlpha = 0.22; g.fillStyle = color; g.fill(); g.globalAlpha = 1; g.strokeStyle = color; g.lineWidth = 5; g.stroke();
+  if (truth !== undefined) { g.setLineDash([10, 8]); g.strokeStyle = '#111'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(truth), T0); g.lineTo(X(truth), T0 + H); g.stroke(); g.setLineDash([]); }
+  rich(g, ttl, x0 + w / 2, 62, 40, 'center', color);
+}
+function fOp(g, xc, sym, lab) {
+  g.fillStyle = '#1d2330'; g.font = 'bold 76px Helvetica, Arial'; g.textAlign = 'center'; g.fillText(sym, xc, 305);
+  g.font = '34px Helvetica, Arial'; g.fillStyle = '#5b6475'; lab.forEach((t, i) => g.fillText(t, xc, 356 + 40 * i));
+}
+function fDraw() {
+  const c = document.getElementById('fp-row'); if (!c) return; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  const PL = 120, PR = 30, W = 440, gap = (c.width - PL - PR - 4 * W) / 3, xs = [0, 1, 2, 3].map(i => PL + i * (W + gap));
+  fPanel(g, xs[0], W, F.prev, '#7a8291', [['π', 't−1'], [' prior', '']]);
+  fPanel(g, xs[1], W, F.fc, '#00478c', [['Aπ', 't−1'], [' forecast', '']], F.x);
+  fPanel(g, xs[2], W, F.lik, '#8a6100', [['h(Y', 't'], [' | · ) likelihood', '']], F.x);
+  fPanel(g, xs[3], W, F.post, '#b3261e', [['π', 't'], [' analysis', '']], F.x);
+  fOp(g, xs[1] - gap / 2, '→', ['dynamics']); fOp(g, xs[2] - gap / 2, '×', ['Bayes', "law"]); fOp(g, xs[3] - gap / 2, '∝', ['normalize']);
+  g.fillStyle = '#111'; g.font = '32px Helvetica, Arial'; g.textAlign = 'right'; g.fillText('- - -  true state X', xs[3] + W - 14, 590); g.font = '24px Helvetica, Arial'; g.fillText('t', xs[3] + W, 598);
+  document.getElementById('fp-k').textContent = `t = ${F.k},  Y_t = ${F.y.toFixed(2)}`.replace('Y_t', 'Y' + String.fromCharCode(0x209C));
+  const h = document.getElementById('fp-heat'), q = h.getContext('2d'); q.clearRect(0, 0, h.width, h.height);
+  const L = 120, R = 30, T0 = 70, B = 80, PW = h.width - L - R, PH = h.height - T0 - B, cw = PW / FK, Yx = x => T0 + (1 - (x + 3) / 6) * PH;
+  q.fillStyle = '#10151f'; q.fillRect(L, T0, PW, PH);
+  const i0 = FG.findIndex(x => x >= -3), i1 = FG.findIndex(x => x > 3), nr = i1 - i0, off = document.createElement('canvas');
+  off.width = FK; off.height = nr; const og = off.getContext('2d'), img = og.createImageData(FK, nr);
+  F.hist.forEach((col, j) => { const m = Math.max(...col.post);
+    for (let r = 0; r < nr; r++) { const v = col.post[i1 - 1 - r] / m, k = 4 * (r * FK + j), c = vcol(Math.sqrt(v)).match(/\d+/g).map(Number), a = Math.min(1, 3 * v);
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = Math.round(255 * a); } });
+  og.putImageData(img, 0, 0); q.imageSmoothingEnabled = true; q.drawImage(off, L, T0, PW, PH);
+  F.hist.forEach((col, j) => { q.fillStyle = '#ff5a4e'; q.strokeStyle = '#fff'; q.lineWidth = 2.5; q.beginPath(); q.arc(L + (j + 0.5) * cw, Yx(col.x), 9, 0, 2 * Math.PI); q.fill(); q.stroke(); });
+  q.strokeStyle = '#9aa3b2'; q.lineWidth = 2; q.strokeRect(L, T0, PW, PH);
+  q.fillStyle = '#5b6475'; q.font = '34px Helvetica, Arial'; q.textAlign = 'right'; for (const v of [-3, 0, 3]) q.fillText(String(v), L - 14, Yx(v) + 12);
+  q.textAlign = 'center'; q.fillText(`time step t (last ${FK})`, L + PW / 2, h.height - 22);
+  q.save(); q.translate(40, T0 + PH / 2); q.rotate(-Math.PI / 2); q.fillText('state x', 0, 0); q.restore();
+  rich(q, [['Posterior π', 't'], [' over time (color) and the true state X', 't'], [' (dots)', '']], L + PW / 2, 48, 36);
+}
+let fPaused = false;
+function fRun() { clearInterval(fTimer); if (!fPaused) fTimer = setInterval(() => { if (cur !== 8) { clearInterval(fTimer); return; } fStep(); fDraw(); }, 1800); }
+function initFilter() {
+  clearInterval(fTimer); if (!F) { fReset(); for (let i = 0; i < FK; i++) fStep(); }
+  fPaused = location.hash.includes('still'); const bP = document.getElementById('fp-pause');
+  bP.textContent = fPaused ? '▶ play' : '❚❚ pause';
+  bP.onclick = () => { fPaused = !fPaused; bP.textContent = fPaused ? '▶ play' : '❚❚ pause'; fRun(); };
+  document.getElementById('fp-step').onclick = () => { fStep(); fDraw(); };
+  fDraw(); fRun();
+}
+
+function drawKT() {
+  const c = document.getElementById('kt-c'); if (!c) return; if (!S) compute(); const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  const L = 92, R = 16, T0 = 12, B = 100, W = c.width - L - R, H = c.height - T0 - B, x0 = -3.2, x1 = 3.2, y0 = -0.6, y1 = 3.4;
+  const X = x => L + (x - x0) / (x1 - x0) * W, Y = y => T0 + (1 - (y - y0) / (y1 - y0)) * H;
+  const nx = 320, ny = 180, off = document.createElement('canvas'); off.width = nx; off.height = ny;
+  const og = off.getContext('2d'), img = og.createImageData(nx, ny), d = new Float64Array(nx * ny); let m = 0;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + (i + 0.5) / nx * (x1 - x0), y = y1 - (j + 0.5) / ny * (y1 - y0);
+    const v = Math.exp(-x * x / 2 - ((y - x * x / 2) ** 2) / (2 * sig * sig)); d[j * nx + i] = v; if (v > m) m = v; }
+  for (let k = 0; k < nx * ny; k++) { const v = Math.sqrt(d[k] / m); img.data[4 * k] = 0; img.data[4 * k + 1] = 71; img.data[4 * k + 2] = 140; img.data[4 * k + 3] = Math.round(150 * v); }
+  og.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(off, L, T0, W, H);
+  g.strokeStyle = '#9aa3b2'; g.lineWidth = 2; g.strokeRect(L, T0, W, H);
+  g.fillStyle = '#5b6475'; g.font = '38px Helvetica, Arial'; g.textAlign = 'center';
+  for (const v of [-3, 0, 3]) g.fillText(String(v), X(v), T0 + H + 42);
+  g.fillText('x', L + W / 2, c.height - 12); g.textAlign = 'right'; for (const v of [0, 1, 2, 3]) g.fillText(String(v), L - 14, Y(v) + 13);
+  g.save(); g.translate(28, T0 + H / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('y', 0, 0); g.restore();
+  g.save(); g.beginPath(); g.rect(L, T0, W, H); g.clip();
+  for (let i = 0; i < 170; i++) {
+    const xa = X(XI[i]), xb = X(S.xJ[i]), y = Y(S.yI[i]), col = vcol(normcdf(XI[i])), dd = xb - xa;
+    g.globalAlpha = 0.85; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(xa, y); g.lineTo(xb - Math.sign(dd) * 8, y); g.stroke();
+    if (Math.abs(dd) > 16) { const sg = Math.sign(dd); g.fillStyle = col; g.beginPath(); g.moveTo(xb, y); g.lineTo(xb - sg * 14, y - 7); g.lineTo(xb - sg * 14, y + 7); g.fill(); }
+    g.globalAlpha = 1; g.fillStyle = '#fff'; g.strokeStyle = '#5b6475'; g.lineWidth = 2; g.beginPath(); g.arc(xa, y, 5, 0, 2 * Math.PI); g.fill(); g.stroke();
+  }
+  g.restore();
+}
+
+const shRng = (() => { let z = 2024; return () => { z = (z * 16807) % 2147483647; return (z - 1) / 2147483646; }; })();
+const shRandn = () => { let u = 0; while (u === 0) u = shRng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * shRng()); };
+const SHN = 500, SHX = Array.from({ length: SHN }, shRandn), SHY = SHX.map(x => x * x / 2 + 0.1 * shRandn());
+const SHC = ['#d62728', '#9467bd', '#17becf', '#8c564b', '#e377c2', '#b8860b'];
+const SHT = [3.6, 2.7, 1.9, 1.2, 0.6, 0.15].map((lev, k) => {
+  let best = -1; SHX.forEach((x, i) => { if ((x > 0) === (k % 2 === 0) && Math.abs(x) > 0.3 && (best < 0 || Math.abs(SHY[i] - lev) < Math.abs(SHY[best] - lev))) best = i; });
+  return best; });
+const SHP = (() => {
+  const perm = new Array(SHN), rest = [...Array(SHN).keys()].filter(i => !SHT.includes(i)), dst = rest.slice();
+  for (let i = dst.length - 1; i > 0; i--) { const j = Math.floor(shRng() * (i + 1)); [dst[i], dst[j]] = [dst[j], dst[i]]; }
+  rest.forEach((i, k) => perm[i] = dst[k]);
+  const byX = SHT.slice().sort((a, b) => SHX[a] - SHX[b]); byX.forEach((i, k) => perm[i] = byX[(k + 3) % 6]);
+  return perm; })();
+let shT = 0, shAnim = null;
+const SHB = '#146EB4', SHM = '#5b6475';
+const shMath = (sz, it = true) => (it ? 'italic ' : '') + sz + 'px "Times New Roman", Times, serif', shSans = (sz, bold) => (bold ? 'bold ' : '') + sz + 'px Helvetica, Arial';
+function shRich(g, segs, x, y, align = 'center') {
+  g.textAlign = 'left'; let w = 0; segs.forEach(([t, f]) => { g.font = f; w += g.measureText(t).width; });
+  let x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  segs.forEach(([t, f, c, dy = 0]) => { g.font = f; g.fillStyle = c; g.fillText(t, x0, y + dy); x0 += g.measureText(t).width; }); g.textAlign = 'center'; }
+function shPlot() {
+  const c = document.getElementById('c-sh'); if (!c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, L = 110, R = W - 200, Tp = 270, B = H - 100, e = ease(shT);
+  const X = x => L + (x + 3.2) / 6.4 * (R - L), Y = y => B - (y + 1) / 5.6 * (B - Tp);
+  g.clearRect(0, 0, W, H);
+  const nb = 32, hx = new Array(nb).fill(0), hy = new Array(nb).fill(0);
+  SHX.forEach(x => { const k = Math.floor((x + 3.2) / 6.4 * nb); if (k >= 0 && k < nb) hx[k]++; });
+  SHY.forEach(y => { const k = Math.floor((y + 1) / 5.6 * nb); if (k >= 0 && k < nb) hy[k]++; });
+  const mx = Math.max(...hx), my = Math.max(...hy);
+  g.fillStyle = 'rgba(0,71,140,0.30)'; hx.forEach((n, k) => { const h = n / mx * 120; g.fillRect(X(-3.2 + k * 6.4 / nb) + 1, Tp - 14 - h, (R - L) / nb - 2, h); });
+  g.fillStyle = 'rgba(184,134,11,0.32)'; hy.forEach((n, k) => { const w = n / my * 130; g.fillRect(R + 14, Y(-1 + (k + 1) * 5.6 / nb) + 1, w, (B - Tp) / nb - 2); });
+  shRich(g, [['P', shMath(40), SHB], ['X', shMath(28), SHB, 9], [' unchanged', shSans(36), SHM]], X(1.75), Tp - 104, 'left');
+  shRich(g, [['P', shMath(40), '#8a6100'], ['Y', shMath(28), '#8a6100', 9]], R + 30, Tp + 26, 'left');
+  shRich(g, [['unchanged', shSans(36), SHM]], R + 14, Tp + 70, 'left');
+  g.strokeStyle = '#9aa3b2'; g.lineWidth = 2; g.strokeRect(L, Tp, R - L, B - Tp);
+  g.fillStyle = SHM; g.font = shSans(38); g.textAlign = 'center';
+  for (const v of [-3, -2, -1, 0, 1, 2, 3]) g.fillText(String(v), X(v), B + 42);
+  g.font = shMath(42); g.fillText('x', (L + R) / 2, B + 88); g.font = shSans(38); g.textAlign = 'right';
+  for (const v of [0, 1, 2, 3, 4]) g.fillText(String(v), L - 12, Y(v) + 13);
+  g.save(); g.translate(36, (Tp + B) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.font = shMath(42); g.fillText('y', 0, 0); g.restore();
+  g.save(); g.beginPath(); g.rect(L, Tp, R - L, B - Tp); g.clip();
+  g.fillStyle = 'rgba(110,116,128,0.38)';
+  for (let i = 0; i < SHN; i++) { g.beginPath(); g.arc(X(SHX[i] + e * (SHX[SHP[i]] - SHX[i])), Y(SHY[i]), 5, 0, 2 * Math.PI); g.fill(); }
+  SHT.forEach((i, k) => {
+    const y = Y(SHY[i]), x0 = X(SHX[i]), x1 = X(SHX[i] + e * (SHX[SHP[i]] - SHX[i]));
+    g.globalAlpha = 0.45; g.setLineDash([10, 10]); g.strokeStyle = SHC[k]; g.lineWidth = 2.5; g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    if (shT > 0) { g.lineWidth = 3; g.beginPath(); g.arc(x0, y, 13, 0, 2 * Math.PI); g.stroke();
+      if (Math.abs(x1 - x0) > 30) { const d = Math.sign(x1 - x0); g.lineWidth = 4; g.beginPath(); g.moveTo(x0 + d * 16, y); g.lineTo(x1 - d * 18, y); g.stroke();
+        g.fillStyle = SHC[k]; g.beginPath(); g.moveTo(x1 - d * 16, y); g.lineTo(x1 - d * 32, y - 9); g.lineTo(x1 - d * 32, y + 9); g.fill(); } }
+    dot(g, x1, y, SHC[k], 14); });
+  g.restore();
+  const hb = shSans(50, true), hm = sz => 'bold ' + shMath(sz);
+  const head = (segs, alpha) => { g.globalAlpha = alpha; shRich(g, segs, (L + R) / 2, 52); g.globalAlpha = 1; };
+  head([['joint samples ', hb, SHB], ['∼ ', shMath(50, false), SHB], ['P', hm(54), SHB], ['X,Y', hm(36), SHB, 12]], Math.max(0, 1 - 2 * e));
+  head([['independent coupling ', hb, SHB], ['∼ ', shMath(50, false), SHB], ['P', hm(54), SHB], ['X', hm(36), SHB, 12], [' ⊗ ', shMath(50, false), SHB],
+        ['P', hm(54), SHB], ['Y', hm(36), SHB, 12]], Math.max(0, 2 * e - 1));
+}
+function shDraw() { shPlot(); }
+function shTo(target, ms = 2400) { cancelAnimationFrame(shAnim); const t0 = performance.now(), s0 = shT;
+  (function f(now) { const t = Math.min((now - t0) / ms, 1); shT = s0 + (target - s0) * t; shDraw(); if (t < 1) shAnim = requestAnimationFrame(f); })(t0); }
+function shShuffle() { cancelAnimationFrame(shAnim); shT = 0; shDraw(); setTimeout(() => shTo(1), 400); }
+function initShuffle() {
+  document.getElementById('sh-play').addEventListener('click', shShuffle);
+  document.getElementById('sh-back').addEventListener('click', () => shTo(0, 1600));
+  shT = location.hash.includes('still') ? 1 : 0; shDraw(); if (touring) setTimeout(() => { if (touring && cur === 12) shTo(1); }, 1200);
+}
+
+const demoWrap = document.getElementById('demo-wrap'), bigdemo = document.getElementById('bigdemo'), bwrap = document.getElementById('bwrap');
+let demoHome = null;
+function openBig() {
+  if (bigdemo.classList.contains('on')) return;
+  const ph = document.createElement('div'); ph.style.height = demoWrap.offsetHeight + 'px';
+  demoWrap.parentNode.insertBefore(ph, demoWrap); demoHome = ph;
+  bwrap.appendChild(demoWrap); bigdemo.classList.add('on');
+  const P = document.getElementById('bpanel'), w = demoWrap.offsetWidth, h = demoWrap.offsetHeight;
+  const k = Math.min((P.clientWidth - 80) / w, (P.clientHeight - 120) / h);
+  bwrap.style.transform = `translate(-50%, -50%) translateY(24px) scale(${k})`;
+}
+function closeBig() {
+  if (!demoHome) return;
+  demoHome.parentNode.replaceChild(demoWrap, demoHome); demoHome = null; bigdemo.classList.remove('on');
+}
+document.getElementById('bigbtn').addEventListener('click', openBig);
+document.querySelectorAll('.quad canvas').forEach(c => c.addEventListener('click', () => { if (!demoHome) openBig(); }));
+document.getElementById('bclose').onclick = closeBig;
+bigdemo.addEventListener('click', e => { if (e.target === bigdemo) closeBig(); });
+
+const detail = document.getElementById('detail'), dpanel = document.getElementById('dpanel');
+const tiles = [...document.querySelectorAll('.tile')], cards = [...document.querySelectorAll('.clickcard')]; let cur = -1;
+const NV = 13;
+function openDetail(k) {
+  k = (k + NV) % NV; if (!document.getElementById('d' + k)) return;
+  cur = k;
+  dpanel.innerHTML = document.getElementById('d' + cur).innerHTML; detail.classList.add('on');
+  if (cur === 6) initLanes();
+  if (cur === 8) initFilter();
+  if (cur === 9) drawKT();
+  if (cur === 12) initShuffle();
+  dpanel.style.gridTemplateColumns = cur === 9 || cur === 12 ? '620px 1fr' : cur === 1 ? '500px 1fr' : cur === 2 ? '1fr' : '';
+  tiles.forEach((t, i) => t.classList.toggle('focus', i === cur));
+  cards.forEach(c => c.classList.toggle('focus', +c.dataset.v === cur));
+}
+function closeDetail() { detail.classList.remove('on'); cur = -1; tiles.forEach(t => t.classList.remove('focus')); cards.forEach(c => c.classList.remove('focus')); }
+tiles.forEach(t => t.addEventListener('click', () => openDetail(+t.dataset.k)));
+cards.forEach(c => c.addEventListener('click', e => { if (!e.target.closest('a')) openDetail(+c.dataset.v); }));
+document.getElementById('dclose').onclick = closeDetail;
+document.getElementById('cmp-link').onclick = e => { e.preventDefault(); openDetail(6); };
+document.getElementById('fp-link').onclick = e => { e.preventDefault(); openDetail(8); };
+document.getElementById('ic-link').onclick = e => { e.preventDefault(); openDetail(12); };
+document.getElementById('kt-link').onclick = e => { e.preventDefault(); openDetail(9); };
+const VIEW_ORDER = [8, 9, 12, 6, 0, 1, 2, 3, 4, 5];
+function stepView(d) { const n = VIEW_ORDER.length, i = VIEW_ORDER.indexOf(cur); openDetail(VIEW_ORDER[i < 0 ? (d > 0 ? 0 : n - 1) : (i + d + n) % n]); }
+document.getElementById('dprev').onclick = () => stepView(-1);
+document.getElementById('dnext').onclick = () => stepView(1);
+detail.addEventListener('click', e => { if (e.target === detail) closeDetail(); });
+
+let idleTimer = null, tourTimer = null, touring = false;
+const tourbar = document.getElementById('tourbar');
+function stopTour() { touring = false; clearTimeout(tourTimer); tourbar.classList.remove('on'); }
+function startTour() {
+  closeBig();
+  touring = true; tourbar.classList.add('on'); closeDetail();
+  const order = VIEW_ORDER; let i = 0;
+  (async function run() {
+    while (touring) {
+      closeDetail(); await playDemo(); if (!touring) return; await sweepSigma(); if (!touring) return;
+      await new Promise(r => tourTimer = setTimeout(r, 800));
+      for (i = 0; i < order.length && touring; i++) { openDetail(order[i]); await new Promise(r => tourTimer = setTimeout(r, 10000)); }
+    }
+  })();
+}
+let autoTour = !/[?&]tour=off/.test(location.search);
+try { const v = localStorage.getItem('posterAutoTour'); if (v !== null && !/[?&]tour=/.test(location.search)) autoTour = v === 'on'; } catch (e) {}
+const tsw = document.getElementById('autotour');
+function setAutoTour(on) { autoTour = on; tsw.classList.toggle('off', !on); tsw.querySelector('b').textContent = on ? 'on' : 'off';
+  try { localStorage.setItem('posterAutoTour', on ? 'on' : 'off'); } catch (e) {} poke(); }
+tsw.addEventListener('click', e => { e.stopPropagation(); setAutoTour(!autoTour); tsw.blur(); });
+function poke() { if (touring) { stopTour(); closeDetail(); } clearTimeout(idleTimer); if (autoTour) idleTimer = setTimeout(startTour, 45000); }
+['mousemove', 'mousedown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, poke, { passive: true }));
+addEventListener('keydown', e => {
+  const wasTouring = touring; poke(); if (wasTouring) return;
+  if (e.key >= '1' && e.key <= '6') openDetail(+e.key - 1);
+  else if (e.key === 'Escape') { closeBig(); closeDetail(); }
+  else if (e.key === 'ArrowRight') stepView(1);
+  else if (e.key === 'ArrowLeft') stepView(-1);
+  else if (e.key === '7') openDetail(6);
+  else if (e.key === '9') openDetail(8);
+  else if (e.key === '0') openDetail(9);
+  else if (e.key === ' ') { e.preventDefault(); if (cur === 6) animateLanes(); else if (cur === 12) shShuffle(); else if (cur === 8) { fStep(); fDraw(); } else playDemo(); }
+  else if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  else if (e.key === 't' || e.key === 'T') startTour();
+  else if (e.key === 'a' || e.key === 'A') setAutoTour(!autoTour);
+});
+tsw.classList.toggle('off', !autoTour); tsw.querySelector('b').textContent = autoTour ? 'on' : 'off';
+poke();
+if (location.hash.startsWith('#big')) openBig();
+if (/^#d[0-9]/.test(location.hash)) openDetail(parseInt(location.hash.slice(2)));
+</script>
+</body>
+</html>

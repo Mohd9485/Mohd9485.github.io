@@ -1,0 +1,32 @@
+---
+title: "Conditioning via Transport Maps"
+description: "Mohammad Al-Jarrah's interactive poster for the Meet the Faculty Candidates session at IEEE CDC 2026: nonlinear filtering, conditional sampling, and robot policies."
+date: 2026-12-15   # first day of the conference; the page shows only the month
+date-format: "MMMM YYYY"
+type: poster
+event: "Meet the Faculty Candidates, 65th IEEE Conference on Decision and Control (CDC)"
+city: "Honolulu, HI"
+poster: poster/index.html
+---
+
+::: {.talk-page}
+
+::: {.talk-meta}
+Poster · Meet the Faculty Candidates, 65th IEEE Conference on Decision and Control (CDC) · Honolulu, HI · December 2026
+:::
+
+::: {.talk-thumb}
+[![](thumb.webp){fig-alt="Poster: Conditioning via Transport Maps, with the filtering problem, an interactive figure of the key idea, five results, and highlights." width="1600" height="900"}](poster/index.html){target="_blank"}
+:::
+
+::: {.talk-actions}
+[Open the interactive poster](poster/index.html){target="_blank"}
+:::
+
+Click any card to open it, and drag the sliders in the key-idea figure. Press F for full screen, T for a guided tour, and Esc to close a view. The poster is made for a large screen; on a phone, turn it sideways.
+
+## Abstract
+
+Filtering asks for the distribution of a hidden state given noisy observations. The ensemble Kalman filter (EnKF) shifts samples and can miss modes; sequential importance resampling (SIR) reweights them and can degenerate. This poster presents a third way: learn a transport map that moves prior samples to posterior samples. It summarizes the optimal transport filter, generative models used as filters, fast online versions, conditioning in learned latent spaces, and robot policies built on the same maps.
+
+:::
