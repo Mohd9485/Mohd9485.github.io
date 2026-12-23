@@ -14,14 +14,17 @@ const authorsHtml = (a) => {
   return arr.slice(0, -1).join(', ') + ', and ' + arr[arr.length - 1];
 };
 const statusText = { 'accepted': 'Accepted', 'under review': 'Under review', 'preprint': 'Preprint' };
-// The publisher version (links.pdf) comes first; a doi.org link is labeled DOI and a PMLR page PMLR.
+// The publisher version (links.pdf) comes first; a doi.org link is labeled DOI, a PMLR page PMLR, and a github.com link GitHub.
 const linkKinds = [['pdf', 'PDF'], ['arxiv', 'arXiv'], ['code', 'Code'], ['slides', 'Slides'], ['poster', 'Poster'], ['video', 'Video']];
 const linkLabel = (k, u, label) => {
+  if (k === 'code' && /github\.com\//.test(u)) return 'GitHub';
   if (k !== 'pdf') return label;
   if (/doi\.org\//.test(u)) return 'DOI';
   if (/proceedings\.mlr\.press\//.test(u)) return 'PMLR';
   return label;
 };
+// Abstracts carry only simple math such as $S^1$ or $SO(3)$: letters in italics, one-character superscripts.
+const mathHtml = (s) => esc(s).replace(/\$([^$]+)\$/g, (m, x) => x.replace(/[A-Za-z]+/g, '<i>$&</i>').replace(/\^(\w)/g, '<sup>$1</sup>'));
 const SECTIONS = [['journal', 'Journal articles', 'journal-articles'], ['conference', 'Conference papers', 'conference-papers'],
                   ['review', 'Under review', 'under-review'], ['preprint', 'Preprints', 'preprints']];
 const sectionOf = (it) => it.status === 'under review' ? 'review'
@@ -49,8 +52,11 @@ const pubHtml = (it, inSection) => {
   for (const [k, label] of linkKinds) {
     if (links[k]) parts.push('<a href="' + esc(links[k]) + '">' + linkLabel(k, links[k], label) + '</a>');
   }
+  if (it.abstract) {
+    parts.push('<details class="pub-more"><summary>Abstract</summary><p class="pub-abstract">' + mathHtml(String(it.abstract).trim()) + '</p></details>');
+  }
   if (it.bibtex) {
-    parts.push('<details class="pub-bib"><summary>BibTeX</summary><pre><code>' + esc(String(it.bibtex).trim()) + '</code></pre></details>');
+    parts.push('<details class="pub-more"><summary>BibTeX</summary><pre><code>' + esc(String(it.bibtex).trim()) + '</code></pre></details>');
   }
   if (parts.length) h += '<div class="pub-links">' + parts.join('') + '</div>';
   return h + '</li>';
