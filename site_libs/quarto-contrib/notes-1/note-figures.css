@@ -1,0 +1,50 @@
+/*
+@author: Mohammad Al-Jarrah
+
+Drawings of the notes, for the shapes that assets/js/notes.js makes: nf.path('cloud', ...) has the class nf-cloud.
+Plain CSS on the color variables of the site (set in manuscript.scss), so that scripts/notes_stills.ts can put the same
+rules inside the still pictures. Source and prior are muted; target, posterior, map, and the observed value have the accent.
+*/
+
+/* --- Text --- */
+.nf-svg { display: block; }
+.nf-svg .nf-text { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; font-size: 15px; fill: var(--ms-mut); }
+.nf-svg .nf-halo { paint-order: stroke; stroke: var(--ms-bg); stroke-width: 5px; stroke-linejoin: round; }
+.nf-svg .nf-end { text-anchor: end; }
+.nf-svg .nf-mid { text-anchor: middle; }
+.nf-svg .nf-accent { fill: var(--ms-acc); }
+.nf-svg .nf-ink { fill: var(--ms-ink); }
+.nf-svg .nf-i { font-style: italic; }
+.nf-svg .nf-b { font-weight: 700; }
+.nf-svg .nf-sub { font-size: 12px; font-weight: 400; }
+
+/* --- Particles: the color marks where a particle starts --- */
+.nf-svg .nf-c0 { fill: var(--ms-p0); }
+.nf-svg .nf-c1 { fill: var(--ms-p1); }
+.nf-svg .nf-c2 { fill: var(--ms-p2); }
+.nf-svg .nf-c3 { fill: var(--ms-p3); }
+.nf-svg .nf-c4 { fill: var(--ms-p4); }
+.nf-svg .nf-c5 { fill: var(--ms-p5); }
+.nf-svg .nf-c6 { fill: var(--ms-p6); }
+.nf-svg .nf-c7 { fill: var(--ms-p7); }
+.nf-svg .nf-c8 { fill: var(--ms-p8); }
+.nf-svg .nf-c9 { fill: var(--ms-p9); }
+.nf-svg .nf-cloud { fill: var(--ms-mut); fill-opacity: 0.55; }
+.nf-svg .nf-ghost { fill: var(--ms-mut); fill-opacity: 0.22; }
+.nf-svg .nf-marked { fill: var(--ms-acc); stroke: var(--ms-bg); stroke-width: 1.2; }
+.nf-svg .nf-few { fill: var(--ms-acc); }
+
+/* --- Lines --- */
+.nf-svg .nf-axis { fill: none; stroke: var(--ms-mut); stroke-width: 1; }
+.nf-svg .nf-trace { fill: none; stroke: var(--ms-mut); stroke-opacity: 0.3; stroke-width: 0.9; }
+.nf-svg .nf-marked-trace { fill: none; stroke: var(--ms-acc); stroke-opacity: 0.45; stroke-width: 1.2; }
+.nf-svg .nf-map { fill: none; stroke: var(--ms-acc); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.nf-svg .nf-slice { fill: none; stroke: var(--ms-acc); stroke-width: 1.2; }
+
+/* --- Densities --- */
+.nf-svg .nf-prior { fill: none; stroke: var(--ms-mut); stroke-width: 1.5; stroke-linejoin: round; }
+.nf-svg .nf-prior-fill { fill: var(--ms-mut); fill-opacity: 0.13; }
+.nf-svg .nf-post { fill: none; stroke: var(--ms-acc); stroke-width: 1.7; stroke-linejoin: round; }
+.nf-svg .nf-post-fill { fill: var(--ms-acc); fill-opacity: 0.16; }
+.nf-svg .nf-region { fill: var(--ms-acc); fill-opacity: 0.09; }
+.nf-svg .nf-exact { fill: none; stroke: var(--ms-ink); stroke-width: 1.3; stroke-linejoin: round; }

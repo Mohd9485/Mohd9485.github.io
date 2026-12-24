@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.">
+
+<title>From the Monge problem to conditional distributions via block-triangular transport – Mohammad Al-Jarrah</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-9918acda184065c732b488ee28b18a50.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-131ed62e43eb8fea1550cba8303b9b5a.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-9918acda184065c732b488ee28b18a50.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-25d0ff0af13d17f0e4d0900233262ade.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-f6663cc7f88483c2b31e86794f086ba0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-25d0ff0af13d17f0e4d0900233262ade.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/quarto-contrib/notes-1/note-figures.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="From the Monge problem to conditional distributions via block-triangular transport – Mohammad Al-Jarrah">
+<meta property="og:description" content="How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.">
+<meta property="og:image" content="https://mohd9485.github.io/notes/triangular-transport/card.jpg">
+<meta property="og:site_name" content="Mohammad Al-Jarrah">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="The title of the note next to its figure: joint samples in the plane, a horizontal slice at the observed value, and below it the prior and the posterior, which has two modes.">
+<meta name="twitter:title" content="From the Monge problem to conditional distributions via block-triangular transport – Mohammad Al-Jarrah">
+<meta name="twitter:description" content="How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.">
+<meta name="twitter:image" content="https://mohd9485.github.io/notes/triangular-transport/card.jpg">
+<meta name="twitter:image:alt" content="The title of the note next to its figure: joint samples in the plane, a horizontal slice at the observed value, and below it the prior and the posterior, which has two modes.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed note-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Mohammad Al-Jarrah</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../talks/index.html"> 
+<span class="menu-text">Talks</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../notes/index.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV/Resume</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#sec-maps" id="toc-sec-maps" class="nav-link active" data-scroll-target="#sec-maps"><span class="header-section-number">1</span> Transport maps</a></li>
+  <li><a href="#sec-couplings" id="toc-sec-couplings" class="nav-link" data-scroll-target="#sec-couplings"><span class="header-section-number">2</span> Couplings</a></li>
+  <li><a href="#sec-dual" id="toc-sec-dual" class="nav-link" data-scroll-target="#sec-dual"><span class="header-section-number">3</span> The dual problem</a></li>
+  <li><a href="#sec-semidual" id="toc-sec-semidual" class="nav-link" data-scroll-target="#sec-semidual"><span class="header-section-number">4</span> One potential and one map</a></li>
+  <li><a href="#sec-joint" id="toc-sec-joint" class="nav-link" data-scroll-target="#sec-joint"><span class="header-section-number">5</span> From one target to joint distributions</a></li>
+  <li><a href="#sec-triangular" id="toc-sec-triangular" class="nav-link" data-scroll-target="#sec-triangular"><span class="header-section-number">6</span> The block-triangular structure</a></li>
+  <li><a href="#sec-conditional" id="toc-sec-conditional" class="nav-link" data-scroll-target="#sec-conditional"><span class="header-section-number">7</span> The conditional problem</a></li>
+  <li><a href="#sec-samples" id="toc-sec-samples" class="nav-link" data-scroll-target="#sec-samples"><span class="header-section-number">8</span> Learning the map from samples</a></li>
+  <li><a href="#sec-summary" id="toc-sec-summary" class="nav-link" data-scroll-target="#sec-summary"><span class="header-section-number">9</span> Summary</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">From the Monge problem to conditional distributions via <span class="note-together">block-triangular</span> transport</h1>
+</div>
+
+<div>
+  <div class="description">
+    How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.
+  </div>
+</div>
+
+<p class="note-meta"><a href="../index.html">Notes</a><span class="sep" aria-hidden="true">·</span> <span>Optimal transport</span><span class="sep" aria-hidden="true">·</span> <time>December 2026</time></p>
+</header>
+
+
+<details class="note-contents"><summary>Contents</summary><ol><li><a href="#sec-maps"><span class="header-section-number">1</span> Transport maps</a></li><li><a href="#sec-couplings"><span class="header-section-number">2</span> Couplings</a></li><li><a href="#sec-dual"><span class="header-section-number">3</span> The dual problem</a></li><li><a href="#sec-semidual"><span class="header-section-number">4</span> One potential and one map</a></li><li><a href="#sec-joint"><span class="header-section-number">5</span> From one target to joint
+distributions</a></li><li><a href="#sec-triangular"><span class="header-section-number">6</span> The block-triangular
+structure</a></li><li><a href="#sec-conditional"><span class="header-section-number">7</span> The conditional problem</a></li><li><a href="#sec-samples"><span class="header-section-number">8</span> Learning the map from
+samples</a></li><li><a href="#sec-summary"><span class="header-section-number">9</span> Summary</a></li><li class="is-plain"><a href="#references">References</a></li></ol></details>
+<p>Many problems in estimation and inference ask for the distribution of a hidden variable <span class="note-together"><span class="math inline">X</span></span> given an observation <span class="note-together"><span class="math inline">Y=y^*</span>,</span> namely the conditional distribution <span class="note-together"><span class="math inline">\mathbf{P}_{X\mid Y=y^*}</span>,</span> which is also called the <em>posterior</em>. In nonlinear filtering, for example, <span class="note-together"><span class="math inline">X</span></span> is the state of a dynamical system, and the posterior must be computed again each time a new measurement arrives. The goal of this note is to explain, step by step, how <em>optimal transport</em> (OT) provides a map that produces samples from the posterior for almost every observation, using only samples from the joint distribution of <span class="note-together"><span class="math inline">X</span></span> and <span class="note-together"><span class="math inline">Y</span>.</span></p>
+<p>To this end, we begin with the problem of moving one distribution to another (Sections <a href="#sec-maps" class="quarto-xref">1</a> to <a href="#sec-semidual" class="quarto-xref">4</a>). We then replace the two distributions by two joint distributions, the independent coupling and the joint distribution of <span class="note-together"><span class="math inline">X</span></span> and <span class="note-together"><span class="math inline">Y</span>,</span> while constraining the map to keep the observation fixed; such maps are called <em>block-triangular</em> (Sections <a href="#sec-joint" class="quarto-xref">5</a> to <a href="#sec-conditional" class="quarto-xref">7</a>). The resulting max-min problem is the one solved in <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>]</span>; in <a href="#sec-samples" class="quarto-xref">Section&nbsp;8</a>, we solve it on a small example with two neural networks.</p>
+<p>The derivations, the proofs, and a few remarks are closed; each one opens when its title is selected.</p>
+<p class="note-tools"><button type="button" class="note-open-all" hidden=""></button></p>
+<section id="sec-maps" class="level2" data-number="1">
+<h2 data-number="1" data-anchor-id="sec-maps"><span class="header-section-number">1</span> Transport maps</h2>
+<p>Let <span class="note-together"><span class="math inline">\mathbf{P}</span></span> and <span class="note-together"><span class="math inline">\mathbf{Q}</span></span> be two probability distributions on <span class="note-together"><span class="math inline">\mathbb{R}^n</span></span> with finite second moments, called the <em>source</em> and the <em>target</em>, and let <span class="note-together"><span class="math inline">Z\sim\mathbf{P}</span>.</span> A measurable map <span class="note-together"><span class="math inline">T:\mathbb{R}^n\to\mathbb{R}^n</span></span> sends each point <span class="note-together"><span class="math inline">z</span></span> to the point <span class="note-together"><span class="math inline">T(z)</span>;</span> as a result, it carries the distribution <span class="note-together"><span class="math inline">\mathbf{P}</span></span> to the distribution of <span class="note-together"><span class="math inline">T(Z)</span>,</span> which is called the <em>push-forward</em> of <span class="note-together"><span class="math inline">\mathbf{P}</span></span> under <span class="note-together"><span class="math inline">T</span></span> and is denoted by <span class="note-together"><span class="math inline">T_\#\mathbf{P}</span>.</span> The map <span class="note-together"><span class="math inline">T</span></span> is a <em>transport map</em> from <span class="note-together"><span class="math inline">\mathbf{P}</span></span> to <span class="note-together"><span class="math inline">\mathbf{Q}</span></span> when</p>
+<p><span id="eq-push"><span class="math display">
+T_\#\mathbf{P}=\mathbf{Q},
+\tag{1}</span></span></p>
+<p>that is, when <span class="note-together"><span class="math inline">T(Z)\sim\mathbf{Q}</span>.</span> Such a map is useful for sampling: each sample of <span class="note-together"><span class="math inline">\mathbf{P}</span></span> gives a sample of <span class="note-together"><span class="math inline">\mathbf{Q}</span></span> through one evaluation of <span class="note-together"><span class="math inline">T</span>.</span></p>
+<p>In general, many maps satisfy (<a href="#eq-push" class="quarto-xref">1</a>), as <a href="#fig-maps" class="quarto-xref">Figure&nbsp;1</a> illustrates. To select one of them, the <em>Monge problem</em> asks for the transport map with the smallest average cost, where the cost of moving a point <span class="note-together"><span class="math inline">z</span></span> to a point <span class="note-together"><span class="math inline">z'</span></span> is <span class="note-together"><span class="math inline">c(z,z')=\tfrac12\left\|z-z'\right\|^2</span>:</span></p>
+<p><span id="eq-monge"><span class="math display">
+\inf_{T}\Big\{\mathbb{E}\big[\tfrac12\left\|T(Z)-Z\right\|^2\big]\;:\;T_\#\mathbf{P}=\nobreak\mathbf{Q}\Big\}.
+\tag{2}</span></span></p>
+<p>A solution of (<a href="#eq-monge" class="quarto-xref">2</a>), when it exists, is called an <em>optimal transport map</em>. Monge himself considered the distance <span class="note-together"><span class="math inline">\left\|z-z'\right\|</span></span> as the cost; we use the quadratic cost, because it gives the optimal map the structure described in <a href="#thm-brenier" class="quarto-xref">Theorem&nbsp;1</a>.</p>
+<div id="fig-maps" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-maps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="nf" data-figure="maps" data-alt="A cloud of particles moves from the source distribution P, a round cloud on the left, to the target distribution Q on the right, which consists of two interleaved crescents, a ring, or two blobs. Each particle keeps the color of its starting height."><noscript><img src="maps.svg" alt="A cloud of particles moves from the source distribution P, a round cloud on the left, to the target distribution Q on the right, which consists of two interleaved crescents, a ring, or two blobs. Each particle keeps the color of its starting height." loading="lazy" class="figure-img"></noscript></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-maps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<strong>Figure&nbsp;1.</strong> Particles move along straight lines, <span class="note-together"><span class="math inline">z(t)=(1-t)\,z+t\,T(z)</span>,</span> from the source to the target. Both maps carry the same particles to the same target points, and only the pairing differs. The color of a particle marks its height at the start: under the arbitrary map the colors mix, whereas under the optimal map they largely keep their order from bottom to top. Moreover, under the optimal map, no two particles are ever at the same place at the same time.
+</figcaption>
+</figure>
+</div>
+<p>The problem (<a href="#eq-monge" class="quarto-xref">2</a>) is difficult to solve directly: the constraint (<a href="#eq-push" class="quarto-xref">1</a>) is nonlinear in <span class="note-together"><span class="math inline">T</span>,</span> and the set of transport maps is in general not convex and may even be empty.</p>
+<details class="note-more"><summary>An example without a transport map</summary>
+<div class="note-more-body">
+<p>Let <span class="note-together"><span class="math inline">\mathbf{P}=\delta_0</span></span> be a unit mass at zero, and let <span class="note-together"><span class="math inline">\mathbf{Q}=\tfrac12\delta_{-1}+\tfrac12\delta_{1}</span>.</span> For every map <span class="note-together"><span class="math inline">T</span>,</span> the push-forward <span class="note-together"><span class="math inline">T_\#\mathbf{P}=\delta_{T(0)}</span></span> is again one unit mass, which is never equal to <span class="note-together"><span class="math inline">\mathbf{Q}</span>.</span> In other words, a map can merge mass, but it cannot split it.</p>
+<p>To see that the set of transport maps is in general not convex, let <span class="note-together"><span class="math inline">\mathbf{P}=\mathbf{Q}=N(0,1)</span>.</span> The maps <span class="note-together"><span class="math inline">T_1(z)=z</span></span> and <span class="note-together"><span class="math inline">T_2(z)=-z</span></span> both satisfy (<a href="#eq-push" class="quarto-xref">1</a>), whereas their average, the zero map, carries <span class="note-together"><span class="math inline">\mathbf{P}</span></span> to <span class="note-together"><span class="math inline">\delta_0</span>.</span></p>
+</div>
+</details>
+<details class="note-more"><summary>Why two particles never meet under the optimal map</summary>
+<div class="note-more-body">
+<p>Consider finitely many particles and as many distinct target points, as in <a href="#fig-maps" class="quarto-xref">Figure&nbsp;1</a>, and let <span class="note-together"><span class="math inline">T</span></span> be the pairing with the smallest total cost. For two particles that start at <span class="note-together"><span class="math inline">z_1\neq z_2</span>,</span> exchanging their targets cannot lower the cost, so that</p>
+<p><span class="math display">
+\left\|T(z_1)-z_1\right\|^2+\left\|T(z_2)-z_2\right\|^2\le\left\|T(z_2)-z_1\right\|^2+\left\|T(z_1)-z_2\right\|^2 .
+</span></p>
+<p>Expanding the squares and canceling the terms that appear on both sides yields</p>
+<p><span class="math display">
+{\langle z_1-z_2,\,T(z_1)-T(z_2)\rangle}\ge0 .
+</span></p>
+<p>Let <span class="note-together"><span class="math inline">a=z_1-z_2</span></span> and <span class="note-together"><span class="math inline">b=T(z_1)-T(z_2)</span>,</span> so that this inequality reads <span class="note-together"><span class="math inline">\langle a,b\rangle\ge0</span>.</span> At time <span class="note-together"><span class="math inline">t</span>,</span> the two particles are at <span class="math inline">z_i(t)={(1-t)\,z_i}+t\,T(z_i)</span> for <span class="note-together"><span class="math inline">i=1,2</span>,</span> and their difference is <span class="math inline">d(t)=z_1(t)-z_2(t)={(1-t)\,a}+t\,b</span>. Therefore,</p>
+<p><span class="math display">
+\left\|d(t)\right\|^2={(1-t)^2\left\|a\right\|^2}+{2t(1-t)\,\langle a,b\rangle}+{t^2\left\|b\right\|^2}\ge{(1-t)^2\left\|a\right\|^2},
+</span></p>
+<p>which is positive for every <span class="note-together"><span class="math inline">t&lt;1</span>;</span> at <span class="note-together"><span class="math inline">t=1</span>,</span> the two particles are at different target points. As a result, two particles are never at the same place at the same time, although their paths, as lines in the plane, may cross at different times.</p>
+</div>
+</details>
+</section>
+<section id="sec-couplings" class="level2" data-number="2">
+<h2 data-number="2" data-anchor-id="sec-couplings"><span class="header-section-number">2</span> Couplings</h2>
+<p>The goal of this section is to replace (<a href="#eq-monge" class="quarto-xref">2</a>) by a problem that always has a solution. To this end, following Kantorovich, we describe the transport of mass by a <em>coupling</em> of <span class="note-together"><span class="math inline">\mathbf{P}</span></span> and <span class="note-together"><span class="math inline">\mathbf{Q}</span>,</span> namely a joint distribution <span class="note-together"><span class="math inline">\gamma</span></span> of a pair <span class="note-together"><span class="math inline">(Z,Z')</span></span> with <span class="note-together"><span class="math inline">Z\sim\mathbf{P}</span></span> and <span class="note-together"><span class="math inline">Z'\sim\mathbf{Q}</span>.</span> Whereas a map sends each point <span class="note-together"><span class="math inline">z</span></span> to a single destination, a coupling may split the mass at <span class="note-together"><span class="math inline">z</span></span> among several destinations <span class="note-together"><span class="math inline">z'</span>.</span> Let <span class="note-together"><span class="math inline">\Pi(\mathbf{P},\mathbf{Q})</span></span> denote the set of all couplings. The <em>Kantorovich problem</em> asks for the coupling with the smallest average cost:</p>
+<p><span id="eq-kantorovich"><span class="math display">
+\min_{\gamma\in\Pi(\mathbf{P},\mathbf{Q})}\;\mathbb{E}_{(Z,Z')\sim\gamma}\big[\tfrac12\left\|Z-Z'\right\|^2\big].
+\tag{3}</span></span></p>
+<p>The set <span class="note-together"><span class="math inline">\Pi(\mathbf{P},\mathbf{Q})</span></span> is never empty, because it contains the <em>independent coupling</em> <span class="note-together"><span class="math inline">\mathbf{P}\otimes\mathbf{Q}</span>,</span> under which <span class="note-together"><span class="math inline">Z</span></span> and <span class="note-together"><span class="math inline">Z'</span></span> are independent. Moreover, this set is convex and the objective is linear in <span class="note-together"><span class="math inline">\gamma</span>,</span> so that (<a href="#eq-kantorovich" class="quarto-xref">3</a>) is a linear program over probability distributions. Each transport map <span class="note-together"><span class="math inline">T</span></span> gives a coupling, the distribution of the pair <span class="note-together"><span class="math inline">(Z,T(Z))</span>,</span> whose cost in (<a href="#eq-kantorovich" class="quarto-xref">3</a>) is equal to the cost of <span class="note-together"><span class="math inline">T</span></span> in (<a href="#eq-monge" class="quarto-xref">2</a>); therefore, the value of (<a href="#eq-kantorovich" class="quarto-xref">3</a>) is never larger than the value of (<a href="#eq-monge" class="quarto-xref">2</a>). The minimum is attained <span class="citation" data-cites="villani2009">[<a href="#ref-villani2009" role="doc-biblioref">2</a>, Theorem 4.1]</span>, and it defines the <em><span class="note-together">2-Wasserstein</span> distance</em> <span class="note-together"><span class="math inline">W_2</span></span> between the two distributions: the value of (<a href="#eq-kantorovich" class="quarto-xref">3</a>) is <span class="note-together"><span class="math inline">\tfrac12W_2^2(\mathbf{P},\mathbf{Q})</span>.</span></p>
+<div id="fig-couplings" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-couplings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="nf" data-figure="couplings" data-alt="Pairs of points z and z-prime in the plane, with the density of P above and the density of Q, which has two modes, on the side. The pairs gather around an increasing curve, the graph of the optimal map."><noscript><img src="couplings.svg" alt="Pairs of points z and z-prime in the plane, with the density of P above and the density of Q, which has two modes, on the side. The pairs gather around an increasing curve, the graph of the optimal map." loading="lazy" class="figure-img"></noscript></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-couplings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<strong>Figure&nbsp;2.</strong> Couplings of two distributions on the real line. Each point is a pair <span class="note-together"><span class="math inline">(z,z')</span>,</span> and every coupling shown has the same marginal distributions, <span class="note-together"><span class="math inline">\mathbf{P}</span></span> and <span class="note-together"><span class="math inline">\mathbf{Q}</span>.</span> As the coupling changes from the independent one to the optimal one, the pairs gather on the graph of the optimal map, and the average cost decreases.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-dual" class="level2" data-number="3">
+<h2 data-number="3" data-anchor-id="sec-dual"><span class="header-section-number">3</span> The dual problem</h2>
+<p>The goal of this section is to bound the value of (<a href="#eq-kantorovich" class="quarto-xref">3</a>) from below. To this end, let <span class="note-together"><span class="math inline">f</span></span> and <span class="note-together"><span class="math inline">g</span></span> be two bounded continuous functions, called <em>potentials</em>, that satisfy</p>
+<p><span id="eq-feasible"><span class="math display">
+g(z)+f(z')\le\tfrac12\left\|z-z'\right\|^2\quad\allowbreak{\text{for all }z,z'\in\mathbb{R}^n}.
+\tag{4}</span></span></p>
+<p>Taking the expectation of both sides under a coupling <span class="note-together"><span class="math inline">\gamma</span>,</span> and using the fact that <span class="note-together"><span class="math inline">Z\sim\mathbf{P}</span></span> and <span class="note-together"><span class="math inline">Z'\sim\mathbf{Q}</span>,</span> we obtain</p>
+<p><span class="math display">
+\mathbb{E}[g(Z)]+\mathbb{E}[f(Z')]\le\mathbb{E}_{(Z,Z')\sim\gamma}\big[\tfrac12\left\|Z-Z'\right\|^2\big].
+</span></p>
+<p>The left-hand side does not depend on <span class="note-together"><span class="math inline">\gamma</span>.</span> Therefore, each pair of potentials that satisfies (<a href="#eq-feasible" class="quarto-xref">4</a>) gives a lower bound on the value of (<a href="#eq-kantorovich" class="quarto-xref">3</a>), and the <em>dual problem</em> asks for the best of these bounds,</p>
+<p><span id="eq-dual"><span class="math display">
+\sup_{f,\,g}\Big\{\mathbb{E}[g(Z)]+\mathbb{E}[f(Z')]\Big\},
+\tag{5}</span></span></p>
+<p>where the supremum is over all pairs of potentials that satisfy (<a href="#eq-feasible" class="quarto-xref">4</a>). There is no gap between the two problems: the values of (<a href="#eq-kantorovich" class="quarto-xref">3</a>) and (<a href="#eq-dual" class="quarto-xref">5</a>) are equal <span class="citation" data-cites="villani2009">[<a href="#ref-villani2009" role="doc-biblioref">2</a>, Theorem 5.10]</span>.</p>
+<details class="note-more"><summary>Derivation of the dual problem</summary>
+<div class="note-more-body">
+<p>Recall that <span class="note-together"><span class="math inline">c(z,z')=\tfrac12\left\|z-z'\right\|^2</span>.</span> The dual problem is obtained by replacing the two marginal constraints on <span class="note-together"><span class="math inline">\gamma</span></span> with two Lagrange multipliers, <span class="note-together"><span class="math inline">g</span></span> and <span class="note-together"><span class="math inline">f</span>.</span></p>
+<p><strong>Step 1:</strong> Let <span class="note-together"><span class="math inline">\gamma</span></span> be a finite nonnegative measure on the pairs <span class="note-together"><span class="math inline">(z,z')</span>,</span> which is not required to be a coupling, and consider</p>
+<p><span class="math display">
+\sup_{f,\,g}\Big\{\mathbb{E}[g(Z)]+\mathbb{E}[f(Z')]-{\int\big(g(z)+f(z')\big)\,d\gamma(z,z')}\Big\}
+</span></p>
+<p>over all bounded continuous <span class="note-together"><span class="math inline">f</span></span> and <span class="note-together"><span class="math inline">g</span>.</span> If <span class="note-together"><span class="math inline">\gamma\in\Pi(\mathbf{P},\mathbf{Q})</span>,</span> the expression in braces vanishes for every <span class="note-together"><span class="math inline">f</span></span> and <span class="note-together"><span class="math inline">g</span>,</span> and the supremum is zero. Otherwise, at least one of the marginals of <span class="note-together"><span class="math inline">\gamma</span></span> differs from the required one, and the expression is positive for some <span class="note-together"><span class="math inline">f</span></span> and <span class="note-together"><span class="math inline">g</span>;</span> replacing them by <span class="note-together"><span class="math inline">kf</span></span> and <span class="note-together"><span class="math inline">kg</span></span> with <span class="note-together"><span class="math inline">k\to\infty</span></span> shows that the supremum is <span class="note-together"><span class="math inline">+\infty</span>.</span> As a result, adding this supremum to the objective enforces the constraint, and the value of (<a href="#eq-kantorovich" class="quarto-xref">3</a>) is equal to</p>
+<p><span class="math display">
+\inf_{\gamma\ge0}\;\sup_{f,\,g}\Big\{\int c\,d\gamma+\mathbb{E}[g(Z)]+\mathbb{E}[f(Z')]-{\int\big(g(z)+f(z')\big)\,d\gamma(z,z')}\Big\}.
+</span></p>
+<p><strong>Step 2:</strong> Exchanging the infimum and the supremum gives</p>
+<p><span class="math display">
+\sup_{f,\,g}\Big\{\mathbb{E}[g(Z)]+\mathbb{E}[f(Z')]+\inf_{\gamma\ge0}{\int\big(c(z,z')-g(z)-f(z')\big)\,d\gamma(z,z')}\Big\}.
+</span></p>
+<p>In general, such an exchange can only decrease the value; that it leaves the value unchanged in this problem is the content of the duality theorem <span class="citation" data-cites="villani2009">[<a href="#ref-villani2009" role="doc-biblioref">2</a>, Theorem 5.10]</span>.</p>
+<p><strong>Step 3:</strong> It remains to compute the inner infimum. If (<a href="#eq-feasible" class="quarto-xref">4</a>) holds, the integrand is nonnegative, and the infimum is zero, attained at <span class="note-together"><span class="math inline">\gamma=0</span>.</span> If (<a href="#eq-feasible" class="quarto-xref">4</a>) fails at a pair <span class="note-together"><span class="math inline">(z_0,z_0')</span>,</span> the integrand is negative there, and the choice <span class="note-together"><span class="math inline">\gamma=k\,\delta_{(z_0,z_0')}</span></span> with <span class="note-together"><span class="math inline">k\to\infty</span></span> shows that the infimum is <span class="note-together"><span class="math inline">-\infty</span>.</span> Therefore, only the potentials that satisfy (<a href="#eq-feasible" class="quarto-xref">4</a>) contribute to the supremum, and we arrive at (<a href="#eq-dual" class="quarto-xref">5</a>).</p>
+</div>
+</details>
+</section>
+<section id="sec-semidual" class="level2" data-number="4">
+<h2 data-number="4" data-anchor-id="sec-semidual"><span class="header-section-number">4</span> One potential and one map</h2>
+<p>The dual problem (<a href="#eq-dual" class="quarto-xref">5</a>) has two unknown functions and one constraint for each pair of points. In this section, we remove one of the functions together with the constraint, and we bring the transport map back. For a given <span class="note-together"><span class="math inline">f</span>,</span> the largest function <span class="note-together"><span class="math inline">g</span></span> that satisfies (<a href="#eq-feasible" class="quarto-xref">4</a>) is the <span class="note-together"><em>c-transform</em></span> of <span class="note-together"><span class="math inline">f</span>,</span></p>
+<p><span id="eq-ctransform"><span class="math display">
+f^c(z)=\inf_{z'\in\mathbb{R}^n}\Big\{\tfrac12\left\|z-z'\right\|^2-f(z')\Big\}.
+\tag{6}</span></span></p>
+<p>If <span class="note-together"><span class="math inline">f</span></span> is bounded and continuous, so is <span class="note-together"><span class="math inline">f^c</span>;</span> hence replacing <span class="note-together"><span class="math inline">g</span></span> by <span class="note-together"><span class="math inline">f^c</span></span> respects the constraint, and it can only increase the objective of (<a href="#eq-dual" class="quarto-xref">5</a>). Therefore, the dual problem has the same value as the <em>semi-dual problem</em>, in which <span class="note-together"><span class="math inline">f</span></span> is an arbitrary bounded continuous function:</p>
+<p><span id="eq-semidual"><span class="math display">
+\sup_{f}\Big\{\mathbb{E}[f(Z')]+\mathbb{E}[f^c(Z)]\Big\}.
+\tag{7}</span></span></p>
+<details class="note-more"><summary>Why the <span class="note-together">c-transform</span> is again bounded
+and continuous</summary>
+<div class="note-more-body">
+<p>Let <span class="note-together"><span class="math inline">f</span></span> be bounded and continuous. Since the cost is nonnegative, <span class="note-together"><span class="math inline">f^c\ge-\sup f</span>;</span> moreover, choosing <span class="note-together"><span class="math inline">z'=z</span></span> in (<a href="#eq-ctransform" class="quarto-xref">6</a>) gives <span class="note-together"><span class="math inline">f^c\le-f</span>.</span> Therefore, <span class="note-together"><span class="math inline">f^c</span></span> is bounded. Expanding the square in (<a href="#eq-ctransform" class="quarto-xref">6</a>) gives</p>
+<p><span class="math display">
+\tfrac12\left\|z\right\|^2-f^c(z)=\sup_{z'\in\mathbb{R}^n}\Big\{\langle z,z'\rangle-{\big(\tfrac12\left\|z'\right\|^2-f(z')\big)}\Big\},
+</span></p>
+<p>which is a supremum of affine functions of <span class="note-together"><span class="math inline">z</span>;</span> hence the left-hand side is convex. Since it is also finite at every point of <span class="note-together"><span class="math inline">\mathbb{R}^n</span>,</span> it is continuous <span class="citation" data-cites="rockafellar1970">[<a href="#ref-rockafellar1970" role="doc-biblioref">3</a>, Corollary 10.1.1]</span>, and therefore <span class="note-together"><span class="math inline">f^c</span></span> is continuous.</p>
+</div>
+</details>
+<p>For each point <span class="note-together"><span class="math inline">z</span>,</span> the infimum in (<a href="#eq-ctransform" class="quarto-xref">6</a>) selects a point <span class="note-together"><span class="math inline">z'</span>.</span> Denoting this point by <span class="note-together"><span class="math inline">T(z)</span></span> and optimizing over the map <span class="note-together"><span class="math inline">T</span></span> instead, we arrive at the max-min problem</p>
+<p><span id="eq-maxmin"><span class="math display">
+\sup_{f}\,\inf_{T}\Big\{\mathbb{E}[f(Z')]-\mathbb{E}[f(T(Z))]+\mathbb{E}\big[\tfrac12\left\|T(Z)-Z\right\|^2\big]\Big\}.
+\tag{8}</span></span></p>
+<p>Here, the infimum is over all measurable maps; in particular, <span class="note-together"><span class="math inline">T</span></span> is not required to satisfy (<a href="#eq-push" class="quarto-xref">1</a>). This constraint is enforced by the potential, which plays the role of a Lagrange multiplier for the Monge problem: the first two terms compare the target <span class="note-together"><span class="math inline">\mathbf{Q}</span></span> with the distribution of <span class="note-together"><span class="math inline">T(Z)</span>,</span> and they cancel for every <span class="note-together"><span class="math inline">f</span></span> if and only if <span class="note-together"><span class="math inline">T_\#\mathbf{P}=\mathbf{Q}</span>,</span> whereas the last term is the transport cost. By construction, the value of (<a href="#eq-maxmin" class="quarto-xref">8</a>) is the value of the Kantorovich problem; <a href="#thm-brenier" class="quarto-xref">Theorem&nbsp;1</a> below gives a condition under which it is also the value of the Monge problem.</p>
+<details class="note-more"><summary>Why a map can replace the infimum</summary>
+<div class="note-more-body">
+<p>Let <span class="note-together"><span class="math inline">f</span></span> be bounded and continuous. By the definition of the infimum, every measurable map <span class="note-together"><span class="math inline">T</span></span> satisfies</p>
+<p><span class="math display">
+f^c(Z)\le{\tfrac12\left\|T(Z)-Z\right\|^2-f(T(Z))},
+</span></p>
+<p>and taking the expectation shows that <span class="note-together"><span class="math inline">\mathbb{E}[f^c(Z)]</span></span> is a lower bound for every map. Conversely, let <span class="note-together"><span class="math inline">\varepsilon&gt;0</span>,</span> and let <span class="note-together"><span class="math inline">z_1',z_2',\dots</span></span> be a sequence that is dense in <span class="note-together"><span class="math inline">\mathbb{R}^n</span>.</span> For each <span class="note-together"><span class="math inline">z</span>,</span> let <span class="note-together"><span class="math inline">T_\varepsilon(z)</span></span> be the first point <span class="note-together"><span class="math inline">z'</span></span> of this sequence such that</p>
+<p><span class="math display">
+\tfrac12\left\|z-z'\right\|^2-f(z')\le f^c(z)+\varepsilon,
+</span></p>
+<p>which exists because <span class="note-together"><span class="math inline">f</span></span> is continuous. The map <span class="note-together"><span class="math inline">T_\varepsilon</span></span> is measurable, because it takes countably many values, each of them on a measurable set, and it satisfies <span class="math inline">{\mathbb{E}\big[\tfrac12\left\|T_\varepsilon(Z)-Z\right\|^2-f(T_\varepsilon(Z))\big]}\le{\mathbb{E}[f^c(Z)]+\varepsilon}</span>. Since <span class="note-together"><span class="math inline">\varepsilon</span></span> is arbitrary,</p>
+<p><span class="math display">
+\mathbb{E}[f^c(Z)]=\inf_T{\mathbb{E}\big[\tfrac12\left\|T(Z)-Z\right\|^2-f(T(Z))\big]},
+</span></p>
+<p>and substituting this identity in (<a href="#eq-semidual" class="quarto-xref">7</a>) gives (<a href="#eq-maxmin" class="quarto-xref">8</a>).</p>
+<p>The infimum in (<a href="#eq-ctransform" class="quarto-xref">6</a>) is attained, because the function <span class="math inline">z'\mapsto\tfrac12\left\|z-z'\right\|^2-f(z')</span> is continuous and tends to infinity as <span class="note-together"><span class="math inline">\left\|z'\right\|\to\infty</span>.</span> When the minimizer is unique for <span class="note-together"><span class="math inline">\mathbf{P}</span>-almost</span> every <span class="note-together"><span class="math inline">z</span>,</span> we denote it by <span class="note-together"><span class="math inline">T_f(z)</span>.</span> It is the limit of <span class="note-together"><span class="math inline">T_\varepsilon(z)</span></span> as <span class="note-together"><span class="math inline">\varepsilon\to0</span></span> and therefore measurable, and the map <span class="note-together"><span class="math inline">T_f</span></span> attains the infimum over the maps.</p>
+</div>
+</details>
+<details class="note-more"><summary>How the potential enforces the constraint</summary>
+<div class="note-more-body">
+<p>Let <span class="note-together"><span class="math inline">f</span></span> and <span class="note-together"><span class="math inline">h</span></span> be bounded and continuous, and suppose that the minimizer <span class="note-together"><span class="math inline">T_f(z)</span></span> in (<a href="#eq-ctransform" class="quarto-xref">6</a>) is unique for <span class="note-together"><span class="math inline">\mathbf{P}</span>-almost</span> every <span class="note-together"><span class="math inline">z</span>.</span> We compute the change in the objective of (<a href="#eq-semidual" class="quarto-xref">7</a>) when <span class="note-together"><span class="math inline">f</span></span> is replaced by <span class="note-together"><span class="math inline">f+\varepsilon h</span></span> with a small <span class="note-together"><span class="math inline">\varepsilon&gt;0</span>.</span> The point <span class="note-together"><span class="math inline">T_f(z)</span></span> is a candidate in the infimum that defines <span class="note-together"><span class="math inline">(f+\varepsilon h)^c(z)</span>,</span> and a minimizer <span class="note-together"><span class="math inline">z_\varepsilon</span></span> of that infimum is a candidate in the infimum that defines <span class="note-together"><span class="math inline">f^c(z)</span>.</span> Therefore,</p>
+<p><span class="math display">
+-h(z_\varepsilon)\;\le\;\frac{(f+\varepsilon h)^c(z)-f^c(z)}{\varepsilon}\;\le\;-h(T_f(z)).
+</span></p>
+<p>As <span class="note-together"><span class="math inline">\varepsilon\to0</span>,</span> the points <span class="note-together"><span class="math inline">z_\varepsilon</span></span> stay in a bounded set and converge to the unique minimizer <span class="note-together"><span class="math inline">T_f(z)</span>,</span> so that both bounds tend to <span class="note-together"><span class="math inline">-h(T_f(z))</span>.</span> Moreover, the ratio is bounded by <span class="note-together"><span class="math inline">\sup|h|</span>;</span> therefore, the dominated convergence theorem applies, and the derivative of the objective in the direction <span class="note-together"><span class="math inline">h</span></span> is</p>
+<p><span class="math display">
+\mathbb{E}[h(Z')]-\mathbb{E}[h(T_f(Z))].
+</span></p>
+<p>This derivative is zero for every <span class="note-together"><span class="math inline">h</span></span> if and only if <span class="note-together"><span class="math inline">T_f(Z)\sim\mathbf{Q}</span>.</span> Since the objective of (<a href="#eq-semidual" class="quarto-xref">7</a>) is concave in <span class="note-together"><span class="math inline">f</span>,</span> we conclude that <span class="note-together"><span class="math inline">f</span></span> attains the supremum exactly when <span class="note-together"><span class="math inline">T_f</span></span> is a transport map from <span class="note-together"><span class="math inline">\mathbf{P}</span></span> to <span class="note-together"><span class="math inline">\mathbf{Q}</span>.</span> In this case, the two terms that contain <span class="note-together"><span class="math inline">f</span></span> cancel in the objective of (<a href="#eq-maxmin" class="quarto-xref">8</a>), so that the cost of <span class="note-together"><span class="math inline">T_f</span></span> is equal to the value of (<a href="#eq-kantorovich" class="quarto-xref">3</a>), and <span class="note-together"><span class="math inline">T_f</span></span> is an optimal transport map.</p>
+<p>A potential that attains the supremum may not exist among the bounded functions. Indeed, comparing <span class="note-together"><span class="math inline">z'=T_f(z)</span></span> with <span class="note-together"><span class="math inline">z'=z</span></span> in (<a href="#eq-ctransform" class="quarto-xref">6</a>) gives <span class="math inline">{\tfrac12\left\|T_f(z)-z\right\|^2}\le{f(T_f(z))-f(z)}\le{2\sup|f|}</span>, so that <span class="note-together"><span class="math inline">T_f</span></span> moves every point by at most <span class="note-together"><span class="math inline">2\sqrt{\sup|f|}</span>;</span> the optimal map from <span class="note-together"><span class="math inline">N(0,1)</span></span> to <span class="note-together"><span class="math inline">N(0,4)</span>,</span> in contrast, is <span class="note-together"><span class="math inline">z\mapsto2z</span>.</span> For this reason, <a href="#thm-brenier" class="quarto-xref">Theorem&nbsp;1</a> allows a potential that is not bounded.</p>
+</div>
+</details>
+<p>The objective of (<a href="#eq-maxmin" class="quarto-xref">8</a>) has a property that is essential for computations: it contains only expectations under <span class="note-together"><span class="math inline">\mathbf{P}</span></span> and <span class="note-together"><span class="math inline">\mathbf{Q}</span>,</span> which can be approximated by averages over samples. This property is the basis of the methods in <span class="citation" data-cites="makkuva2020">[<a href="#ref-makkuva2020" role="doc-biblioref">4</a>]</span> and <span class="citation" data-cites="rout2022">[<a href="#ref-rout2022" role="doc-biblioref">5</a>]</span>, in which neural networks are trained to solve problems of this form.</p>
+<p>The following theorem describes the solution.</p>
+<div id="thm-brenier" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 1 (Brenier)</strong></span> Suppose that <span class="note-together"><span class="math inline">\mathbf{P}</span></span> has a density. Then, the Monge problem (<a href="#eq-monge" class="quarto-xref">2</a>) has a solution <span class="note-together"><span class="math inline">\overline T</span>,</span> which is unique <span class="note-together"><span class="math inline">\mathbf{P}</span>-almost</span> everywhere; the distribution of <span class="note-together"><span class="math inline">(Z,\overline T(Z))</span></span> is the only solution of (<a href="#eq-kantorovich" class="quarto-xref">3</a>); and the problems (<a href="#eq-monge" class="quarto-xref">2</a>), (<a href="#eq-kantorovich" class="quarto-xref">3</a>), (<a href="#eq-dual" class="quarto-xref">5</a>), (<a href="#eq-semidual" class="quarto-xref">7</a>), and (<a href="#eq-maxmin" class="quarto-xref">8</a>) all have the value <span class="note-together"><span class="math inline">\tfrac12W_2^2(\mathbf{P},\mathbf{Q})</span>.</span> Moreover, there is an <em>optimal potential</em>, namely a function <span class="note-together"><span class="math inline">\overline f:\mathbb{R}^n\to[-\infty,\infty)</span></span> that is integrable under <span class="note-together"><span class="math inline">\mathbf{Q}</span></span> and satisfies</p>
+<p><span class="math display">
+\mathbb{E}[\overline f(Z')]+\mathbb{E}[\overline f^{\,c}(Z)]=\tfrac12W_2^2(\mathbf{P},\mathbf{Q}),
+</span></p>
+<p>and the optimal map is</p>
+<p><span class="math display">
+\overline T(z)={z-\nabla\overline f^{\,c}(z)}={\nabla\Big(\tfrac12\left\|z\right\|^2-\overline f^{\,c}(z)\Big)}
+</span></p>
+<p>for <span class="note-together"><span class="math inline">\mathbf{P}</span>-almost</span> every <span class="note-together"><span class="math inline">z</span>,</span> where the function <span class="note-together"><span class="math inline">\tfrac12\left\|\cdot\right\|^2-\overline f^{\,c}</span></span> is convex.</p>
+</div>
+<p>This theorem goes back to Brenier <span class="citation" data-cites="brenier1991">[<a href="#ref-brenier1991" role="doc-biblioref">6</a>]</span>, who considered a source with a density on a bounded domain; the case of finite second moments is treated in <span class="citation" data-cites="villani2009">[<a href="#ref-villani2009" role="doc-biblioref">2, Chapter 9</a>]</span>. An optimal potential is in general neither bounded nor continuous; for this reason, bounded continuous potentials may only approach the supremum in (<a href="#eq-semidual" class="quarto-xref">7</a>), without attaining it. The gradient of a convex function is the counterpart in <span class="note-together"><span class="math inline">\mathbb{R}^n</span></span> of a nondecreasing function; on the real line, <span class="note-together"><span class="math inline">\overline T</span></span> is the nondecreasing map that sends each quantile of <span class="note-together"><span class="math inline">\mathbf{P}</span></span> to the same quantile of <span class="note-together"><span class="math inline">\mathbf{Q}</span>.</span></p>
+<details class="note-more"><summary>How the potential determines the map</summary>
+<div class="note-more-body">
+<p>For an optimal potential <span class="note-together"><span class="math inline">\overline f</span>,</span> the difference between the two sides of (<a href="#eq-feasible" class="quarto-xref">4</a>), namely the <em>slack</em> <span class="note-together"><span class="math inline">\tfrac12\left\|z-z'\right\|^2-\overline f^{\,c}(z)-\overline f(z')</span>,</span> is nonnegative for every <span class="note-together"><span class="math inline">z'</span>,</span> and, for <span class="note-together"><span class="math inline">\mathbf{P}</span>-almost</span> every <span class="note-together"><span class="math inline">z</span>,</span> it is zero at <span class="note-together"><span class="math inline">z'=\overline T(z)</span>.</span> The figure shows this slack for the two distributions of <a href="#fig-couplings" class="quarto-xref">Figure&nbsp;2</a>: as the point <span class="note-together"><span class="math inline">z</span></span> moves, the point at which the slack touches zero follows the graph of the optimal map.</p>
+<div class="nf" data-figure="potential" data-alt="Left: the increasing graph of the optimal map, with one point z and its image marked. Right: for this z, the slack as a function of z-prime, which is zero exactly at the image of z."><noscript><img src="potential.svg" alt="Left: the increasing graph of the optimal map, with one point z and its image marked. Right: for this z, the slack as a function of z-prime, which is zero exactly at the image of z." loading="lazy"></noscript></div>
+<div class="note-caption">
+<p>Left: the graph of the optimal map. Right: the slack as a function of <span class="note-together"><span class="math inline">z'</span>,</span> on the same vertical axis.</p>
+</div>
+</div>
+</details>
+<details class="note-more"><summary>Proof of Theorem 1</summary>
+<div class="note-more-body">
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Recall that <span class="note-together"><span class="math inline">c(z,z')=\tfrac12\left\|z-z'\right\|^2</span>.</span> Since <span class="math inline">c(z,z')\le\left\|z\right\|^2+\left\|z'\right\|^2</span> and both distributions have finite second moments, the duality theorem <span class="citation" data-cites="villani2009">[<a href="#ref-villani2009" role="doc-biblioref">2</a>, Theorem 5.10]</span> provides an optimal coupling <span class="note-together"><span class="math inline">\overline\gamma</span></span> in (<a href="#eq-kantorovich" class="quarto-xref">3</a>) and a function <span class="note-together"><span class="math inline">\overline f:\mathbb{R}^n\to[-\infty,\infty)</span>,</span> integrable under <span class="note-together"><span class="math inline">\mathbf{Q}</span>,</span> such that <span class="note-together"><span class="math inline">\overline f^{\,c}</span></span> is integrable under <span class="note-together"><span class="math inline">\mathbf{P}</span></span> and</p>
+<p><span class="math display">
+\mathbb{E}[\overline f^{\,c}(Z)]+\mathbb{E}[\overline f(Z')]=\mathbb{E}_{(Z,Z')\sim\overline\gamma}\big[c(Z,Z')\big]=\tfrac12W_2^2(\mathbf{P},\mathbf{Q}).
+</span></p>
+<p>The values of (<a href="#eq-kantorovich" class="quarto-xref">3</a>), (<a href="#eq-dual" class="quarto-xref">5</a>), (<a href="#eq-semidual" class="quarto-xref">7</a>), and (<a href="#eq-maxmin" class="quarto-xref">8</a>) are equal, as shown above; it remains to consider the Monge problem.</p>
+<p><strong>Step 1 (zero slack):</strong> Let <span class="note-together"><span class="math inline">(Z,Z')\sim\overline\gamma</span>.</span> The random variable <span class="math inline">c(Z,Z')-\overline f^{\,c}(Z)-\overline f(Z')</span> is nonnegative by (<a href="#eq-ctransform" class="quarto-xref">6</a>), and its expectation is zero by the identity above. Therefore, it is zero almost surely.</p>
+<p><strong>Step 2 (a convex function):</strong> Let <span class="note-together"><span class="math inline">\varphi(z)=\tfrac12\left\|z\right\|^2-\overline f^{\,c}(z)</span>.</span> Expanding the square in (<a href="#eq-ctransform" class="quarto-xref">6</a>) gives</p>
+<p><span class="math display">
+\varphi(z)=\sup_{z'}\Big\{\langle z,z'\rangle-{\big(\tfrac12\left\|z'\right\|^2-\overline f(z')\big)}\Big\},
+</span></p>
+<p>which is a supremum of affine functions of <span class="note-together"><span class="math inline">z</span>,</span> one for each point <span class="note-together"><span class="math inline">z'</span></span> with <span class="note-together"><span class="math inline">\overline f(z')&gt;-\infty</span>;</span> hence <span class="note-together"><span class="math inline">\varphi</span></span> is convex. If the slack is zero at <span class="note-together"><span class="math inline">(z,z')</span>,</span> then <span class="note-together"><span class="math inline">z'</span></span> attains this supremum at <span class="note-together"><span class="math inline">z</span>,</span> whereas at any other point <span class="note-together"><span class="math inline">w</span></span> it only gives a lower bound. Subtracting the two expressions yields</p>
+<p><span class="math display">
+\varphi(w)\ge\varphi(z)+{\langle w-z,\,z'\rangle}\quad\allowbreak\text{for all }w,
+</span></p>
+<p>that is, <span class="note-together"><span class="math inline">z'</span></span> is a subgradient of <span class="note-together"><span class="math inline">\varphi</span></span> at <span class="note-together"><span class="math inline">z</span>.</span></p>
+<p><strong>Step 3 (differentiability):</strong> Since <span class="note-together"><span class="math inline">\overline f^{\,c}</span></span> is integrable under <span class="note-together"><span class="math inline">\mathbf{P}</span>,</span> the convex set on which <span class="note-together"><span class="math inline">\varphi</span></span> is finite has probability one under <span class="note-together"><span class="math inline">\mathbf{P}</span>.</span> The boundary of a convex set has zero volume, and a convex function is differentiable at almost every interior point of the set on which it is finite <span class="citation" data-cites="rockafellar1970">[<a href="#ref-rockafellar1970" role="doc-biblioref">3</a>, Theorem 25.5]</span>. Since <span class="note-together"><span class="math inline">\mathbf{P}</span></span> has a density, it follows that <span class="note-together"><span class="math inline">\varphi</span></span> is differentiable at <span class="note-together"><span class="math inline">\mathbf{P}</span>-almost</span> every <span class="note-together"><span class="math inline">z</span>,</span> where <span class="note-together"><span class="math inline">\nabla\varphi(z)</span></span> is its only subgradient. Combining this fact with Steps 1 and 2 gives <span class="note-together"><span class="math inline">Z'=\nabla\varphi(Z)</span></span> almost surely.</p>
+<p><strong>Step 4 (conclusion):</strong> Let <span class="note-together"><span class="math inline">\overline T=\nabla\varphi</span></span> where <span class="note-together"><span class="math inline">\varphi</span></span> is differentiable, and <span class="note-together"><span class="math inline">\overline T=0</span></span> elsewhere; this map is measurable, because the partial derivatives of <span class="note-together"><span class="math inline">\varphi</span></span> are limits of difference quotients. Step 3 shows that <span class="note-together"><span class="math inline">\overline\gamma</span></span> is the distribution of <span class="note-together"><span class="math inline">(Z,\overline T(Z))</span>.</span> Since Steps 1 to 3 apply to every optimal coupling, with the same potential <span class="note-together"><span class="math inline">\overline f</span>,</span> this distribution is the only solution of (<a href="#eq-kantorovich" class="quarto-xref">3</a>). Moreover, <span class="note-together"><span class="math inline">\overline T(Z)\sim\mathbf{Q}</span>,</span> so that <span class="note-together"><span class="math inline">\overline T</span></span> is a transport map whose cost is the value of (<a href="#eq-kantorovich" class="quarto-xref">3</a>). Since the value of (<a href="#eq-monge" class="quarto-xref">2</a>) is never smaller, <span class="note-together"><span class="math inline">\overline T</span></span> solves the Monge problem, and the two values are equal. Finally, let <span class="note-together"><span class="math inline">T</span></span> be another solution of (<a href="#eq-monge" class="quarto-xref">2</a>). The distribution of <span class="note-together"><span class="math inline">(Z,T(Z))</span></span> is then an optimal coupling, and Steps 1 to 3 give <span class="math inline">T(Z)=\nabla\varphi(Z)=\overline T(Z)</span> almost surely, which shows that the solution is unique <span class="note-together"><span class="math inline">\mathbf{P}</span>-almost</span> everywhere.</p>
+</div>
+</div>
+</details>
+</section>
+<section id="sec-joint" class="level2" data-number="5">
+<h2 data-number="5" data-anchor-id="sec-joint"><span class="header-section-number">5</span> From one target to joint distributions</h2>
+<p>We now return to the inference problem. Let <span class="note-together"><span class="math inline">X\in\mathbb{R}^n</span></span> be the hidden variable, with the <em>prior</em> distribution <span class="note-together"><span class="math inline">\mathbf{P}_X</span>,</span> and let <span class="note-together"><span class="math inline">Y\in\mathbb{R}^m</span></span> be the observation. The goal is to find a map <span class="note-together"><span class="math inline">T(x,y)</span></span> that carries the prior to the posterior:</p>
+<p><span id="eq-goal"><span class="math display">
+T(\cdot,y)_\#\mathbf{P}_X=\nobreak\mathbf{P}_{X\mid Y=y}\quad\allowbreak\text{for almost every }y,
+\tag{9}</span></span></p>
+<p>where “almost every <span class="note-together"><span class="math inline">y</span></span>” always refers to the distribution <span class="note-together"><span class="math inline">\mathbf{P}_Y</span></span> of the observation; the posterior itself is only determined for almost every <span class="note-together"><span class="math inline">y</span>.</span> One could apply <a href="#sec-semidual" class="quarto-xref">Section&nbsp;4</a> with the source <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> and the target <span class="note-together"><span class="math inline">\mathbf{P}_{X\mid Y=y}</span>.</span> However, two difficulties arise. First, a separate problem must be solved for each value <span class="note-together"><span class="math inline">y</span>.</span> Second, the objective of (<a href="#eq-maxmin" class="quarto-xref">8</a>) requires samples from the target, that is, from the unknown posterior. In contrast, independent samples <span class="note-together"><span class="math inline">(X^i,Y^i)</span></span> from the joint distribution <span class="note-together"><span class="math inline">\mathbf{P}_{X,Y}</span></span> are often easy to generate: one draws <span class="note-together"><span class="math inline">X^i</span></span> from the prior, and then <span class="note-together"><span class="math inline">Y^i</span></span> from the observation model given <span class="note-together"><span class="math inline">X^i</span>.</span></p>
+<p>The remedy is to transport joint distributions. We call the conditional distribution of the first component given <span class="note-together"><span class="math inline">Y=y</span></span> the <em>slice</em> of a joint distribution at <span class="note-together"><span class="math inline">y</span>,</span> and we use the same word for the set of pairs <span class="note-together"><span class="math inline">(x,y)</span></span> with this value of <span class="note-together"><span class="math inline">y</span>.</span> The target is <span class="note-together"><span class="math inline">\mathbf{P}_{X,Y}</span>,</span> whose slice at <span class="note-together"><span class="math inline">y</span></span> is the posterior <span class="note-together"><span class="math inline">\mathbf{P}_{X\mid Y=y}</span>.</span> The source is the <em>independent coupling</em> <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span>,</span> namely the distribution of <span class="note-together"><span class="math inline">(\overline X,Y)</span>,</span> where <span class="note-together"><span class="math inline">\overline X\sim\mathbf{P}_X</span></span> is independent of <span class="note-together"><span class="math inline">(X,Y)</span>;</span> its slice at every <span class="note-together"><span class="math inline">y</span></span> is the prior <span class="note-together"><span class="math inline">\mathbf{P}_X</span>.</span> The two joint distributions have the same marginals, <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> and <span class="note-together"><span class="math inline">\mathbf{P}_Y</span>,</span> and they differ only in the dependence between the two components.</p>
+<p>Samples of the source are obtained by shuffling samples of the target. Let <span class="note-together"><span class="math inline">\tau</span></span> be a random permutation of the indices <span class="note-together"><span class="math inline">1,\dots,N</span>,</span> and let <span class="note-together"><span class="math inline">\overline X{}^i=X^{\tau(i)}</span>.</span> Up to a term of order <span class="note-together"><span class="math inline">1/N</span>,</span> which is described below, the shuffle removes the dependence between the two components, and the pairs <span class="note-together"><span class="math inline">(\overline X{}^i,Y^i)</span></span> serve as samples from <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span>,</span> as illustrated in <a href="#fig-shuffle" class="quarto-xref">Figure&nbsp;3</a>.</p>
+<div id="fig-shuffle" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-shuffle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="nf" data-figure="shuffle" data-alt="Samples of the joint distribution lie along a parabola. After the values of x are shuffled, the pairs fill the plane without any dependence between x and y, while the densities of x and y on the margins stay the same."><noscript><img src="shuffle.svg" alt="Samples of the joint distribution lie along a parabola. After the values of x are shuffled, the pairs fill the plane without any dependence between x and y, while the densities of x and y on the margins stay the same." loading="lazy" class="figure-img"></noscript></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-shuffle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<strong>Figure&nbsp;3.</strong> The joint samples <span class="note-together"><span class="math inline">(X^i,Y^i)</span></span> become the pairs <span class="note-together"><span class="math inline">(\overline X{}^i,Y^i)</span></span> when the values of <span class="note-together"><span class="math inline">x</span></span> are shuffled. The six marked samples exchange their values of <span class="note-together"><span class="math inline">x</span></span> and keep their values of <span class="note-together"><span class="math inline">y</span>.</span> Before and after the shuffle, the values of <span class="note-together"><span class="math inline">x</span></span> are the same, and so are the values of <span class="note-together"><span class="math inline">y</span>;</span> only the pairing changes.
+</figcaption>
+</figure>
+</div>
+<details class="note-more"><summary>Why shuffling gives the independent coupling</summary>
+<div class="note-more-body">
+<p>If <span class="note-together"><span class="math inline">\tau(i)\neq i</span>,</span> then <span class="note-together"><span class="math inline">\overline X{}^i</span></span> comes from another sample; it is therefore independent of <span class="note-together"><span class="math inline">Y^i</span>,</span> and the pair <span class="note-together"><span class="math inline">(\overline X{}^i,Y^i)</span></span> has the distribution <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span>.</span> If <span class="note-together"><span class="math inline">\tau(i)=i</span>,</span> the pair is an original sample with the distribution <span class="note-together"><span class="math inline">\mathbf{P}_{X,Y}</span>.</span> For a permutation that is drawn uniformly at random, and independently of the samples, the second case has probability <span class="note-together"><span class="math inline">1/N</span>,</span> so that each pair has the distribution</p>
+<p><span class="math display">
+\Big(1-\frac1N\Big)\,\mathbf{P}_X\otimes\mathbf{P}_Y+\frac1N\,\mathbf{P}_{X,Y},
+</span></p>
+<p>which tends to <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span></span> as <span class="note-together"><span class="math inline">N</span></span> grows. If the permutation has no fixed point, each pair has exactly the distribution <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span>.</span> In general, the <span class="note-together"><span class="math inline">N</span></span> pairs are not independent of each other, because they share the same samples; however, the expectation of an average over the pairs only depends on the distribution of each pair.</p>
+</div>
+</details>
+</section>
+<section id="sec-triangular" class="level2" data-number="6">
+<h2 data-number="6" data-anchor-id="sec-triangular"><span class="header-section-number">6</span> The block-triangular structure</h2>
+<p>A general transport map from <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span></span> to <span class="note-together"><span class="math inline">\mathbf{P}_{X,Y}</span></span> may change both components, and in particular the value of the observation. We only consider the maps that keep it,</p>
+<p><span id="eq-triangular"><span class="math display">
+(x,y)\;\mapsto\;(T(x,y),\,y),
+\tag{10}</span></span></p>
+<p>which are called <em>block-triangular</em>, because the second component does not depend on <span class="note-together"><span class="math inline">x</span>,</span> so that the Jacobian matrix of such a map has a block of zeros below its diagonal. A block-triangular map moves each pair within its own slice: it keeps <span class="note-together"><span class="math inline">y</span></span> and moves <span class="note-together"><span class="math inline">x</span>.</span> The following result shows that this structure is what turns a transport of joint distributions into conditioning.</p>
+<div id="prp-recovery" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Recovery of the conditional distribution)</strong></span> Let <span class="note-together"><span class="math inline">\overline X\sim\mathbf{P}_X</span></span> be independent of <span class="note-together"><span class="math inline">Y\sim\mathbf{P}_Y</span>,</span> and let <span class="note-together"><span class="math inline">T:\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n</span></span> be a measurable map. Then,</p>
+<p><span class="math display">
+{(T(\overline X,Y),\,Y)\sim\mathbf{P}_{X,Y}}
+\quad\Longleftrightarrow\quad
+{T(\cdot,y)_\#\mathbf{P}_X=\mathbf{P}_{X\mid Y=y}\ \text{ for almost every }y}.
+</span></p>
+</div>
+<p>In other words, a block-triangular map carries the independent coupling to the joint distribution if and only if it carries, on almost every slice, the prior to the posterior. The implication from left to right is justified in <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>, Appendix B.1]</span>, and it is also a special case of <span class="citation" data-cites="baptista2024">[<a href="#ref-baptista2024" role="doc-biblioref">7</a>, Theorem 2.4]</span>.</p>
+<details class="note-more"><summary>Proof of Proposition 1</summary>
+<div class="note-more-body">
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Let <span class="note-together"><span class="math inline">\phi</span></span> and <span class="note-together"><span class="math inline">\psi</span></span> be bounded measurable functions of <span class="note-together"><span class="math inline">x</span></span> and of <span class="note-together"><span class="math inline">y</span>,</span> respectively, and define</p>
+<p><span class="math display">
+{a_\phi(y)=\mathbb{E}[\phi(T(\overline X,y))]},\qquad\allowbreak{b_\phi(y)=\mathbb{E}[\phi(X)\mid Y=y]}.
+</span></p>
+<p>The first is the average of <span class="note-together"><span class="math inline">\phi</span></span> under <span class="note-together"><span class="math inline">T(\cdot,y)_\#\mathbf{P}_X</span>,</span> and the second is the average of <span class="note-together"><span class="math inline">\phi</span></span> under the posterior <span class="note-together"><span class="math inline">\mathbf{P}_{X\mid Y=y}</span>.</span> Since <span class="note-together"><span class="math inline">\overline X</span></span> is independent of <span class="note-together"><span class="math inline">Y</span>,</span> conditioning on <span class="note-together"><span class="math inline">Y=y</span></span> does not change the distribution of <span class="note-together"><span class="math inline">\overline X</span>;</span> hence</p>
+<p><span class="math display">
+\mathbb{E}\big[\phi(T(\overline X,Y))\,\psi(Y)\big]=\mathbb{E}\big[a_\phi(Y)\,\psi(Y)\big]
+</span></p>
+<p>and</p>
+<p><span class="math display">
+\mathbb{E}\big[\phi(X)\,\psi(Y)\big]=\mathbb{E}\big[b_\phi(Y)\,\psi(Y)\big],
+</span></p>
+<p>where the second identity is the definition of the conditional distribution.</p>
+<p><strong>Step 1 (from the joint distributions to one function):</strong> Suppose that <span class="note-together"><span class="math inline">(T(\overline X,Y),Y)\sim\mathbf{P}_{X,Y}</span>.</span> Then, the left-hand sides of the two identities are equal, so that <span class="math inline">{\mathbb{E}[(a_\phi(Y)-b_\phi(Y))\,\psi(Y)]}=0</span> for every <span class="note-together"><span class="math inline">\psi</span>.</span> Since <span class="note-together"><span class="math inline">\psi</span></span> is arbitrary, <span class="note-together"><span class="math inline">a_\phi(y)=b_\phi(y)</span></span> for almost every <span class="note-together"><span class="math inline">y</span>.</span></p>
+<p><strong>Step 2 (from one function to the distributions):</strong> The set of values <span class="note-together"><span class="math inline">y</span></span> excluded in Step 1 has probability zero, but it may depend on <span class="note-together"><span class="math inline">\phi</span>.</span> We therefore apply Step 1 to countably many functions, namely the indicator functions of the sets <span class="math inline">(-\infty,q_1]\times\dots\times(-\infty,q_n]</span> with rational <span class="note-together"><span class="math inline">q_1,\dots,q_n</span>.</span> The union of the excluded sets still has probability zero, and for every <span class="note-together"><span class="math inline">y</span></span> outside this union, <span class="note-together"><span class="math inline">T(\cdot,y)_\#\mathbf{P}_X</span></span> and <span class="note-together"><span class="math inline">\mathbf{P}_{X\mid Y=y}</span></span> give the same probability to each of these sets. Since these probabilities determine a distribution on <span class="note-together"><span class="math inline">\mathbb{R}^n</span>,</span> the two distributions are equal for almost every <span class="note-together"><span class="math inline">y</span>.</span></p>
+<p><strong>Step 3 (converse):</strong> Suppose that <span class="math inline">T(\cdot,y)_\#\mathbf{P}_X=\mathbf{P}_{X\mid Y=y}</span> for almost every <span class="note-together"><span class="math inline">y</span>.</span> Then, for every <span class="note-together"><span class="math inline">\phi</span>,</span> we have <span class="note-together"><span class="math inline">a_\phi(y)=b_\phi(y)</span></span> for almost every <span class="note-together"><span class="math inline">y</span>,</span> and the two identities give</p>
+<p><span class="math display">
+\mathbb{E}\big[\phi(T(\overline X,Y))\,\psi(Y)\big]=\mathbb{E}\big[\phi(X)\,\psi(Y)\big]\quad\allowbreak\text{for all }\phi\text{ and }\psi.
+</span></p>
+<p>Since the averages of the products <span class="note-together"><span class="math inline">\phi(x)\,\psi(y)</span></span> determine a joint distribution, we conclude that <span class="note-together"><span class="math inline">(T(\overline X,Y),Y)\sim\mathbf{P}_{X,Y}</span>,</span> which completes the proof of the equivalence.</p>
+</div>
+</div>
+</details>
+<p>The proposition is summarized by the following diagram, in which the vertical arrows select the slice at <span class="note-together"><span class="math inline">y</span>.</span> For almost every <span class="note-together"><span class="math inline">y</span>,</span> transporting the independent coupling and then selecting the slice gives the same result as selecting the slice, which is the prior, and then applying the map <span class="note-together"><span class="math inline">T(\cdot,y)</span>.</span></p>
+<p><span class="math display">
+\begin{CD}
+\mathbf{P}_X\otimes\mathbf{P}_Y @&gt;{(T(x,y),\,y)}&gt;&gt; \mathbf{P}_{X,Y}\\
+@V{Y=y}VV @VV{Y=y}V\\
+\mathbf{P}_X @&gt;&gt;{T(\cdot,y)}&gt; \mathbf{P}_{X\mid Y=y}
+\end{CD}
+</span></p>
+<div id="fig-conditioning" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-conditioning-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="nf" data-figure="conditioning" data-alt="Samples of the independent coupling move in the plane to the joint distribution of x and y, which lies along a parabola. The marked particles on the horizontal line at the observed value y-star start spread like the prior. Under the block-triangular map, at the starting value of y-star, they end in two groups, one on each side of zero, and the density of the moved slice, drawn below, coincides with the posterior."><noscript><img src="conditioning.svg" alt="Samples of the independent coupling move in the plane to the joint distribution of x and y, which lies along a parabola. The marked particles on the horizontal line at the observed value y-star start spread like the prior. Under the block-triangular map, at the starting value of y-star, they end in two groups, one on each side of zero, and the density of the moved slice, drawn below, coincides with the posterior." loading="lazy" class="figure-img"></noscript></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-conditioning-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<strong>Figure&nbsp;4.</strong> Conditioning by transport. Drag the line, or use its slider, to change the observed value <span class="note-together"><span class="math inline">y^*</span>;</span> the lower panel follows the particles that start on this line. Both maps carry the independent coupling to the joint distribution. The block-triangular map keeps every pair at its height <span class="note-together"><span class="math inline">y</span>;</span> as a result, the particles on the line start with the prior distribution and end with the posterior distribution, for each <span class="note-together"><span class="math inline">y^*</span>.</span> The general map moves particles from one slice to another, and the particles that start on the line do not end with the posterior distribution; for most positions of the line, the density of their first components has a high peak, which is cut at the top of the lower panel. The light region holds 90% of the joint distribution. Toy example: <span class="note-together"><span class="math inline">X\sim N(0,1)</span></span> and <span class="note-together"><span class="math inline">Y=\tfrac12X^2+0.4\,W</span>,</span> where <span class="note-together"><span class="math inline">W\sim N(0,1)</span></span> is independent of <span class="note-together"><span class="math inline">X</span>.</span> The method is developed in <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>]</span> (<a href="https://arxiv.org/abs/2310.13886">paper</a>, <a href="https://github.com/Mohd9485/Filtering-with-Optimal-Transport">code</a>).
+</figcaption>
+</figure>
+</div>
+<details class="note-more"><summary>Why the source is the independent coupling</summary>
+<div class="note-more-body">
+<p>Suppose that the source is the joint distribution <span class="note-together"><span class="math inline">\mathbf{P}_{X,Y}</span></span> itself. The map <span class="note-together"><span class="math inline">T(x,y)=x</span></span> then satisfies <span class="math inline">(T(X,Y),Y)\sim\mathbf{P}_{X,Y}</span> at zero cost, and it contains no information about the posterior. Under the independent coupling, in contrast, <span class="note-together"><span class="math inline">\overline X</span></span> carries no information about <span class="note-together"><span class="math inline">Y</span>;</span> therefore, all the dependence of the target on the observation must be created by the map <span class="note-together"><span class="math inline">T(\cdot,y)</span>,</span> which is precisely the information that conditioning requires.</p>
+<p>The proof of <a href="#prp-recovery" class="quarto-xref">Proposition&nbsp;1</a> uses the independence of <span class="note-together"><span class="math inline">\overline X</span></span> and <span class="note-together"><span class="math inline">Y</span>,</span> but not the fact that <span class="note-together"><span class="math inline">\overline X</span></span> has the prior distribution. Therefore, the source may also be <span class="note-together"><span class="math inline">\mathbf{P}_{\overline X}\otimes\mathbf{P}_Y</span></span> for another distribution <span class="note-together"><span class="math inline">\mathbf{P}_{\overline X}</span>,</span> as in <span class="citation" data-cites="baptista2024">[<a href="#ref-baptista2024" role="doc-biblioref">7</a>]</span>; the map <span class="note-together"><span class="math inline">T(\cdot,y)</span></span> then carries <span class="note-together"><span class="math inline">\mathbf{P}_{\overline X}</span>,</span> instead of the prior, to the posterior. Such a map must exist for almost every <span class="note-together"><span class="math inline">y</span>;</span> by <a href="#thm-brenier" class="quarto-xref">Theorem&nbsp;1</a>, when <span class="note-together"><span class="math inline">\mathbb{E}\left\|X\right\|^2&lt;\infty</span>,</span> it is sufficient that <span class="note-together"><span class="math inline">\mathbf{P}_{\overline X}</span></span> has a density and a finite second moment, as a standard Gaussian distribution does. The prior is a natural choice, because its samples are available, and because the map then describes how an observation changes the prior.</p>
+</div>
+</details>
+<details class="note-more"><summary>What a general transport map does</summary>
+<div class="note-more-body">
+<p>We construct the general map of <a href="#fig-conditioning" class="quarto-xref">Figure&nbsp;4</a>. Let <span class="note-together"><span class="math inline">\Phi</span></span> and <span class="note-together"><span class="math inline">F_Y</span></span> be the cumulative distribution functions of <span class="note-together"><span class="math inline">N(0,1)</span></span> and of <span class="note-together"><span class="math inline">Y</span>,</span> respectively. In the example, <span class="note-together"><span class="math inline">F_Y</span></span> is continuous and strictly increasing, so that <span class="note-together"><span class="math inline">V=\Phi^{-1}(F_Y(Y))\sim N(0,1)</span>,</span> and <span class="note-together"><span class="math inline">V</span></span> is independent of <span class="note-together"><span class="math inline">\overline X\sim N(0,1)</span>.</span> The pair <span class="note-together"><span class="math inline">(\overline X,V)</span></span> has the standard Gaussian distribution on the plane, which does not change under a rotation. Let <span class="note-together"><span class="math inline">(U,V')</span></span> denote the pair after a rotation by 45 degrees, and let <span class="note-together"><span class="math inline">Y'=F_Y^{-1}(\Phi(V'))</span>.</span> Then, <span class="note-together"><span class="math inline">(U,Y')</span></span> has the distribution <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span>,</span> and if <span class="note-together"><span class="math inline">T</span></span> is a map that satisfies (<a href="#eq-goal" class="quarto-xref">9</a>), <a href="#prp-recovery" class="quarto-xref">Proposition&nbsp;1</a> gives</p>
+<p><span class="math display">
+(T(U,Y'),\,Y')\sim\mathbf{P}_{X,Y}.
+</span></p>
+<p>As a result, the map <span class="math inline">(\overline X,Y)\mapsto(T(U,Y'),Y')</span> also carries the independent coupling to the joint distribution. However, <span class="note-together"><span class="math inline">Y'</span></span> depends on both <span class="note-together"><span class="math inline">\overline X</span></span> and <span class="note-together"><span class="math inline">Y</span>:</span> the particles that start on the slice at <span class="note-together"><span class="math inline">y^*</span></span> are sent to many different slices, and the distribution of their first components is not the posterior at <span class="note-together"><span class="math inline">y^*</span>,</span> as the figure shows. A transport of the joint distributions is therefore not sufficient for conditioning without the block-triangular structure.</p>
+</div>
+</details>
+</section>
+<section id="sec-conditional" class="level2" data-number="7">
+<h2 data-number="7" data-anchor-id="sec-conditional"><span class="header-section-number">7</span> The conditional problem</h2>
+<p>In general, many maps satisfy (<a href="#eq-goal" class="quarto-xref">9</a>). As in <a href="#sec-maps" class="quarto-xref">Section&nbsp;1</a>, we select the one with the smallest average cost:</p>
+<p><span id="eq-condmonge"><span class="math display">
+\inf_{T}\Big\{\mathbb{E}\big[\tfrac12\left\|T(\overline X,Y)-\overline X\right\|^2\big]\;:\;(T(\overline X,Y),\,Y)\sim\nobreak\mathbf{P}_{X,Y}\Big\}.
+\tag{11}</span></span></p>
+<p>This is the Monge problem between the independent coupling <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span></span> and the joint distribution <span class="note-together"><span class="math inline">\mathbf{P}_{X,Y}</span>,</span> restricted to block-triangular maps. By <a href="#prp-recovery" class="quarto-xref">Proposition&nbsp;1</a>, its constraint separates over the values of <span class="note-together"><span class="math inline">y</span>.</span> Consequently, (<a href="#eq-condmonge" class="quarto-xref">11</a>) collects the Monge problems from the prior <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> to the posteriors <span class="note-together"><span class="math inline">\mathbf{P}_{X\mid Y=y}</span>,</span> one for each <span class="note-together"><span class="math inline">y</span>,</span> and averages their costs.</p>
+<p>We now apply <a href="#sec-semidual" class="quarto-xref">Section&nbsp;4</a> on each slice, with a potential <span class="note-together"><span class="math inline">f(x,y)</span></span> that may depend on the observation, and average the result over <span class="note-together"><span class="math inline">y</span>.</span> This gives the semi-dual problem</p>
+<p><span id="eq-condsemidual"><span class="math display">
+\sup_{f}\;\mathbb{E}\big[f(X,Y)+f^c(\overline X,Y)\big],
+\tag{12}</span></span></p>
+<p>where <span class="note-together"><span class="math inline">f</span></span> ranges over the bounded measurable functions that are continuous in <span class="note-together"><span class="math inline">x</span>,</span> and where <span class="math inline">f^c(\overline x,y)=\inf_{x}\{\tfrac12\left\|x-\overline x\right\|^2-f(x,y)\}</span> is the <span class="note-together">c-transform</span> of <span class="note-together"><span class="math inline">f</span></span> in its first argument. In other words, the constraint of the dual problem, which now reads <span class="math inline">{g(\overline x,y)+f(x,y)}\le\tfrac12\left\|x-\overline x\right\|^2</span>, only involves pairs of points with the same <span class="note-together"><span class="math inline">y</span>.</span> Replacing the infimum by a map <span class="note-together"><span class="math inline">T(\overline x,y)</span>,</span> as in (<a href="#eq-maxmin" class="quarto-xref">8</a>), we arrive at the main problem of this note:</p>
+<p><span id="eq-condmaxmin"><span class="math display">
+\sup_{f}\,\inf_{T}\;\mathbb{E}\Big[f(X,Y)-f\big(T(\overline X,Y),Y\big)+\tfrac12\left\|T(\overline X,Y)-\overline X\right\|^2\Big].
+\tag{13}</span></span></p>
+<p>This is the max-min form of the semi-dual Kantorovich problem between the independent coupling and the joint distribution, in which the observation is kept fixed: the points move in <span class="note-together"><span class="math inline">x</span></span> only, and <span class="note-together"><span class="math inline">y</span></span> is a second argument of <span class="note-together"><span class="math inline">f</span></span> and <span class="note-together"><span class="math inline">T</span>.</span> If the observation could also move, the value of the problem could be smaller, as shown at the end of this section. The problem (<a href="#eq-condmaxmin" class="quarto-xref">13</a>) is one problem for all observations, and the posterior does not appear in it: its objective contains only expectations under the two joint distributions. This is the problem solved in <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>]</span>.</p>
+<div id="thm-conditional" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 2 (Optimal transport on almost every slice)</strong></span> Suppose that <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> has a density and that <span class="note-together"><span class="math inline">\mathbb{E}\left\|X\right\|^2&lt;\infty</span>.</span> Then, the problem (<a href="#eq-condmonge" class="quarto-xref">11</a>) has a solution <span class="note-together"><span class="math inline">\overline T</span>,</span> which is unique <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span>-almost</span> everywhere. For almost every <span class="note-together"><span class="math inline">y</span>,</span> the map <span class="note-together"><span class="math inline">\overline T(\cdot,y)</span></span> is the optimal transport map from the prior <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> to the posterior <span class="note-together"><span class="math inline">\mathbf{P}_{X\mid Y=y}</span>.</span> Moreover, the problems (<a href="#eq-condmonge" class="quarto-xref">11</a>), (<a href="#eq-condsemidual" class="quarto-xref">12</a>), and (<a href="#eq-condmaxmin" class="quarto-xref">13</a>) have the same value, <span class="note-together"><span class="math inline">\mathbb{E}\big[\tfrac12W_2^2(\mathbf{P}_X,\mathbf{P}_{X\mid Y})\big]</span>.</span></p>
+</div>
+<p>This theorem is a version of <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>, Proposition 2.3]</span>, which also describes the optimal potential and assumes, in addition, that the support of <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> is convex and that every posterior has a density. Related results are given in <span class="citation" data-cites="carlier2016">[<a href="#ref-carlier2016" role="doc-biblioref">8</a>, Theorem 2.3]</span> and <span class="citation" data-cites="hosseini2025">[<a href="#ref-hosseini2025" role="doc-biblioref">9</a>]</span>.</p>
+<details class="note-more"><summary>Proof of Theorem 2</summary>
+<div class="note-more-body">
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Let <span class="note-together"><span class="math inline">\mathbf{P}_y=\mathbf{P}_{X\mid Y=y}</span></span> and <span class="note-together"><span class="math inline">v(y)=\tfrac12W_2^2(\mathbf{P}_X,\mathbf{P}_y)</span>.</span> Since the average of <span class="note-together"><span class="math inline">\mathbb{E}[\left\|X\right\|^2\mid Y=y]</span></span> over <span class="note-together"><span class="math inline">y</span></span> is <span class="note-together"><span class="math inline">\mathbb{E}\left\|X\right\|^2&lt;\infty</span>,</span> the distribution <span class="note-together"><span class="math inline">\mathbf{P}_y</span></span> has a finite second moment for almost every <span class="note-together"><span class="math inline">y</span>.</span> The independent coupling of <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> and <span class="note-together"><span class="math inline">\mathbf{P}_y</span></span> then gives <span class="math inline">v(y)\le\mathbb{E}\left\|X\right\|^2+{\mathbb{E}[\left\|X\right\|^2\mid Y=y]}&lt;\infty</span>.</p>
+<p><strong>Step 1 (a solution of the conditional Monge problem):</strong> For almost every <span class="note-together"><span class="math inline">y</span>,</span> <a href="#thm-brenier" class="quarto-xref">Theorem&nbsp;1</a> gives the optimal transport map <span class="note-together"><span class="math inline">T_y</span></span> from <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> to <span class="note-together"><span class="math inline">\mathbf{P}_y</span>,</span> and the distribution <span class="note-together"><span class="math inline">\gamma_y</span></span> of <span class="note-together"><span class="math inline">(\overline X,T_y(\overline X))</span></span> is the only optimal coupling of <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> and <span class="note-together"><span class="math inline">\mathbf{P}_y</span>.</span> It remains to show that these maps form one measurable function of <span class="note-together"><span class="math inline">(x,y)</span>.</span> Optimal couplings can be chosen as a measurable function of <span class="note-together"><span class="math inline">y</span></span> <span class="citation" data-cites="villani2009">[<a href="#ref-villani2009" role="doc-biblioref">2</a>, Corollary 5.22]</span>; hence there is a triple <span class="note-together"><span class="math inline">(\overline X,X',Y)</span></span> such that <span class="note-together"><span class="math inline">Y\sim\mathbf{P}_Y</span></span> and <span class="note-together"><span class="math inline">(\overline X,X')\sim\gamma_y</span></span> given <span class="note-together"><span class="math inline">Y=y</span>.</span> In particular, <span class="note-together"><span class="math inline">\overline X\sim\mathbf{P}_X</span></span> is independent of <span class="note-together"><span class="math inline">Y</span>,</span> the function <span class="math inline">v(y)={\mathbb{E}\big[\tfrac12\left\|X'-\overline X\right\|^2\mid Y=y\big]}</span> is measurable, and <span class="note-together"><span class="math inline">\mathbb{E}[v(Y)]\le2\,\mathbb{E}\left\|X\right\|^2&lt;\infty</span>.</span></p>
+<p>The conditional expectation <span class="math inline">\overline T(x,y)={\mathbb{E}[X'\mid\overline X=x,\,Y=y]}</span> is a measurable function of <span class="note-together"><span class="math inline">(x,y)</span>,</span> and it satisfies</p>
+<p><span class="math display">
+\mathbb{E}\big[X'\,\phi(\overline X)\,\psi(Y)\big]=\mathbb{E}\big[\overline T(\overline X,Y)\,\phi(\overline X)\,\psi(Y)\big]
+</span></p>
+<p>for all bounded measurable functions <span class="note-together"><span class="math inline">\phi</span></span> and <span class="note-together"><span class="math inline">\psi</span>.</span> Given <span class="note-together"><span class="math inline">Y=y</span>,</span> we have <span class="note-together"><span class="math inline">X'=T_y(\overline X)</span>;</span> since <span class="note-together"><span class="math inline">\psi</span></span> is arbitrary, it follows that <span class="math inline">{\mathbb{E}[T_y(\overline X)\,\phi(\overline X)]}={\mathbb{E}[\overline T(\overline X,y)\,\phi(\overline X)]}</span> for almost every <span class="note-together"><span class="math inline">y</span>.</span> Applying this identity to the countably many functions <span class="note-together"><span class="math inline">\phi</span></span> in Step 2 of the proof of <a href="#prp-recovery" class="quarto-xref">Proposition&nbsp;1</a> shows that, for almost every <span class="note-together"><span class="math inline">y</span>,</span> <span class="note-together"><span class="math inline">\overline T(\cdot,y)=T_y</span></span> <span class="note-together"><span class="math inline">\mathbf{P}_X</span>-almost</span> everywhere. By <a href="#prp-recovery" class="quarto-xref">Proposition&nbsp;1</a>, <span class="note-together"><span class="math inline">\overline T</span></span> satisfies the constraint of (<a href="#eq-condmonge" class="quarto-xref">11</a>).</p>
+<p><strong>Step 2 (optimality and uniqueness):</strong> Let <span class="note-together"><span class="math inline">T</span></span> be any map that satisfies the constraint of (<a href="#eq-condmonge" class="quarto-xref">11</a>). By <a href="#prp-recovery" class="quarto-xref">Proposition&nbsp;1</a>, <span class="note-together"><span class="math inline">T(\cdot,y)</span></span> is a transport map from <span class="note-together"><span class="math inline">\mathbf{P}_X</span></span> to <span class="note-together"><span class="math inline">\mathbf{P}_y</span></span> for almost every <span class="note-together"><span class="math inline">y</span>;</span> hence its cost on the slice is at least <span class="note-together"><span class="math inline">v(y)</span>,</span> with equality if and only if <span class="note-together"><span class="math inline">T(\cdot,y)=\overline T(\cdot,y)</span></span> <span class="note-together"><span class="math inline">\mathbf{P}_X</span>-almost</span> everywhere. Since <span class="note-together"><span class="math inline">\overline X</span></span> is independent of <span class="note-together"><span class="math inline">Y</span>,</span> averaging over <span class="note-together"><span class="math inline">y</span></span> gives</p>
+<p><span class="math display">
+\mathbb{E}\big[\tfrac12\left\|T(\overline X,Y)-\overline X\right\|^2\big]\ge\mathbb{E}[v(Y)],
+</span></p>
+<p>with equality if and only if <span class="note-together"><span class="math inline">T=\overline T</span></span> almost everywhere under <span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span>.</span> This proves the statements about (<a href="#eq-condmonge" class="quarto-xref">11</a>).</p>
+<p><strong>Step 3 (upper bound for the semi-dual problem):</strong> For a bounded continuous function <span class="note-together"><span class="math inline">h</span></span> on <span class="note-together"><span class="math inline">\mathbb{R}^n</span>,</span> let</p>
+<p><span class="math display">
+J_y(h)=\mathbb{E}[h(X)\mid Y=y]+\mathbb{E}[h^c(\overline X)]
+</span></p>
+<p>be the objective of (<a href="#eq-semidual" class="quarto-xref">7</a>) on the slice at <span class="note-together"><span class="math inline">y</span>.</span> <a href="#sec-semidual" class="quarto-xref">Section&nbsp;4</a> shows that <span class="note-together"><span class="math inline">J_y(h)\le v(y)</span>,</span> and that <span class="note-together"><span class="math inline">v(y)</span></span> is the supremum of <span class="note-together"><span class="math inline">J_y(h)</span></span> over <span class="note-together"><span class="math inline">h</span>.</span> The function <span class="note-together"><span class="math inline">f^c</span></span> is measurable, because the infimum over <span class="note-together"><span class="math inline">x</span></span> can be restricted to the points with rational coordinates. The objective of (<a href="#eq-condsemidual" class="quarto-xref">12</a>) is <span class="note-together"><span class="math inline">\mathbb{E}[J_Y(f(\cdot,Y))]</span>,</span> which is therefore at most <span class="note-together"><span class="math inline">\mathbb{E}[v(Y)]</span></span> for every <span class="note-together"><span class="math inline">f</span>.</span> The values of (<a href="#eq-condsemidual" class="quarto-xref">12</a>) and (<a href="#eq-condmaxmin" class="quarto-xref">13</a>) are equal, because the infimum over <span class="note-together"><span class="math inline">x</span></span> can be replaced by a measurable map; the maps <span class="note-together"><span class="math inline">T_\varepsilon</span></span> constructed in <a href="#sec-semidual" class="quarto-xref">Section&nbsp;4</a> are now functions of <span class="note-together"><span class="math inline">(\overline x,y)</span>.</span></p>
+<p><strong>Step 4 (countably many functions are sufficient):</strong> To prove the reverse inequality, we must select a function <span class="note-together"><span class="math inline">h</span></span> for each <span class="note-together"><span class="math inline">y</span></span> in a measurable manner. We first note that <span class="note-together"><span class="math inline">J_y(h)</span></span> is measurable in <span class="note-together"><span class="math inline">y</span>,</span> and that <span class="math inline">{|J_y(h)-J_y(\tilde h)|}\le{2\sup|h-\tilde h|}</span> for all bounded continuous <span class="note-together"><span class="math inline">h</span></span> and <span class="note-together"><span class="math inline">\tilde h</span>.</span> Moreover, adding a constant to <span class="note-together"><span class="math inline">h</span></span> does not change <span class="note-together"><span class="math inline">J_y(h)</span>;</span> hence we may assume that <span class="note-together"><span class="math inline">h\ge0</span>.</span> Let <span class="note-together"><span class="math inline">0\le\chi_R\le1</span></span> be a continuous function that is equal to one on the ball of radius <span class="note-together"><span class="math inline">R</span></span> and to zero outside the ball of radius <span class="note-together"><span class="math inline">R+1</span>.</span> Since <span class="note-together"><span class="math inline">\chi_Rh\le h</span>,</span> we have <span class="note-together"><span class="math inline">(\chi_Rh)^c\ge h^c</span>,</span> and</p>
+<p><span class="math display">
+J_y(\chi_Rh)\ge J_y(h)-{\mathbb{E}\big[(1-\chi_R(X))\,h(X)\mid Y=y\big]},
+</span></p>
+<p>where the last term tends to zero as <span class="note-together"><span class="math inline">R\to\infty</span>,</span> by dominated convergence. Therefore, <span class="note-together"><span class="math inline">v(y)</span></span> is also the supremum of <span class="note-together"><span class="math inline">J_y</span></span> over the continuous functions with compact support. This set of functions has a countable subset <span class="note-together"><span class="math inline">\{h_1,h_2,\dots\}</span></span> that is dense with respect to the supremum norm, and we conclude that <span class="note-together"><span class="math inline">v(y)=\sup_kJ_y(h_k)</span></span> for almost every <span class="note-together"><span class="math inline">y</span>.</span></p>
+<p><strong>Step 5 (lower bound for the semi-dual problem):</strong> Let <span class="note-together"><span class="math inline">\varepsilon&gt;0</span>,</span> and let <span class="note-together"><span class="math inline">k(y)</span></span> be the first index <span class="note-together"><span class="math inline">k</span></span> such that <span class="note-together"><span class="math inline">J_y(h_k)\ge v(y)-\varepsilon</span>,</span> which is a measurable function of <span class="note-together"><span class="math inline">y</span>.</span> We define</p>
+<p><span class="math display">
+f_K(x,y)=\begin{cases}h_{k(y)}(x)&amp;\text{if }k(y)\le K,\\0&amp;\text{otherwise.}\end{cases}
+</span></p>
+<p>This function is bounded, measurable, and continuous in <span class="note-together"><span class="math inline">x</span>,</span> and <span class="note-together"><span class="math inline">J_y(0)=0</span>.</span> Therefore, the value of (<a href="#eq-condsemidual" class="quarto-xref">12</a>) is at least</p>
+<p><span class="math display">
+\mathbb{E}\big[J_Y(f_K(\cdot,Y))\big]\ge{\mathbb{E}\big[(v(Y)-\varepsilon)\,\mathbf 1_{\{k(Y)\le K\}}\big]},
+</span></p>
+<p>and the right-hand side tends to <span class="note-together"><span class="math inline">\mathbb{E}[v(Y)]-\varepsilon</span></span> as <span class="note-together"><span class="math inline">K\to\infty</span>.</span> Since <span class="note-together"><span class="math inline">\varepsilon</span></span> is arbitrary, combining Steps 3 and 5 shows that the values of (<a href="#eq-condsemidual" class="quarto-xref">12</a>) and (<a href="#eq-condmaxmin" class="quarto-xref">13</a>) are equal to <span class="note-together"><span class="math inline">\mathbb{E}[v(Y)]</span>,</span> which is also the value of (<a href="#eq-condmonge" class="quarto-xref">11</a>).</p>
+</div>
+</div>
+</details>
+<details class="note-more"><summary>Relation to the formulation in the paper</summary>
+<div class="note-more-body">
+<p>In <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>]</span>, the potential in (<a href="#eq-condmaxmin" class="quarto-xref">13</a>) ranges over the functions that are <span class="note-together"><em>c-concave</em></span> in <span class="note-together"><span class="math inline">x</span>,</span> that is, functions of the form <span class="note-together"><span class="math inline">g^c</span>.</span> This choice does not change the value of the problem. On the one hand, for each potential <span class="note-together"><span class="math inline">f</span></span> in (<a href="#eq-condsemidual" class="quarto-xref">12</a>), applying the <span class="note-together">c-transform</span> in <span class="note-together"><span class="math inline">x</span></span> twice gives a <span class="note-together">c-concave</span> function <span class="note-together"><span class="math inline">f^{cc}</span>,</span> again bounded and measurable, such that <span class="note-together"><span class="math inline">f^{cc}\ge f</span></span> and <span class="note-together"><span class="math inline">(f^{cc})^c=f^c</span>;</span> hence replacing <span class="note-together"><span class="math inline">f</span></span> by <span class="note-together"><span class="math inline">f^{cc}</span></span> can only increase the objective. On the other hand, the upper bound in Step 3 of the proof of Theorem 2 also holds for unbounded potentials, as long as the expectations are finite. We also note that adding a function of <span class="note-together"><span class="math inline">y</span></span> alone to <span class="note-together"><span class="math inline">f</span></span> leaves the objective of (<a href="#eq-condmaxmin" class="quarto-xref">13</a>) unchanged; the potential is therefore never unique, whereas the map <span class="note-together"><span class="math inline">\overline T</span></span> is.</p>
+</div>
+</details>
+<details class="note-more"><summary>The cost of keeping the observation fixed</summary>
+<div class="note-more-body">
+<p>Suppose that <span class="note-together"><span class="math inline">Y</span></span> also has a finite second moment. Without the block-triangular constraint, the pairs <span class="note-together"><span class="math inline">(x,y)</span></span> are points of <span class="note-together"><span class="math inline">\mathbb{R}^{n+m}</span>,</span> both components may move, and the smallest cost between the two joint distributions is <span class="note-together"><span class="math inline">{\tfrac12W_2^2(\mathbf{P}_X\otimes\mathbf{P}_Y,\mathbf{P}_{X,Y})}</span>.</span> Each block-triangular map that satisfies the constraint of (<a href="#eq-condmonge" class="quarto-xref">11</a>) defines a coupling of the two joint distributions, namely the distribution of the pair formed by <span class="note-together"><span class="math inline">(\overline X,Y)</span></span> and <span class="note-together"><span class="math inline">(T(\overline X,Y),Y)</span>,</span> with the same cost, because the observation does not move. Therefore,</p>
+<p><span class="math display">
+\tfrac12W_2^2(\mathbf{P}_X\otimes\mathbf{P}_Y,\,\mathbf{P}_{X,Y})\le\mathbb{E}\big[\tfrac12W_2^2(\mathbf{P}_X,\mathbf{P}_{X\mid Y})\big].
+</span></p>
+<p>The inequality can be strict, as the example below shows: an unconstrained map can lower the cost by moving the observations as well, but <a href="#prp-recovery" class="quarto-xref">Proposition&nbsp;1</a> does not apply to such a map.</p>
+</div>
+</details>
+<details class="note-more"><summary>A check on a Gaussian example</summary>
+<div class="note-more-body">
+<p>Let <span class="note-together"><span class="math inline">X\sim N(0,1)</span></span> and <span class="note-together"><span class="math inline">Y=X+\sigma W</span>,</span> where <span class="note-together"><span class="math inline">W\sim N(0,1)</span></span> is independent of <span class="note-together"><span class="math inline">X</span>.</span> The posterior is <span class="note-together"><span class="math inline">N(Ky,\,1-K)</span></span> with <span class="note-together"><span class="math inline">K=1/(1+\sigma^2)</span>,</span> and the optimal transport map from the prior to the posterior is the increasing affine map</p>
+<p><span class="math display">
+\overline T(x,y)=Ky+\sqrt{1-K}\,x .
+</span></p>
+<p>We verify the constraint of (<a href="#eq-condmonge" class="quarto-xref">11</a>). The pair <span class="note-together"><span class="math inline">(\overline T(\overline X,Y),Y)</span></span> is jointly Gaussian with zero mean. Since <span class="note-together"><span class="math inline">\overline X</span></span> is independent of <span class="note-together"><span class="math inline">Y</span></span> and <span class="note-together"><span class="math inline">\mathrm{Var}(Y)=1+\sigma^2=1/K</span>,</span> we have</p>
+<p><span class="math display">
+\mathrm{Var}\big(\overline T(\overline X,Y)\big)={K^2\,\mathrm{Var}(Y)+(1-K)}={K+(1-K)=1}
+</span></p>
+<p>and</p>
+<p><span class="math display">
+\mathrm{Cov}\big(\overline T(\overline X,Y),Y\big)=K\,\mathrm{Var}(Y)=1,
+</span></p>
+<p>which are the values of <span class="note-together"><span class="math inline">\mathrm{Var}(X)</span></span> and <span class="note-together"><span class="math inline">\mathrm{Cov}(X,Y)</span>.</span> Therefore, <span class="note-together"><span class="math inline">(\overline T(\overline X,Y),Y)</span></span> has the same distribution as <span class="note-together"><span class="math inline">(X,Y)</span>.</span> With <span class="note-together"><span class="math inline">s=\sqrt{1-K}</span>,</span> the cost of this map is</p>
+<p><span class="math display">
+{\mathbb{E}\big[\tfrac12(\overline T(\overline X,Y)-\overline X)^2\big]}={\tfrac12\big(K+(1-s)^2\big)}={1-s},
+</span></p>
+<p>where we used <span class="note-together"><span class="math inline">K=1-s^2</span>.</span> For <span class="note-together"><span class="math inline">\sigma=1</span>,</span> the cost is <span class="note-together"><span class="math inline">1-\sqrt{1/2}\approx0.293</span>.</span></p>
+<p>We compare this value with the smallest cost without the block-triangular constraint, again for <span class="note-together"><span class="math inline">\sigma=1</span>.</span> The independent coupling and the joint distribution are Gaussian distributions with zero mean and with the covariance matrices</p>
+<p><span class="math display">
+\Sigma_0=\begin{pmatrix}1&amp;0\\0&amp;2\end{pmatrix}
+\quad\text{and}\quad
+\Sigma_1=\begin{pmatrix}1&amp;1\\1&amp;2\end{pmatrix},
+</span></p>
+<p>respectively. According to the formula for the <span class="note-together"><span class="math inline">W_2</span></span> distance between two such distributions, the smallest cost <span class="math inline">{\tfrac12W_2^2(\mathbf{P}_X\otimes\mathbf{P}_Y,\mathbf{P}_{X,Y})}</span> is equal to</p>
+<p><span class="math display">
+{\tfrac12\mathrm{tr}(\Sigma_0+\Sigma_1)-\mathrm{tr}\,M^{1/2}}={3-\sqrt{5+2\sqrt2}}\approx0.202,
+</span></p>
+<p>where <span class="note-together"><span class="math inline">M=\Sigma_0^{1/2}\Sigma_1\Sigma_0^{1/2}</span></span> satisfies <span class="note-together"><span class="math inline">\mathrm{tr}\,M=5</span></span> and <span class="note-together"><span class="math inline">\det M=2</span>,</span> and where we used the identity <span class="math inline">\mathrm{tr}\,M^{1/2}={\sqrt{\mathrm{tr}\,M+2\sqrt{\det M}}}</span> for positive definite matrices of size two.</p>
+</div>
+</details>
+</section>
+<section id="sec-samples" class="level2" data-number="8">
+<h2 data-number="8" data-anchor-id="sec-samples"><span class="header-section-number">8</span> Learning the map from samples</h2>
+<p>In this section, we turn (<a href="#eq-condmaxmin" class="quarto-xref">13</a>) into an algorithm. Let <span class="note-together"><span class="math inline">(X^i,Y^i)</span>,</span> for <span class="note-together"><span class="math inline">i=1,\dots,N</span>,</span> be independent samples from <span class="note-together"><span class="math inline">\mathbf{P}_{X,Y}</span>,</span> let <span class="note-together"><span class="math inline">\overline X{}^i=X^{\tau(i)}</span></span> be the shuffled copies, and let <span class="note-together"><span class="math inline">T^i=T(\overline X{}^i,Y^i)</span></span> denote the points to which <span class="note-together"><span class="math inline">T</span></span> moves them. Replacing the expectations by averages, and the functions <span class="note-together"><span class="math inline">f</span></span> and <span class="note-together"><span class="math inline">T</span></span> by two neural networks, we obtain the problem</p>
+<p><span id="eq-empirical"><span class="math display">
+\sup_{f\in\mathcal F}\;\inf_{T\in\mathcal T}\;\frac1N\sum_{i=1}^N\Big[f(X^i,Y^i)-f(T^i,Y^i)+\tfrac12\left\|T^i-\overline X{}^i\right\|^2\Big],
+\tag{14}</span></span></p>
+<p>where <span class="note-together"><span class="math inline">\mathcal F</span></span> and <span class="note-together"><span class="math inline">\mathcal T</span></span> are the sets of functions that the two networks can represent. The training alternates between several updates of <span class="note-together"><span class="math inline">T</span>,</span> which decrease the objective, and one update of <span class="note-together"><span class="math inline">f</span>,</span> which increases it. Only samples enter the objective, and the likelihood is never evaluated. For the example of <a href="#fig-learned" class="quarto-xref">Figure&nbsp;5</a>, in which <span class="note-together"><span class="math inline">X</span></span> and <span class="note-together"><span class="math inline">Y</span></span> are real numbers, one training step in PyTorch reads as follows; <code>update</code> takes one gradient step that decreases its first argument. In this example, new samples are drawn at every step. When only <span class="note-together"><span class="math inline">N</span></span> samples are available, as in a particle filter, the batches are drawn from these samples.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x, y <span class="op">=</span> joint_samples(BATCH)    <span class="co"># samples of the joint distribution</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Inner problem: several updates of the map T</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(INNER):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    xbar <span class="op">=</span> shuffle(x)          <span class="co"># samples of the independent coupling</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    moved <span class="op">=</span> T(xbar, y)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    update((<span class="fl">0.5</span> <span class="op">*</span> (moved <span class="op">-</span> xbar)<span class="op">**</span><span class="dv">2</span> <span class="op">-</span> f(moved, y)).mean(), optimizer_T)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Outer problem: one update of the potential f</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>moved <span class="op">=</span> T(shuffle(x), y).detach()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>update((f(moved, y) <span class="op">-</span> f(x, y)).mean(), optimizer_f)</span></code></pre></div>
+<p>After training, a new observation <span class="note-together"><span class="math inline">y^*</span></span> requires no further optimization: if <span class="note-together"><span class="math inline">X^i\sim\mathbf{P}_X</span>,</span> the points <span class="note-together"><span class="math inline">T(X^i,y^*)</span></span> are approximate samples from the posterior <span class="note-together"><span class="math inline">\mathbf{P}_{X\mid Y=y^*}</span>.</span></p>
+<div id="fig-learned" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-learned-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="nf" data-figure="learned" data-alt="The prior particles on the line at y-star are moved by the learned map. At the end of the training, and at the starting value of y-star, the histogram of the moved particles has two groups, at the two modes of the exact posterior."><noscript><img src="learned.svg" alt="The prior particles on the line at y-star are moved by the learned map. At the end of the training, and at the starting value of y-star, the histogram of the moved particles has two groups, at the two modes of the exact posterior." loading="lazy" class="figure-img"></noscript></div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-learned-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<strong>Figure&nbsp;5.</strong> The learned map, with a running average of its weights, after different numbers of training steps, on the toy example of <a href="#fig-conditioning" class="quarto-xref">Figure&nbsp;4</a>. The map is learned from samples only, by one pair of small networks for all values of <span class="note-together"><span class="math inline">y</span>;</span> the bars show the distribution of <span class="note-together"><span class="math inline">T(\overline X,y^*)</span>,</span> and the line is the exact posterior, which is not used in the training. Run through the training, and then change <span class="note-together"><span class="math inline">y^*</span>.</span> When the two modes are well separated, most of the remaining error comes from the particles that start near <span class="note-together"><span class="math inline">x=0</span>,</span> where the exact map is steep; the error is largest at large values of <span class="note-together"><span class="math inline">y^*</span>,</span> where the two modes are far apart and the exact map is steepest. This example illustrates the method and does not reproduce a result of <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>]</span> (<a href="https://arxiv.org/abs/2310.13886">paper</a>, <a href="https://github.com/Mohd9485/Filtering-with-Optimal-Transport">code</a>, <a href="train.py">training script of this example</a>).
+</figcaption>
+</figure>
+</div>
+<details class="note-more"><summary>An error bound for the learned map</summary>
+<div class="note-more-body">
+<p>Under the assumptions of <a href="#thm-conditional" class="quarto-xref">Theorem&nbsp;2</a>, let <span class="note-together"><span class="math inline">J(f,T)</span></span> denote the objective of (<a href="#eq-condmaxmin" class="quarto-xref">13</a>), and let <span class="note-together"><span class="math inline">(f,T)</span></span> be a learned pair for which the expectations below are finite. Suppose that <span class="math inline">x\mapsto\tfrac12\left\|x\right\|^2-f(x,y)</span> is <span class="note-together"><span class="math inline">\alpha</span>-strongly</span> convex for every <span class="note-together"><span class="math inline">y</span>,</span> with <span class="note-together"><span class="math inline">\alpha&gt;0</span>.</span> The <em>optimality gap</em> of the pair is</p>
+<p><span class="math display">
+\epsilon(f,T)={\Big(J(f,T)-\inf_SJ(f,S)\Big)}+{\Big(\sup_g\inf_SJ(g,S)-\inf_SJ(f,S)\Big)},
+</span></p>
+<p>in which the first term measures the error of the inner problem and the second term the error of the outer problem. The following bound is given in <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>, Proposition 2.4]</span>:</p>
+<p><span class="math display">
+\mathbb{E}\left\|T(\overline X,Y)-\overline T(\overline X,Y)\right\|^2\le\frac4\alpha\,\epsilon(f,T).
+</span></p>
+<p>We derive it under the assumptions stated here. Let <span class="note-together"><span class="math inline">T_f(\overline x,y)</span></span> be the minimizer of <span class="note-together"><span class="math inline">x\mapsto\tfrac12\left\|x-\overline x\right\|^2-f(x,y)</span>,</span> which is also <span class="note-together"><span class="math inline">\alpha</span>-strongly</span> convex; hence <span class="note-together"><span class="math inline">\inf_SJ(f,S)=J(f,T_f)</span>.</span> The value of this function at a point <span class="note-together"><span class="math inline">x</span></span> exceeds its minimum by at least <span class="note-together"><span class="math inline">\tfrac\alpha2\left\|x-T_f(\overline x,y)\right\|^2</span>.</span> Taking <span class="note-together"><span class="math inline">x=T(\overline x,y)</span></span> and averaging gives</p>
+<p><span class="math display">
+{J(f,T)-J(f,T_f)}\ge\frac\alpha2\,\mathbb{E}\left\|T-T_f\right\|^2,
+</span></p>
+<p>where the maps are evaluated at <span class="note-together"><span class="math inline">(\overline X,Y)</span>.</span> For the second term, we note that <span class="note-together"><span class="math inline">(\overline T(\overline X,Y),Y)\sim\mathbf{P}_{X,Y}</span>,</span> so that the two terms with <span class="note-together"><span class="math inline">f</span></span> cancel in <span class="note-together"><span class="math inline">J(f,\overline T)</span>,</span> and <span class="note-together"><span class="math inline">J(f,\overline T)</span></span> is the cost of <span class="note-together"><span class="math inline">\overline T</span>,</span> which is the value of (<a href="#eq-condmaxmin" class="quarto-xref">13</a>). The same argument with <span class="note-together"><span class="math inline">x=\overline T(\overline x,y)</span></span> then gives</p>
+<p><span class="math display">
+\sup_g\inf_SJ(g,S)-J(f,T_f)={J(f,\overline T)-J(f,T_f)}\ge\frac\alpha2\,\mathbb{E}\left\|\overline T-T_f\right\|^2 .
+</span></p>
+<p>Adding the two inequalities and using <span class="math inline">\left\|a-b\right\|^2\le2\left\|a\right\|^2+2\left\|b\right\|^2</span> yields the bound. We remark that it controls the error on average over the observations, and not at one given value <span class="note-together"><span class="math inline">y^*</span>.</span></p>
+</div>
+</details>
+</section>
+<section id="sec-summary" class="level2" data-number="9">
+<h2 data-number="9" data-anchor-id="sec-summary"><span class="header-section-number">9</span> Summary</h2>
+<p>The construction replaces one source and one target by two joint distributions, and it keeps the observation fixed. <a href="#tbl-comparison" class="quarto-xref">Table&nbsp;1</a> compares the two problems.</p>
+<div id="tbl-comparison" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<strong>Table&nbsp;1.</strong> The transport problem with one target, and the conditional problem. The result of the conditional problem holds for almost every <span class="note-together"><span class="math inline">y</span>.</span>
+</figcaption>
+<div aria-describedby="tbl-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">One target</th>
+<th style="text-align: left;">Conditional</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Source</td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">\mathbf{P}</span></span></td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">\mathbf{P}_X\otimes\mathbf{P}_Y</span></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Target</td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">\mathbf{Q}</span></span></td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">\mathbf{P}_{X,Y}</span></span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Map</td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">z\mapsto T(z)</span></span></td>
+<td style="text-align: left;"><span class="math inline">(x,y)\mapsto(T(x,y),\,y)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Potential</td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">f(z')</span></span></td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">f(x,y)</span></span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Dual constraint</td>
+<td style="text-align: left;">all pairs <span class="note-together"><span class="math inline">(z,z')</span></span></td>
+<td style="text-align: left;">pairs with the same&nbsp;<span class="note-together"><span class="math inline">y</span></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Value</td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">\tfrac12W_2^2(\mathbf{P},\mathbf{Q})</span></span></td>
+<td style="text-align: left;"><span class="math inline">\mathbb{E}\big[\tfrac12W_2^2(\mathbf{P}_X,\mathbf{P}_{X\mid Y})\big]</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Result</td>
+<td style="text-align: left;"><span class="note-together"><span class="math inline">T_\#\mathbf{P}=\mathbf{Q}</span></span></td>
+<td style="text-align: left;"><span class="math inline">T(\cdot,y)_\#\mathbf{P}_X=\mathbf{P}_{X\mid Y=y}</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Three observations explain why the construction is useful. First, the max-min problem requires only samples from its source and from its target. Second, samples from the posterior are not available, whereas both joint distributions can be sampled, and the prior and the posterior are their slices. Third, a block-triangular map moves each pair within its own slice, so that one transport problem gives the map from the prior to the posterior for almost every observation. In nonlinear filtering, this step is repeated at each new measurement, where the prior is the previous posterior after it is propagated through the dynamics <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>]</span>.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-aljarrah2024" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">M. Al-Jarrah, N. Jin, B. Hosseini, and A. Taghvaei. <a href="https://proceedings.mlr.press/v235/al-jarrah24a.html">Nonlinear filtering with <span>B</span>renier optimal transport maps</a>. <em><span class="nocase">41st International Conference on Machine Learning (ICML)</span></em>, PMLR 235, 813–839, 2024. <a href="https://arxiv.org/abs/2310.13886">arXiv</a>, <a href="https://github.com/Mohd9485/Filtering-with-Optimal-Transport">Code</a></div>
+</div>
+<div id="ref-villani2009" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">C. Villani. <em><a href="https://doi.org/10.1007/978-3-540-71050-9"><span class="nocase">Optimal Transport: Old and New</span></a></em>. Springer, 2009.</div>
+</div>
+<div id="ref-rockafellar1970" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">R. T. Rockafellar. <em><a href="https://doi.org/10.1515/9781400873173"><span>Convex Analysis</span></a></em>. Princeton University Press, 1970.</div>
+</div>
+<div id="ref-makkuva2020" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">A. V. Makkuva, A. Taghvaei, S. Oh, and J. D. Lee. <a href="https://proceedings.mlr.press/v119/makkuva20a.html">Optimal transport mapping via input convex neural networks</a>. <em><span class="nocase">37th International Conference on Machine Learning (ICML)</span></em>, PMLR 119, 6672–6681, 2020. <a href="https://arxiv.org/abs/1908.10962">arXiv</a></div>
+</div>
+<div id="ref-rout2022" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">L. Rout, A. Korotin, and E. Burnaev. <a href="https://arxiv.org/abs/2110.02999">Generative modeling with optimal transport maps</a>. <em><span class="nocase">International Conference on Learning Representations (ICLR)</span></em>, 2022.</div>
+</div>
+<div id="ref-brenier1991" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">Y. Brenier. <a href="https://doi.org/10.1002/cpa.3160440402">Polar factorization and monotone rearrangement of vector-valued functions</a>. <em>Communications on Pure and Applied Mathematics</em>, 44(4), 375–417, 1991.</div>
+</div>
+<div id="ref-baptista2024" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[7] </div><div class="csl-right-inline">R. Baptista, B. Hosseini, N. B. Kovachki, and Y. M. Marzouk. <a href="https://doi.org/10.1137/23M1581546">Conditional sampling with monotone <span>GAN</span>s: From generative models to likelihood-free inference</a>. <em>SIAM/ASA Journal on Uncertainty Quantification</em>, 12(3), 868–900, 2024. <a href="https://arxiv.org/abs/2006.06755">arXiv</a></div>
+</div>
+<div id="ref-carlier2016" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[8] </div><div class="csl-right-inline">G. Carlier, V. Chernozhukov, and A. Galichon. <a href="https://doi.org/10.1214/15-AOS1401">Vector quantile regression: An optimal transport approach</a>. <em>The Annals of Statistics</em>, 44(3), 1165–1192, 2016. <a href="https://arxiv.org/abs/1406.4643">arXiv</a></div>
+</div>
+<div id="ref-hosseini2025" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[9] </div><div class="csl-right-inline">B. Hosseini, A. W. Hsu, and A. Taghvaei. <a href="https://doi.org/10.1137/23M1618922">Conditional optimal transport on function spaces</a>. <em>SIAM/ASA Journal on Uncertainty Quantification</em>, 13(1), 304–338, 2025. <a href="https://arxiv.org/abs/2311.05672">arXiv</a></div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mohd9485\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Mohammad Al-Jarrah · Guggenheim Hall 217.12, University of Washington, Seattle, WA 98195</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="figures.js"></script>
+
+
+
+
+<script src="../../site_libs/quarto-contrib/notes-1/notes.js"></script>
+</body></html>
