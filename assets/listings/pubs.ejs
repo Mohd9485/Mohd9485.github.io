@@ -65,9 +65,6 @@ const pubHtml = (it, inSection) => {
   if (it.abstract) {
     parts.push('<details class="pub-more"><summary>Abstract</summary><p class="pub-abstract">' + mathHtml(String(it.abstract).trim()) + '</p></details>');
   }
-  if (it.bibtex) {
-    parts.push('<details class="pub-more"><summary>BibTeX</summary><pre><code>' + esc(String(it.bibtex).trim()) + '</code></pre></details>');
-  }
   if (parts.length) h += '<div class="pub-links">' + parts.join('') + '</div>';
   return h + '</li>';
 };

@@ -514,18 +514,6 @@ main.content .pub-list > li { max-width: none; }
   max-width: 66ch;
   line-height: 1.6;
 }
-.pub-more pre {
-  margin: 8px 0 0;
-  padding: 12px 14px;
-  background: $ms-band;
-  border: 1px solid $ms-rule;
-  border-radius: 3px;
-  color: $ms-ink;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-x: auto;
-}
 .pub-group {
   margin: 44px 0 0;
   padding-bottom: 8px;
