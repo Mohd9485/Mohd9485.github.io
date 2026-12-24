@@ -1,0 +1,631 @@
+---
+title: "From the Monge problem to conditional distributions via block-triangular transport"
+description: "How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples."
+date: 2026-12-23
+topic: "Optimal transport"
+order: 1
+thumb: thumb-small.webp
+thumb_height: 276
+thumb_alt: "Joint samples in the plane, with a horizontal slice on which the marked particles gather in two groups."
+image: card.jpg
+image-alt: "The title of the note next to its figure: joint samples in the plane, a horizontal slice at the observed value, and below it the prior and the posterior, which has two modes."
+bibliography: references.bib
+---
+
+{{< include ../_macros.qmd >}}
+
+Many problems in estimation and inference ask for the distribution of a hidden variable $X$ given an observation $Y=y^*$, namely the conditional distribution $\PP_{X\mid Y=y^*}$, which is also called the *posterior*. In nonlinear filtering, for example, $X$ is the state of a dynamical system, and the posterior must be computed again each time a new measurement arrives. The goal of this note is to explain, step by step, how *optimal transport* (OT) provides a map that produces samples from the posterior for almost every observation, using only samples from the joint distribution of $X$ and $Y$.
+
+To this end, we begin with the problem of moving one distribution to another (Sections [-@sec-maps] to [-@sec-semidual]). We then replace the two distributions by two joint distributions, the independent coupling and the joint distribution of $X$ and $Y$, while constraining the map to keep the observation fixed; such maps are called *block-triangular* (Sections [-@sec-joint] to [-@sec-conditional]). The resulting max-min problem is the one solved in [@aljarrah2024]; in @sec-samples, we solve it on a small example with two neural networks.
+
+The derivations, the proofs, and a few remarks are closed; each one opens when its title is selected.
+
+## Transport maps {#sec-maps}
+
+Let $\PP$ and $\QQ$ be two probability distributions on $\RR^n$ with finite second moments, called the *source* and the *target*, and let $Z\sim\PP$. A measurable map $T:\RR^n\to\RR^n$ sends each point $z$ to the point $T(z)$; as a result, it carries the distribution $\PP$ to the distribution of $T(Z)$, which is called the *push-forward* of $\PP$ under $T$ and is denoted by $T_\#\PP$. The map $T$ is a *transport map* from $\PP$ to $\QQ$ when
+
+$$
+T_\#\PP=\QQ,
+$$ {#eq-push}
+
+that is, when $T(Z)\sim\QQ$. Such a map is useful for sampling: each sample of $\PP$ gives a sample of $\QQ$ through one evaluation of $T$.
+
+In general, many maps satisfy (@eq-push), as @fig-maps illustrates. To select one of them, the *Monge problem* asks for the transport map with the smallest average cost, where the cost of moving a point $z$ to a point $z'$ is $c(z,z')=\tfrac12\norm{z-z'}^2$:
+
+$$
+\inf_{T}\Big\{\EE\big[\tfrac12\norm{T(Z)-Z}^2\big]\;:\;T_\#\PP=\nobreak\QQ\Big\}.
+$$ {#eq-monge}
+
+A solution of (@eq-monge), when it exists, is called an *optimal transport map*. Monge himself considered the distance $\norm{z-z'}$ as the cost; we use the quadratic cost, because it gives the optimal map the structure described in @thm-brenier.
+
+::: {#fig-maps}
+::: {.nf figure="maps" alt="A cloud of particles moves from the source distribution P, a round cloud on the left, to the target distribution Q on the right, which consists of two interleaved crescents, a ring, or two blobs. Each particle keeps the color of its starting height."}
+:::
+
+Particles move along straight lines, $z(t)=(1-t)\,z+t\,T(z)$, from the source to the target. Both maps carry the same particles to the same target points, and only the pairing differs. The color of a particle marks its height at the start: under the arbitrary map the colors mix, whereas under the optimal map they largely keep their order from bottom to top. Moreover, under the optimal map, no two particles are ever at the same place at the same time.
+:::
+
+The problem (@eq-monge) is difficult to solve directly: the constraint (@eq-push) is nonlinear in $T$, and the set of transport maps is in general not convex and may even be empty.
+
+::: {.more title="An example without a transport map"}
+Let $\PP=\delta_0$ be a unit mass at zero, and let $\QQ=\tfrac12\delta_{-1}+\tfrac12\delta_{1}$. For every map $T$, the push-forward $T_\#\PP=\delta_{T(0)}$ is again one unit mass, which is never equal to $\QQ$. In other words, a map can merge mass, but it cannot split it.
+
+To see that the set of transport maps is in general not convex, let $\PP=\QQ=N(0,1)$. The maps $T_1(z)=z$ and $T_2(z)=-z$ both satisfy (@eq-push), whereas their average, the zero map, carries $\PP$ to $\delta_0$.
+:::
+
+::: {.more title="Why two particles never meet under the optimal map"}
+Consider finitely many particles and as many distinct target points, as in @fig-maps, and let $T$ be the pairing with the smallest total cost. For two particles that start at $z_1\neq z_2$, exchanging their targets cannot lower the cost, so that
+
+$$
+\norm{T(z_1)-z_1}^2+\norm{T(z_2)-z_2}^2\le\norm{T(z_2)-z_1}^2+\norm{T(z_1)-z_2}^2 .
+$$
+
+Expanding the squares and canceling the terms that appear on both sides yields
+
+$$
+{\langle z_1-z_2,\,T(z_1)-T(z_2)\rangle}\ge0 .
+$$
+
+Let $a=z_1-z_2$ and $b=T(z_1)-T(z_2)$, so that this inequality reads $\langle a,b\rangle\ge0$. At time $t$, the two particles are at $z_i(t)={(1-t)\,z_i}+t\,T(z_i)$ for $i=1,2$, and their difference is $d(t)=z_1(t)-z_2(t)={(1-t)\,a}+t\,b$. Therefore,
+
+$$
+\norm{d(t)}^2={(1-t)^2\norm{a}^2}+{2t(1-t)\,\langle a,b\rangle}+{t^2\norm{b}^2}\ge{(1-t)^2\norm{a}^2},
+$$
+
+which is positive for every $t<1$; at $t=1$, the two particles are at different target points. As a result, two particles are never at the same place at the same time, although their paths, as lines in the plane, may cross at different times.
+:::
+
+## Couplings {#sec-couplings}
+
+The goal of this section is to replace (@eq-monge) by a problem that always has a solution. To this end, following Kantorovich, we describe the transport of mass by a *coupling* of $\PP$ and $\QQ$, namely a joint distribution $\gamma$ of a pair $(Z,Z')$ with $Z\sim\PP$ and $Z'\sim\QQ$. Whereas a map sends each point $z$ to a single destination, a coupling may split the mass at $z$ among several destinations $z'$. Let $\Pi(\PP,\QQ)$ denote the set of all couplings. The *Kantorovich problem* asks for the coupling with the smallest average cost:
+
+$$
+\min_{\gamma\in\Pi(\PP,\QQ)}\;\EE_{(Z,Z')\sim\gamma}\big[\tfrac12\norm{Z-Z'}^2\big].
+$$ {#eq-kantorovich}
+
+The set $\Pi(\PP,\QQ)$ is never empty, because it contains the *independent coupling* $\PP\otimes\QQ$, under which $Z$ and $Z'$ are independent. Moreover, this set is convex and the objective is linear in $\gamma$, so that (@eq-kantorovich) is a linear program over probability distributions. Each transport map $T$ gives a coupling, the distribution of the pair $(Z,T(Z))$, whose cost in (@eq-kantorovich) is equal to the cost of $T$ in (@eq-monge); therefore, the value of (@eq-kantorovich) is never larger than the value of (@eq-monge). The minimum is attained [@villani2009, Theorem 4.1], and it defines the *[2-Wasserstein]{.note-together} distance* $W_2$ between the two distributions: the value of (@eq-kantorovich) is $\tfrac12W_2^2(\PP,\QQ)$.
+
+::: {#fig-couplings}
+::: {.nf figure="couplings" alt="Pairs of points z and z-prime in the plane, with the density of P above and the density of Q, which has two modes, on the side. The pairs gather around an increasing curve, the graph of the optimal map."}
+:::
+
+Couplings of two distributions on the real line. Each point is a pair $(z,z')$, and every coupling shown has the same marginal distributions, $\PP$ and $\QQ$. As the coupling changes from the independent one to the optimal one, the pairs gather on the graph of the optimal map, and the average cost decreases.
+:::
+
+## The dual problem {#sec-dual}
+
+The goal of this section is to bound the value of (@eq-kantorovich) from below. To this end, let $f$ and $g$ be two bounded continuous functions, called *potentials*, that satisfy
+
+$$
+g(z)+f(z')\le\tfrac12\norm{z-z'}^2\quad\allowbreak{\text{for all }z,z'\in\RR^n}.
+$$ {#eq-feasible}
+
+Taking the expectation of both sides under a coupling $\gamma$, and using the fact that $Z\sim\PP$ and $Z'\sim\QQ$, we obtain
+
+$$
+\EE[g(Z)]+\EE[f(Z')]\le\EE_{(Z,Z')\sim\gamma}\big[\tfrac12\norm{Z-Z'}^2\big].
+$$
+
+The left-hand side does not depend on $\gamma$. Therefore, each pair of potentials that satisfies (@eq-feasible) gives a lower bound on the value of (@eq-kantorovich), and the *dual problem* asks for the best of these bounds,
+
+$$
+\sup_{f,\,g}\Big\{\EE[g(Z)]+\EE[f(Z')]\Big\},
+$$ {#eq-dual}
+
+where the supremum is over all pairs of potentials that satisfy (@eq-feasible). There is no gap between the two problems: the values of (@eq-kantorovich) and (@eq-dual) are equal [@villani2009, Theorem 5.10].
+
+::: {.more title="Derivation of the dual problem"}
+Recall that $c(z,z')=\tfrac12\norm{z-z'}^2$. The dual problem is obtained by replacing the two marginal constraints on $\gamma$ with two Lagrange multipliers, $g$ and $f$.
+
+**Step 1:** Let $\gamma$ be a finite nonnegative measure on the pairs $(z,z')$, which is not required to be a coupling, and consider
+
+$$
+\sup_{f,\,g}\Big\{\EE[g(Z)]+\EE[f(Z')]-{\int\big(g(z)+f(z')\big)\,d\gamma(z,z')}\Big\}
+$$
+
+over all bounded continuous $f$ and $g$. If $\gamma\in\Pi(\PP,\QQ)$, the expression in braces vanishes for every $f$ and $g$, and the supremum is zero. Otherwise, at least one of the marginals of $\gamma$ differs from the required one, and the expression is positive for some $f$ and $g$; replacing them by $kf$ and $kg$ with $k\to\infty$ shows that the supremum is $+\infty$. As a result, adding this supremum to the objective enforces the constraint, and the value of (@eq-kantorovich) is equal to
+
+$$
+\inf_{\gamma\ge0}\;\sup_{f,\,g}\Big\{\int c\,d\gamma+\EE[g(Z)]+\EE[f(Z')]-{\int\big(g(z)+f(z')\big)\,d\gamma(z,z')}\Big\}.
+$$
+
+**Step 2:** Exchanging the infimum and the supremum gives
+
+$$
+\sup_{f,\,g}\Big\{\EE[g(Z)]+\EE[f(Z')]+\inf_{\gamma\ge0}{\int\big(c(z,z')-g(z)-f(z')\big)\,d\gamma(z,z')}\Big\}.
+$$
+
+In general, such an exchange can only decrease the value; that it leaves the value unchanged in this problem is the content of the duality theorem [@villani2009, Theorem 5.10].
+
+**Step 3:** It remains to compute the inner infimum. If (@eq-feasible) holds, the integrand is nonnegative, and the infimum is zero, attained at $\gamma=0$. If (@eq-feasible) fails at a pair $(z_0,z_0')$, the integrand is negative there, and the choice $\gamma=k\,\delta_{(z_0,z_0')}$ with $k\to\infty$ shows that the infimum is $-\infty$. Therefore, only the potentials that satisfy (@eq-feasible) contribute to the supremum, and we arrive at (@eq-dual).
+:::
+
+## One potential and one map {#sec-semidual}
+
+The dual problem (@eq-dual) has two unknown functions and one constraint for each pair of points. In this section, we remove one of the functions together with the constraint, and we bring the transport map back. For a given $f$, the largest function $g$ that satisfies (@eq-feasible) is the [*c-transform*]{.note-together} of $f$,
+
+$$
+f^c(z)=\inf_{z'\in\RR^n}\Big\{\tfrac12\norm{z-z'}^2-f(z')\Big\}.
+$$ {#eq-ctransform}
+
+If $f$ is bounded and continuous, so is $f^c$; hence replacing $g$ by $f^c$ respects the constraint, and it can only increase the objective of (@eq-dual). Therefore, the dual problem has the same value as the *semi-dual problem*, in which $f$ is an arbitrary bounded continuous function:
+
+$$
+\sup_{f}\Big\{\EE[f(Z')]+\EE[f^c(Z)]\Big\}.
+$$ {#eq-semidual}
+
+::: {.more title="Why the [c-transform]{.note-together} is again bounded and continuous"}
+Let $f$ be bounded and continuous. Since the cost is nonnegative, $f^c\ge-\sup f$; moreover, choosing $z'=z$ in (@eq-ctransform) gives $f^c\le-f$. Therefore, $f^c$ is bounded. Expanding the square in (@eq-ctransform) gives
+
+$$
+\tfrac12\norm{z}^2-f^c(z)=\sup_{z'\in\RR^n}\Big\{\langle z,z'\rangle-{\big(\tfrac12\norm{z'}^2-f(z')\big)}\Big\},
+$$
+
+which is a supremum of affine functions of $z$; hence the left-hand side is convex. Since it is also finite at every point of $\RR^n$, it is continuous [@rockafellar1970, Corollary 10.1.1], and therefore $f^c$ is continuous.
+:::
+
+For each point $z$, the infimum in (@eq-ctransform) selects a point $z'$. Denoting this point by $T(z)$ and optimizing over the map $T$ instead, we arrive at the max-min problem
+
+$$
+\sup_{f}\,\inf_{T}\Big\{\EE[f(Z')]-\EE[f(T(Z))]+\EE\big[\tfrac12\norm{T(Z)-Z}^2\big]\Big\}.
+$$ {#eq-maxmin}
+
+Here, the infimum is over all measurable maps; in particular, $T$ is not required to satisfy (@eq-push). This constraint is enforced by the potential, which plays the role of a Lagrange multiplier for the Monge problem: the first two terms compare the target $\QQ$ with the distribution of $T(Z)$, and they cancel for every $f$ if and only if $T_\#\PP=\QQ$, whereas the last term is the transport cost. By construction, the value of (@eq-maxmin) is the value of the Kantorovich problem; @thm-brenier below gives a condition under which it is also the value of the Monge problem.
+
+::: {.more title="Why a map can replace the infimum"}
+Let $f$ be bounded and continuous. By the definition of the infimum, every measurable map $T$ satisfies
+
+$$
+f^c(Z)\le{\tfrac12\norm{T(Z)-Z}^2-f(T(Z))},
+$$
+
+and taking the expectation shows that $\EE[f^c(Z)]$ is a lower bound for every map. Conversely, let $\varepsilon>0$, and let $z_1',z_2',\dots$ be a sequence that is dense in $\RR^n$. For each $z$, let $T_\varepsilon(z)$ be the first point $z'$ of this sequence such that
+
+$$
+\tfrac12\norm{z-z'}^2-f(z')\le f^c(z)+\varepsilon,
+$$
+
+which exists because $f$ is continuous. The map $T_\varepsilon$ is measurable, because it takes countably many values, each of them on a measurable set, and it satisfies ${\EE\big[\tfrac12\norm{T_\varepsilon(Z)-Z}^2-f(T_\varepsilon(Z))\big]}\le{\EE[f^c(Z)]+\varepsilon}$. Since $\varepsilon$ is arbitrary,
+
+$$
+\EE[f^c(Z)]=\inf_T{\EE\big[\tfrac12\norm{T(Z)-Z}^2-f(T(Z))\big]},
+$$
+
+and substituting this identity in (@eq-semidual) gives (@eq-maxmin).
+
+The infimum in (@eq-ctransform) is attained, because the function $z'\mapsto\tfrac12\norm{z-z'}^2-f(z')$ is continuous and tends to infinity as $\norm{z'}\to\infty$. When the minimizer is unique for $\PP$-almost every $z$, we denote it by $T_f(z)$. It is the limit of $T_\varepsilon(z)$ as $\varepsilon\to0$ and therefore measurable, and the map $T_f$ attains the infimum over the maps.
+:::
+
+::: {.more title="How the potential enforces the constraint"}
+Let $f$ and $h$ be bounded and continuous, and suppose that the minimizer $T_f(z)$ in (@eq-ctransform) is unique for $\PP$-almost every $z$. We compute the change in the objective of (@eq-semidual) when $f$ is replaced by $f+\varepsilon h$ with a small $\varepsilon>0$. The point $T_f(z)$ is a candidate in the infimum that defines $(f+\varepsilon h)^c(z)$, and a minimizer $z_\varepsilon$ of that infimum is a candidate in the infimum that defines $f^c(z)$. Therefore,
+
+$$
+-h(z_\varepsilon)\;\le\;\frac{(f+\varepsilon h)^c(z)-f^c(z)}{\varepsilon}\;\le\;-h(T_f(z)).
+$$
+
+As $\varepsilon\to0$, the points $z_\varepsilon$ stay in a bounded set and converge to the unique minimizer $T_f(z)$, so that both bounds tend to $-h(T_f(z))$. Moreover, the ratio is bounded by $\sup|h|$; therefore, the dominated convergence theorem applies, and the derivative of the objective in the direction $h$ is
+
+$$
+\EE[h(Z')]-\EE[h(T_f(Z))].
+$$
+
+This derivative is zero for every $h$ if and only if $T_f(Z)\sim\QQ$. Since the objective of (@eq-semidual) is concave in $f$, we conclude that $f$ attains the supremum exactly when $T_f$ is a transport map from $\PP$ to $\QQ$. In this case, the two terms that contain $f$ cancel in the objective of (@eq-maxmin), so that the cost of $T_f$ is equal to the value of (@eq-kantorovich), and $T_f$ is an optimal transport map.
+
+A potential that attains the supremum may not exist among the bounded functions. Indeed, comparing $z'=T_f(z)$ with $z'=z$ in (@eq-ctransform) gives ${\tfrac12\norm{T_f(z)-z}^2}\le{f(T_f(z))-f(z)}\le{2\sup|f|}$, so that $T_f$ moves every point by at most $2\sqrt{\sup|f|}$; the optimal map from $N(0,1)$ to $N(0,4)$, in contrast, is $z\mapsto2z$. For this reason, @thm-brenier allows a potential that is not bounded.
+:::
+
+The objective of (@eq-maxmin) has a property that is essential for computations: it contains only expectations under $\PP$ and $\QQ$, which can be approximated by averages over samples. This property is the basis of the methods in [@makkuva2020] and [@rout2022], in which neural networks are trained to solve problems of this form.
+
+The following theorem describes the solution.
+
+::: {#thm-brenier}
+## Brenier
+Suppose that $\PP$ has a density. Then, the Monge problem (@eq-monge) has a solution $\overline T$, which is unique $\PP$-almost everywhere; the distribution of $(Z,\overline T(Z))$ is the only solution of (@eq-kantorovich); and the problems (@eq-monge), (@eq-kantorovich), (@eq-dual), (@eq-semidual), and (@eq-maxmin) all have the value $\tfrac12W_2^2(\PP,\QQ)$. Moreover, there is an *optimal potential*, namely a function $\overline f:\RR^n\to[-\infty,\infty)$ that is integrable under $\QQ$ and satisfies
+
+$$
+\EE[\overline f(Z')]+\EE[\overline f^{\,c}(Z)]=\tfrac12W_2^2(\PP,\QQ),
+$$
+
+and the optimal map is
+
+$$
+\overline T(z)={z-\nabla\overline f^{\,c}(z)}={\nabla\Big(\tfrac12\norm{z}^2-\overline f^{\,c}(z)\Big)}
+$$
+
+for $\PP$-almost every $z$, where the function $\tfrac12\norm{\cdot}^2-\overline f^{\,c}$ is convex.
+:::
+
+This theorem goes back to Brenier [@brenier1991], who considered a source with a density on a bounded domain; the case of finite second moments is treated in [@villani2009, Chapter 9]. An optimal potential is in general neither bounded nor continuous; for this reason, bounded continuous potentials may only approach the supremum in (@eq-semidual), without attaining it. The gradient of a convex function is the counterpart in $\RR^n$ of a nondecreasing function; on the real line, $\overline T$ is the nondecreasing map that sends each quantile of $\PP$ to the same quantile of $\QQ$.
+
+::: {.more title="How the potential determines the map"}
+For an optimal potential $\overline f$, the difference between the two sides of (@eq-feasible), namely the *slack* $\tfrac12\norm{z-z'}^2-\overline f^{\,c}(z)-\overline f(z')$, is nonnegative for every $z'$, and, for $\PP$-almost every $z$, it is zero at $z'=\overline T(z)$. The figure shows this slack for the two distributions of @fig-couplings: as the point $z$ moves, the point at which the slack touches zero follows the graph of the optimal map.
+
+::: {.nf figure="potential" alt="Left: the increasing graph of the optimal map, with one point z and its image marked. Right: for this z, the slack as a function of z-prime, which is zero exactly at the image of z."}
+:::
+
+::: {.note-caption}
+Left: the graph of the optimal map. Right: the slack as a function of $z'$, on the same vertical axis.
+:::
+:::
+
+::: {.more title="Proof of Theorem 1"}
+::: {.proof}
+Recall that $c(z,z')=\tfrac12\norm{z-z'}^2$. Since $c(z,z')\le\norm{z}^2+\norm{z'}^2$ and both distributions have finite second moments, the duality theorem [@villani2009, Theorem 5.10] provides an optimal coupling $\overline\gamma$ in (@eq-kantorovich) and a function $\overline f:\RR^n\to[-\infty,\infty)$, integrable under $\QQ$, such that $\overline f^{\,c}$ is integrable under $\PP$ and
+
+$$
+\EE[\overline f^{\,c}(Z)]+\EE[\overline f(Z')]=\EE_{(Z,Z')\sim\overline\gamma}\big[c(Z,Z')\big]=\tfrac12W_2^2(\PP,\QQ).
+$$
+
+The values of (@eq-kantorovich), (@eq-dual), (@eq-semidual), and (@eq-maxmin) are equal, as shown above; it remains to consider the Monge problem.
+
+**Step 1 (zero slack):** Let $(Z,Z')\sim\overline\gamma$. The random variable $c(Z,Z')-\overline f^{\,c}(Z)-\overline f(Z')$ is nonnegative by (@eq-ctransform), and its expectation is zero by the identity above. Therefore, it is zero almost surely.
+
+**Step 2 (a convex function):** Let $\varphi(z)=\tfrac12\norm{z}^2-\overline f^{\,c}(z)$. Expanding the square in (@eq-ctransform) gives
+
+$$
+\varphi(z)=\sup_{z'}\Big\{\langle z,z'\rangle-{\big(\tfrac12\norm{z'}^2-\overline f(z')\big)}\Big\},
+$$
+
+which is a supremum of affine functions of $z$, one for each point $z'$ with $\overline f(z')>-\infty$; hence $\varphi$ is convex. If the slack is zero at $(z,z')$, then $z'$ attains this supremum at $z$, whereas at any other point $w$ it only gives a lower bound. Subtracting the two expressions yields
+
+$$
+\varphi(w)\ge\varphi(z)+{\langle w-z,\,z'\rangle}\quad\allowbreak\text{for all }w,
+$$
+
+that is, $z'$ is a subgradient of $\varphi$ at $z$.
+
+**Step 3 (differentiability):** Since $\overline f^{\,c}$ is integrable under $\PP$, the convex set on which $\varphi$ is finite has probability one under $\PP$. The boundary of a convex set has zero volume, and a convex function is differentiable at almost every interior point of the set on which it is finite [@rockafellar1970, Theorem 25.5]. Since $\PP$ has a density, it follows that $\varphi$ is differentiable at $\PP$-almost every $z$, where $\nabla\varphi(z)$ is its only subgradient. Combining this fact with Steps 1 and 2 gives $Z'=\nabla\varphi(Z)$ almost surely.
+
+**Step 4 (conclusion):** Let $\overline T=\nabla\varphi$ where $\varphi$ is differentiable, and $\overline T=0$ elsewhere; this map is measurable, because the partial derivatives of $\varphi$ are limits of difference quotients. Step 3 shows that $\overline\gamma$ is the distribution of $(Z,\overline T(Z))$. Since Steps 1 to 3 apply to every optimal coupling, with the same potential $\overline f$, this distribution is the only solution of (@eq-kantorovich). Moreover, $\overline T(Z)\sim\QQ$, so that $\overline T$ is a transport map whose cost is the value of (@eq-kantorovich). Since the value of (@eq-monge) is never smaller, $\overline T$ solves the Monge problem, and the two values are equal. Finally, let $T$ be another solution of (@eq-monge). The distribution of $(Z,T(Z))$ is then an optimal coupling, and Steps 1 to 3 give $T(Z)=\nabla\varphi(Z)=\overline T(Z)$ almost surely, which shows that the solution is unique $\PP$-almost everywhere.
+:::
+:::
+
+## From one target to joint distributions {#sec-joint}
+
+We now return to the inference problem. Let $X\in\RR^n$ be the hidden variable, with the *prior* distribution $\PP_X$, and let $Y\in\RR^m$ be the observation. The goal is to find a map $T(x,y)$ that carries the prior to the posterior:
+
+$$
+T(\cdot,y)_\#\PP_X=\nobreak\PP_{X\mid Y=y}\quad\allowbreak\text{for almost every }y,
+$$ {#eq-goal}
+
+where "almost every $y$" always refers to the distribution $\PP_Y$ of the observation; the posterior itself is only determined for almost every $y$. One could apply @sec-semidual with the source $\PP_X$ and the target $\PP_{X\mid Y=y}$. However, two difficulties arise. First, a separate problem must be solved for each value $y$. Second, the objective of (@eq-maxmin) requires samples from the target, that is, from the unknown posterior. In contrast, independent samples $(X^i,Y^i)$ from the joint distribution $\PP_{X,Y}$ are often easy to generate: one draws $X^i$ from the prior, and then $Y^i$ from the observation model given $X^i$.
+
+The remedy is to transport joint distributions. We call the conditional distribution of the first component given $Y=y$ the *slice* of a joint distribution at $y$, and we use the same word for the set of pairs $(x,y)$ with this value of $y$. The target is $\PP_{X,Y}$, whose slice at $y$ is the posterior $\PP_{X\mid Y=y}$. The source is the *independent coupling* $\PP_X\otimes\PP_Y$, namely the distribution of $(\overline X,Y)$, where $\overline X\sim\PP_X$ is independent of $(X,Y)$; its slice at every $y$ is the prior $\PP_X$. The two joint distributions have the same marginals, $\PP_X$ and $\PP_Y$, and they differ only in the dependence between the two components.
+
+Samples of the source are obtained by shuffling samples of the target. Let $\tau$ be a random permutation of the indices $1,\dots,N$, and let $\overline X{}^i=X^{\tau(i)}$. Up to a term of order $1/N$, which is described below, the shuffle removes the dependence between the two components, and the pairs $(\overline X{}^i,Y^i)$ serve as samples from $\PP_X\otimes\PP_Y$, as illustrated in @fig-shuffle.
+
+::: {#fig-shuffle}
+::: {.nf figure="shuffle" alt="Samples of the joint distribution lie along a parabola. After the values of x are shuffled, the pairs fill the plane without any dependence between x and y, while the densities of x and y on the margins stay the same."}
+:::
+
+The joint samples $(X^i,Y^i)$ become the pairs $(\overline X{}^i,Y^i)$ when the values of $x$ are shuffled. The six marked samples exchange their values of $x$ and keep their values of $y$. Before and after the shuffle, the values of $x$ are the same, and so are the values of $y$; only the pairing changes.
+:::
+
+::: {.more title="Why shuffling gives the independent coupling"}
+If $\tau(i)\neq i$, then $\overline X{}^i$ comes from another sample; it is therefore independent of $Y^i$, and the pair $(\overline X{}^i,Y^i)$ has the distribution $\PP_X\otimes\PP_Y$. If $\tau(i)=i$, the pair is an original sample with the distribution $\PP_{X,Y}$. For a permutation that is drawn uniformly at random, and independently of the samples, the second case has probability $1/N$, so that each pair has the distribution
+
+$$
+\Big(1-\frac1N\Big)\,\PP_X\otimes\PP_Y+\frac1N\,\PP_{X,Y},
+$$
+
+which tends to $\PP_X\otimes\PP_Y$ as $N$ grows. If the permutation has no fixed point, each pair has exactly the distribution $\PP_X\otimes\PP_Y$. In general, the $N$ pairs are not independent of each other, because they share the same samples; however, the expectation of an average over the pairs only depends on the distribution of each pair.
+:::
+
+## The block-triangular structure {#sec-triangular}
+
+A general transport map from $\PP_X\otimes\PP_Y$ to $\PP_{X,Y}$ may change both components, and in particular the value of the observation. We only consider the maps that keep it,
+
+$$
+(x,y)\;\mapsto\;(T(x,y),\,y),
+$$ {#eq-triangular}
+
+which are called *block-triangular*, because the second component does not depend on $x$, so that the Jacobian matrix of such a map has a block of zeros below its diagonal. A block-triangular map moves each pair within its own slice: it keeps $y$ and moves $x$. The following result shows that this structure is what turns a transport of joint distributions into conditioning.
+
+::: {#prp-recovery}
+## Recovery of the conditional distribution
+Let $\overline X\sim\PP_X$ be independent of $Y\sim\PP_Y$, and let $T:\RR^n\times\RR^m\to\RR^n$ be a measurable map. Then,
+
+$$
+{(T(\overline X,Y),\,Y)\sim\PP_{X,Y}}
+\quad\Longleftrightarrow\quad
+{T(\cdot,y)_\#\PP_X=\PP_{X\mid Y=y}\ \text{ for almost every }y}.
+$$
+:::
+
+In other words, a block-triangular map carries the independent coupling to the joint distribution if and only if it carries, on almost every slice, the prior to the posterior. The implication from left to right is justified in [@aljarrah2024, Appendix B.1], and it is also a special case of [@baptista2024, Theorem 2.4].
+
+::: {.more title="Proof of Proposition 1"}
+::: {.proof}
+Let $\phi$ and $\psi$ be bounded measurable functions of $x$ and of $y$, respectively, and define
+
+$$
+{a_\phi(y)=\EE[\phi(T(\overline X,y))]},\qquad\allowbreak{b_\phi(y)=\EE[\phi(X)\mid Y=y]}.
+$$
+
+The first is the average of $\phi$ under $T(\cdot,y)_\#\PP_X$, and the second is the average of $\phi$ under the posterior $\PP_{X\mid Y=y}$. Since $\overline X$ is independent of $Y$, conditioning on $Y=y$ does not change the distribution of $\overline X$; hence
+
+$$
+\EE\big[\phi(T(\overline X,Y))\,\psi(Y)\big]=\EE\big[a_\phi(Y)\,\psi(Y)\big]
+$$
+
+and
+
+$$
+\EE\big[\phi(X)\,\psi(Y)\big]=\EE\big[b_\phi(Y)\,\psi(Y)\big],
+$$
+
+where the second identity is the definition of the conditional distribution.
+
+**Step 1 (from the joint distributions to one function):** Suppose that $(T(\overline X,Y),Y)\sim\PP_{X,Y}$. Then, the left-hand sides of the two identities are equal, so that ${\EE[(a_\phi(Y)-b_\phi(Y))\,\psi(Y)]}=0$ for every $\psi$. Since $\psi$ is arbitrary, $a_\phi(y)=b_\phi(y)$ for almost every $y$.
+
+**Step 2 (from one function to the distributions):** The set of values $y$ excluded in Step 1 has probability zero, but it may depend on $\phi$. We therefore apply Step 1 to countably many functions, namely the indicator functions of the sets $(-\infty,q_1]\times\dots\times(-\infty,q_n]$ with rational $q_1,\dots,q_n$. The union of the excluded sets still has probability zero, and for every $y$ outside this union, $T(\cdot,y)_\#\PP_X$ and $\PP_{X\mid Y=y}$ give the same probability to each of these sets. Since these probabilities determine a distribution on $\RR^n$, the two distributions are equal for almost every $y$.
+
+**Step 3 (converse):** Suppose that $T(\cdot,y)_\#\PP_X=\PP_{X\mid Y=y}$ for almost every $y$. Then, for every $\phi$, we have $a_\phi(y)=b_\phi(y)$ for almost every $y$, and the two identities give
+
+$$
+\EE\big[\phi(T(\overline X,Y))\,\psi(Y)\big]=\EE\big[\phi(X)\,\psi(Y)\big]\quad\allowbreak\text{for all }\phi\text{ and }\psi.
+$$
+
+Since the averages of the products $\phi(x)\,\psi(y)$ determine a joint distribution, we conclude that $(T(\overline X,Y),Y)\sim\PP_{X,Y}$, which completes the proof of the equivalence.
+:::
+:::
+
+The proposition is summarized by the following diagram, in which the vertical arrows select the slice at $y$. For almost every $y$, transporting the independent coupling and then selecting the slice gives the same result as selecting the slice, which is the prior, and then applying the map $T(\cdot,y)$.
+
+$$
+\begin{CD}
+\PP_X\otimes\PP_Y @>{(T(x,y),\,y)}>> \PP_{X,Y}\\
+@V{Y=y}VV @VV{Y=y}V\\
+\PP_X @>>{T(\cdot,y)}> \PP_{X\mid Y=y}
+\end{CD}
+$$
+
+::: {#fig-conditioning}
+::: {.nf figure="conditioning" alt="Samples of the independent coupling move in the plane to the joint distribution of x and y, which lies along a parabola. The marked particles on the horizontal line at the observed value y-star start spread like the prior. Under the block-triangular map, at the starting value of y-star, they end in two groups, one on each side of zero, and the density of the moved slice, drawn below, coincides with the posterior."}
+:::
+
+Conditioning by transport. Drag the line, or use its slider, to change the observed value $y^*$; the lower panel follows the particles that start on this line. Both maps carry the independent coupling to the joint distribution. The block-triangular map keeps every pair at its height $y$; as a result, the particles on the line start with the prior distribution and end with the posterior distribution, for each $y^*$. The general map moves particles from one slice to another, and the particles that start on the line do not end with the posterior distribution; for most positions of the line, the density of their first components has a high peak, which is cut at the top of the lower panel. The light region holds 90% of the joint distribution. Toy example: $X\sim N(0,1)$ and $Y=\tfrac12X^2+0.4\,W$, where $W\sim N(0,1)$ is independent of $X$. The method is developed in [@aljarrah2024] ([paper](https://arxiv.org/abs/2310.13886), [code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport)).
+:::
+
+::: {.more title="Why the source is the independent coupling"}
+Suppose that the source is the joint distribution $\PP_{X,Y}$ itself. The map $T(x,y)=x$ then satisfies $(T(X,Y),Y)\sim\PP_{X,Y}$ at zero cost, and it contains no information about the posterior. Under the independent coupling, in contrast, $\overline X$ carries no information about $Y$; therefore, all the dependence of the target on the observation must be created by the map $T(\cdot,y)$, which is precisely the information that conditioning requires.
+
+The proof of @prp-recovery uses the independence of $\overline X$ and $Y$, but not the fact that $\overline X$ has the prior distribution. Therefore, the source may also be $\PP_{\overline X}\otimes\PP_Y$ for another distribution $\PP_{\overline X}$, as in [@baptista2024]; the map $T(\cdot,y)$ then carries $\PP_{\overline X}$, instead of the prior, to the posterior. Such a map must exist for almost every $y$; by @thm-brenier, when $\EE\norm{X}^2<\infty$, it is sufficient that $\PP_{\overline X}$ has a density and a finite second moment, as a standard Gaussian distribution does. The prior is a natural choice, because its samples are available, and because the map then describes how an observation changes the prior.
+:::
+
+::: {.more title="What a general transport map does"}
+We construct the general map of @fig-conditioning. Let $\Phi$ and $F_Y$ be the cumulative distribution functions of $N(0,1)$ and of $Y$, respectively. In the example, $F_Y$ is continuous and strictly increasing, so that $V=\Phi^{-1}(F_Y(Y))\sim N(0,1)$, and $V$ is independent of $\overline X\sim N(0,1)$. The pair $(\overline X,V)$ has the standard Gaussian distribution on the plane, which does not change under a rotation. Let $(U,V')$ denote the pair after a rotation by 45 degrees, and let $Y'=F_Y^{-1}(\Phi(V'))$. Then, $(U,Y')$ has the distribution $\PP_X\otimes\PP_Y$, and if $T$ is a map that satisfies (@eq-goal), @prp-recovery gives
+
+$$
+(T(U,Y'),\,Y')\sim\PP_{X,Y}.
+$$
+
+As a result, the map $(\overline X,Y)\mapsto(T(U,Y'),Y')$ also carries the independent coupling to the joint distribution. However, $Y'$ depends on both $\overline X$ and $Y$: the particles that start on the slice at $y^*$ are sent to many different slices, and the distribution of their first components is not the posterior at $y^*$, as the figure shows. A transport of the joint distributions is therefore not sufficient for conditioning without the block-triangular structure.
+:::
+
+## The conditional problem {#sec-conditional}
+
+In general, many maps satisfy (@eq-goal). As in @sec-maps, we select the one with the smallest average cost:
+
+$$
+\inf_{T}\Big\{\EE\big[\tfrac12\norm{T(\overline X,Y)-\overline X}^2\big]\;:\;(T(\overline X,Y),\,Y)\sim\nobreak\PP_{X,Y}\Big\}.
+$$ {#eq-condmonge}
+
+This is the Monge problem between the independent coupling $\PP_X\otimes\PP_Y$ and the joint distribution $\PP_{X,Y}$, restricted to block-triangular maps. By @prp-recovery, its constraint separates over the values of $y$. Consequently, (@eq-condmonge) collects the Monge problems from the prior $\PP_X$ to the posteriors $\PP_{X\mid Y=y}$, one for each $y$, and averages their costs.
+
+We now apply @sec-semidual on each slice, with a potential $f(x,y)$ that may depend on the observation, and average the result over $y$. This gives the semi-dual problem
+
+$$
+\sup_{f}\;\EE\big[f(X,Y)+f^c(\overline X,Y)\big],
+$$ {#eq-condsemidual}
+
+where $f$ ranges over the bounded measurable functions that are continuous in $x$, and where $f^c(\overline x,y)=\inf_{x}\{\tfrac12\norm{x-\overline x}^2-f(x,y)\}$ is the [c-transform]{.note-together} of $f$ in its first argument. In other words, the constraint of the dual problem, which now reads ${g(\overline x,y)+f(x,y)}\le\tfrac12\norm{x-\overline x}^2$, only involves pairs of points with the same $y$. Replacing the infimum by a map $T(\overline x,y)$, as in (@eq-maxmin), we arrive at the main problem of this note:
+
+$$
+\sup_{f}\,\inf_{T}\;\EE\Big[f(X,Y)-f\big(T(\overline X,Y),Y\big)+\tfrac12\norm{T(\overline X,Y)-\overline X}^2\Big].
+$$ {#eq-condmaxmin}
+
+This is the max-min form of the semi-dual Kantorovich problem between the independent coupling and the joint distribution, in which the observation is kept fixed: the points move in $x$ only, and $y$ is a second argument of $f$ and $T$. If the observation could also move, the value of the problem could be smaller, as shown at the end of this section. The problem (@eq-condmaxmin) is one problem for all observations, and the posterior does not appear in it: its objective contains only expectations under the two joint distributions. This is the problem solved in [@aljarrah2024].
+
+::: {#thm-conditional}
+## Optimal transport on almost every slice
+Suppose that $\PP_X$ has a density and that $\EE\norm{X}^2<\infty$. Then, the problem (@eq-condmonge) has a solution $\overline T$, which is unique $\PP_X\otimes\PP_Y$-almost everywhere. For almost every $y$, the map $\overline T(\cdot,y)$ is the optimal transport map from the prior $\PP_X$ to the posterior $\PP_{X\mid Y=y}$. Moreover, the problems (@eq-condmonge), (@eq-condsemidual), and (@eq-condmaxmin) have the same value, $\EE\big[\tfrac12W_2^2(\PP_X,\PP_{X\mid Y})\big]$.
+:::
+
+This theorem is a version of [@aljarrah2024, Proposition 2.3], which also describes the optimal potential and assumes, in addition, that the support of $\PP_X$ is convex and that every posterior has a density. Related results are given in [@carlier2016, Theorem 2.3] and [@hosseini2025].
+
+::: {.more title="Proof of Theorem 2"}
+::: {.proof}
+Let $\PP_y=\PP_{X\mid Y=y}$ and $v(y)=\tfrac12W_2^2(\PP_X,\PP_y)$. Since the average of $\EE[\norm{X}^2\mid Y=y]$ over $y$ is $\EE\norm{X}^2<\infty$, the distribution $\PP_y$ has a finite second moment for almost every $y$. The independent coupling of $\PP_X$ and $\PP_y$ then gives $v(y)\le\EE\norm{X}^2+{\EE[\norm{X}^2\mid Y=y]}<\infty$.
+
+**Step 1 (a solution of the conditional Monge problem):** For almost every $y$, @thm-brenier gives the optimal transport map $T_y$ from $\PP_X$ to $\PP_y$, and the distribution $\gamma_y$ of $(\overline X,T_y(\overline X))$ is the only optimal coupling of $\PP_X$ and $\PP_y$. It remains to show that these maps form one measurable function of $(x,y)$. Optimal couplings can be chosen as a measurable function of $y$ [@villani2009, Corollary 5.22]; hence there is a triple $(\overline X,X',Y)$ such that $Y\sim\PP_Y$ and $(\overline X,X')\sim\gamma_y$ given $Y=y$. In particular, $\overline X\sim\PP_X$ is independent of $Y$, the function $v(y)={\EE\big[\tfrac12\norm{X'-\overline X}^2\mid Y=y\big]}$ is measurable, and $\EE[v(Y)]\le2\,\EE\norm{X}^2<\infty$.
+
+The conditional expectation $\overline T(x,y)={\EE[X'\mid\overline X=x,\,Y=y]}$ is a measurable function of $(x,y)$, and it satisfies
+
+$$
+\EE\big[X'\,\phi(\overline X)\,\psi(Y)\big]=\EE\big[\overline T(\overline X,Y)\,\phi(\overline X)\,\psi(Y)\big]
+$$
+
+for all bounded measurable functions $\phi$ and $\psi$. Given $Y=y$, we have $X'=T_y(\overline X)$; since $\psi$ is arbitrary, it follows that ${\EE[T_y(\overline X)\,\phi(\overline X)]}={\EE[\overline T(\overline X,y)\,\phi(\overline X)]}$ for almost every $y$. Applying this identity to the countably many functions $\phi$ in Step 2 of the proof of @prp-recovery shows that, for almost every $y$, $\overline T(\cdot,y)=T_y$ $\PP_X$-almost everywhere. By @prp-recovery, $\overline T$ satisfies the constraint of (@eq-condmonge).
+
+**Step 2 (optimality and uniqueness):** Let $T$ be any map that satisfies the constraint of (@eq-condmonge). By @prp-recovery, $T(\cdot,y)$ is a transport map from $\PP_X$ to $\PP_y$ for almost every $y$; hence its cost on the slice is at least $v(y)$, with equality if and only if $T(\cdot,y)=\overline T(\cdot,y)$ $\PP_X$-almost everywhere. Since $\overline X$ is independent of $Y$, averaging over $y$ gives
+
+$$
+\EE\big[\tfrac12\norm{T(\overline X,Y)-\overline X}^2\big]\ge\EE[v(Y)],
+$$
+
+with equality if and only if $T=\overline T$ almost everywhere under $\PP_X\otimes\PP_Y$. This proves the statements about (@eq-condmonge).
+
+**Step 3 (upper bound for the semi-dual problem):** For a bounded continuous function $h$ on $\RR^n$, let
+
+$$
+J_y(h)=\EE[h(X)\mid Y=y]+\EE[h^c(\overline X)]
+$$
+
+be the objective of (@eq-semidual) on the slice at $y$. @sec-semidual shows that $J_y(h)\le v(y)$, and that $v(y)$ is the supremum of $J_y(h)$ over $h$. The function $f^c$ is measurable, because the infimum over $x$ can be restricted to the points with rational coordinates. The objective of (@eq-condsemidual) is $\EE[J_Y(f(\cdot,Y))]$, which is therefore at most $\EE[v(Y)]$ for every $f$. The values of (@eq-condsemidual) and (@eq-condmaxmin) are equal, because the infimum over $x$ can be replaced by a measurable map; the maps $T_\varepsilon$ constructed in @sec-semidual are now functions of $(\overline x,y)$.
+
+**Step 4 (countably many functions are sufficient):** To prove the reverse inequality, we must select a function $h$ for each $y$ in a measurable manner. We first note that $J_y(h)$ is measurable in $y$, and that ${|J_y(h)-J_y(\tilde h)|}\le{2\sup|h-\tilde h|}$ for all bounded continuous $h$ and $\tilde h$. Moreover, adding a constant to $h$ does not change $J_y(h)$; hence we may assume that $h\ge0$. Let $0\le\chi_R\le1$ be a continuous function that is equal to one on the ball of radius $R$ and to zero outside the ball of radius $R+1$. Since $\chi_Rh\le h$, we have $(\chi_Rh)^c\ge h^c$, and
+
+$$
+J_y(\chi_Rh)\ge J_y(h)-{\EE\big[(1-\chi_R(X))\,h(X)\mid Y=y\big]},
+$$
+
+where the last term tends to zero as $R\to\infty$, by dominated convergence. Therefore, $v(y)$ is also the supremum of $J_y$ over the continuous functions with compact support. This set of functions has a countable subset $\{h_1,h_2,\dots\}$ that is dense with respect to the supremum norm, and we conclude that $v(y)=\sup_kJ_y(h_k)$ for almost every $y$.
+
+**Step 5 (lower bound for the semi-dual problem):** Let $\varepsilon>0$, and let $k(y)$ be the first index $k$ such that $J_y(h_k)\ge v(y)-\varepsilon$, which is a measurable function of $y$. We define
+
+$$
+f_K(x,y)=\begin{cases}h_{k(y)}(x)&\text{if }k(y)\le K,\\0&\text{otherwise.}\end{cases}
+$$
+
+This function is bounded, measurable, and continuous in $x$, and $J_y(0)=0$. Therefore, the value of (@eq-condsemidual) is at least
+
+$$
+\EE\big[J_Y(f_K(\cdot,Y))\big]\ge{\EE\big[(v(Y)-\varepsilon)\,\mathbf 1_{\{k(Y)\le K\}}\big]},
+$$
+
+and the right-hand side tends to $\EE[v(Y)]-\varepsilon$ as $K\to\infty$. Since $\varepsilon$ is arbitrary, combining Steps 3 and 5 shows that the values of (@eq-condsemidual) and (@eq-condmaxmin) are equal to $\EE[v(Y)]$, which is also the value of (@eq-condmonge).
+:::
+:::
+
+::: {.more title="Relation to the formulation in the paper"}
+In [@aljarrah2024], the potential in (@eq-condmaxmin) ranges over the functions that are [*c-concave*]{.note-together} in $x$, that is, functions of the form $g^c$. This choice does not change the value of the problem. On the one hand, for each potential $f$ in (@eq-condsemidual), applying the [c-transform]{.note-together} in $x$ twice gives a [c-concave]{.note-together} function $f^{cc}$, again bounded and measurable, such that $f^{cc}\ge f$ and $(f^{cc})^c=f^c$; hence replacing $f$ by $f^{cc}$ can only increase the objective. On the other hand, the upper bound in Step 3 of the proof of Theorem 2 also holds for unbounded potentials, as long as the expectations are finite. We also note that adding a function of $y$ alone to $f$ leaves the objective of (@eq-condmaxmin) unchanged; the potential is therefore never unique, whereas the map $\overline T$ is.
+:::
+
+::: {.more title="The cost of keeping the observation fixed"}
+Suppose that $Y$ also has a finite second moment. Without the block-triangular constraint, the pairs $(x,y)$ are points of $\RR^{n+m}$, both components may move, and the smallest cost between the two joint distributions is ${\tfrac12W_2^2(\PP_X\otimes\PP_Y,\PP_{X,Y})}$. Each block-triangular map that satisfies the constraint of (@eq-condmonge) defines a coupling of the two joint distributions, namely the distribution of the pair formed by $(\overline X,Y)$ and $(T(\overline X,Y),Y)$, with the same cost, because the observation does not move. Therefore,
+
+$$
+\tfrac12W_2^2(\PP_X\otimes\PP_Y,\,\PP_{X,Y})\le\EE\big[\tfrac12W_2^2(\PP_X,\PP_{X\mid Y})\big].
+$$
+
+The inequality can be strict, as the example below shows: an unconstrained map can lower the cost by moving the observations as well, but @prp-recovery does not apply to such a map.
+:::
+
+::: {.more title="A check on a Gaussian example"}
+Let $X\sim N(0,1)$ and $Y=X+\sigma W$, where $W\sim N(0,1)$ is independent of $X$. The posterior is $N(Ky,\,1-K)$ with $K=1/(1+\sigma^2)$, and the optimal transport map from the prior to the posterior is the increasing affine map
+
+$$
+\overline T(x,y)=Ky+\sqrt{1-K}\,x .
+$$
+
+We verify the constraint of (@eq-condmonge). The pair $(\overline T(\overline X,Y),Y)$ is jointly Gaussian with zero mean. Since $\overline X$ is independent of $Y$ and $\mathrm{Var}(Y)=1+\sigma^2=1/K$, we have
+
+$$
+\mathrm{Var}\big(\overline T(\overline X,Y)\big)={K^2\,\mathrm{Var}(Y)+(1-K)}={K+(1-K)=1}
+$$
+
+and
+
+$$
+\mathrm{Cov}\big(\overline T(\overline X,Y),Y\big)=K\,\mathrm{Var}(Y)=1,
+$$
+
+which are the values of $\mathrm{Var}(X)$ and $\mathrm{Cov}(X,Y)$. Therefore, $(\overline T(\overline X,Y),Y)$ has the same distribution as $(X,Y)$. With $s=\sqrt{1-K}$, the cost of this map is
+
+$$
+{\EE\big[\tfrac12(\overline T(\overline X,Y)-\overline X)^2\big]}={\tfrac12\big(K+(1-s)^2\big)}={1-s},
+$$
+
+where we used $K=1-s^2$. For $\sigma=1$, the cost is $1-\sqrt{1/2}\approx0.293$.
+
+We compare this value with the smallest cost without the block-triangular constraint, again for $\sigma=1$. The independent coupling and the joint distribution are Gaussian distributions with zero mean and with the covariance matrices
+
+$$
+\Sigma_0=\begin{pmatrix}1&0\\0&2\end{pmatrix}
+\quad\text{and}\quad
+\Sigma_1=\begin{pmatrix}1&1\\1&2\end{pmatrix},
+$$
+
+respectively. According to the formula for the $W_2$ distance between two such distributions, the smallest cost ${\tfrac12W_2^2(\PP_X\otimes\PP_Y,\PP_{X,Y})}$ is equal to
+
+$$
+{\tfrac12\mathrm{tr}(\Sigma_0+\Sigma_1)-\mathrm{tr}\,M^{1/2}}={3-\sqrt{5+2\sqrt2}}\approx0.202,
+$$
+
+where $M=\Sigma_0^{1/2}\Sigma_1\Sigma_0^{1/2}$ satisfies $\mathrm{tr}\,M=5$ and $\det M=2$, and where we used the identity $\mathrm{tr}\,M^{1/2}={\sqrt{\mathrm{tr}\,M+2\sqrt{\det M}}}$ for positive definite matrices of size two.
+:::
+
+## Learning the map from samples {#sec-samples}
+
+In this section, we turn (@eq-condmaxmin) into an algorithm. Let $(X^i,Y^i)$, for $i=1,\dots,N$, be independent samples from $\PP_{X,Y}$, let $\overline X{}^i=X^{\tau(i)}$ be the shuffled copies, and let $T^i=T(\overline X{}^i,Y^i)$ denote the points to which $T$ moves them. Replacing the expectations by averages, and the functions $f$ and $T$ by two neural networks, we obtain the problem
+
+$$
+\sup_{f\in\mathcal F}\;\inf_{T\in\mathcal T}\;\frac1N\sum_{i=1}^N\Big[f(X^i,Y^i)-f(T^i,Y^i)+\tfrac12\norm{T^i-\overline X{}^i}^2\Big],
+$$ {#eq-empirical}
+
+where $\mathcal F$ and $\mathcal T$ are the sets of functions that the two networks can represent. The training alternates between several updates of $T$, which decrease the objective, and one update of $f$, which increases it. Only samples enter the objective, and the likelihood is never evaluated. For the example of @fig-learned, in which $X$ and $Y$ are real numbers, one training step in PyTorch reads as follows; `update` takes one gradient step that decreases its first argument. In this example, new samples are drawn at every step. When only $N$ samples are available, as in a particle filter, the batches are drawn from these samples.
+
+```python
+x, y = joint_samples(BATCH)    # samples of the joint distribution
+
+# Inner problem: several updates of the map T
+for _ in range(INNER):
+    xbar = shuffle(x)          # samples of the independent coupling
+    moved = T(xbar, y)
+    update((0.5 * (moved - xbar)**2 - f(moved, y)).mean(), optimizer_T)
+
+# Outer problem: one update of the potential f
+moved = T(shuffle(x), y).detach()
+update((f(moved, y) - f(x, y)).mean(), optimizer_f)
+```
+
+After training, a new observation $y^*$ requires no further optimization: if $X^i\sim\PP_X$, the points $T(X^i,y^*)$ are approximate samples from the posterior $\PP_{X\mid Y=y^*}$.
+
+::: {#fig-learned}
+::: {.nf figure="learned" alt="The prior particles on the line at y-star are moved by the learned map. At the end of the training, and at the starting value of y-star, the histogram of the moved particles has two groups, at the two modes of the exact posterior."}
+:::
+
+The learned map, with a running average of its weights, after different numbers of training steps, on the toy example of @fig-conditioning. The map is learned from samples only, by one pair of small networks for all values of $y$; the bars show the distribution of $T(\overline X,y^*)$, and the line is the exact posterior, which is not used in the training. Run through the training, and then change $y^*$. When the two modes are well separated, most of the remaining error comes from the particles that start near $x=0$, where the exact map is steep; the error is largest at large values of $y^*$, where the two modes are far apart and the exact map is steepest. This example illustrates the method and does not reproduce a result of [@aljarrah2024] ([paper](https://arxiv.org/abs/2310.13886), [code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport), [training script of this example](train.py)).
+:::
+
+::: {.more title="An error bound for the learned map"}
+Under the assumptions of @thm-conditional, let $J(f,T)$ denote the objective of (@eq-condmaxmin), and let $(f,T)$ be a learned pair for which the expectations below are finite. Suppose that $x\mapsto\tfrac12\norm{x}^2-f(x,y)$ is $\alpha$-strongly convex for every $y$, with $\alpha>0$. The *optimality gap* of the pair is
+
+$$
+\epsilon(f,T)={\Big(J(f,T)-\inf_SJ(f,S)\Big)}+{\Big(\sup_g\inf_SJ(g,S)-\inf_SJ(f,S)\Big)},
+$$
+
+in which the first term measures the error of the inner problem and the second term the error of the outer problem. The following bound is given in [@aljarrah2024, Proposition 2.4]:
+
+$$
+\EE\norm{T(\overline X,Y)-\overline T(\overline X,Y)}^2\le\frac4\alpha\,\epsilon(f,T).
+$$
+
+We derive it under the assumptions stated here. Let $T_f(\overline x,y)$ be the minimizer of $x\mapsto\tfrac12\norm{x-\overline x}^2-f(x,y)$, which is also $\alpha$-strongly convex; hence $\inf_SJ(f,S)=J(f,T_f)$. The value of this function at a point $x$ exceeds its minimum by at least $\tfrac\alpha2\norm{x-T_f(\overline x,y)}^2$. Taking $x=T(\overline x,y)$ and averaging gives
+
+$$
+{J(f,T)-J(f,T_f)}\ge\frac\alpha2\,\EE\norm{T-T_f}^2,
+$$
+
+where the maps are evaluated at $(\overline X,Y)$. For the second term, we note that $(\overline T(\overline X,Y),Y)\sim\PP_{X,Y}$, so that the two terms with $f$ cancel in $J(f,\overline T)$, and $J(f,\overline T)$ is the cost of $\overline T$, which is the value of (@eq-condmaxmin). The same argument with $x=\overline T(\overline x,y)$ then gives
+
+$$
+\sup_g\inf_SJ(g,S)-J(f,T_f)={J(f,\overline T)-J(f,T_f)}\ge\frac\alpha2\,\EE\norm{\overline T-T_f}^2 .
+$$
+
+Adding the two inequalities and using $\norm{a-b}^2\le2\norm{a}^2+2\norm{b}^2$ yields the bound. We remark that it controls the error on average over the observations, and not at one given value $y^*$.
+:::
+
+## Summary {#sec-summary}
+
+The construction replaces one source and one target by two joint distributions, and it keeps the observation fixed. @tbl-comparison compares the two problems.
+
+|  | One target | Conditional |
+|:---|:---|:---|
+| Source | $\PP$ | $\PP_X\otimes\PP_Y$ |
+| Target | $\QQ$ | $\PP_{X,Y}$ |
+| Map | $z\mapsto T(z)$ | $(x,y)\mapsto(T(x,y),\,y)$ |
+| Potential | $f(z')$ | $f(x,y)$ |
+| Dual constraint | all pairs $(z,z')$ | pairs with the same\ $y$ |
+| Value | $\tfrac12W_2^2(\PP,\QQ)$ | $\EE\big[\tfrac12W_2^2(\PP_X,\PP_{X\mid Y})\big]$ |
+| Result | $T_\#\PP=\QQ$ | $T(\cdot,y)_\#\PP_X=\PP_{X\mid Y=y}$ |
+
+: The transport problem with one target, and the conditional problem. The result of the conditional problem holds for almost every $y$. {#tbl-comparison}
+
+Three observations explain why the construction is useful. First, the max-min problem requires only samples from its source and from its target. Second, samples from the posterior are not available, whereas both joint distributions can be sampled, and the prior and the posterior are their slices. Third, a block-triangular map moves each pair within its own slice, so that one transport problem gives the map from the prior to the posterior for almost every observation. In nonlinear filtering, this step is repeated at each new measurement, where the prior is the previous posterior after it is propagated through the dynamics [@aljarrah2024].
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
