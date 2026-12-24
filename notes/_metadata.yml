@@ -1,0 +1,22 @@
+# Settings shared by all notes (notes/<slug>/index.qmd). Paths are relative to this file.
+body-classes: note-page
+toc: true
+toc-depth: 2
+toc-title: "Contents"
+number-sections: true
+date-format: "MMMM YYYY"
+image: /assets/img/og-card.jpg            # picture of link previews, unless the note names its own
+image-alt: "Mohammad Al-Jarrah's home page: portrait, research summary, and a figure of an optimal transport map."
+code-copy: false
+filters:
+  - at: post-render
+    path: ../assets/filters/notes.lua     # closed blocks, figures, contents list
+crossref:
+  eq-prefix: ""                           # so that (@eq-name) gives (3)
+csl: ../assets/notes.csl
+link-citations: true
+citations-hover: true
+format:
+  html:
+    template-partials:
+      - _partials/title-metadata.html     # line under the title: section, topic, and date

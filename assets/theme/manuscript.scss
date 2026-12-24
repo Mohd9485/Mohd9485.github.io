@@ -43,7 +43,7 @@ $ms-greek: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03
   }
 }
 
-// Palette as custom properties, for the figure script and page-level CSS (cv.css).
+// Palette as custom properties, for the figure scripts and the CSS files outside this theme (cv.css, note-figures.css).
 :root {
   --ms-bg: #{$ms-bg};
   --ms-band: #{$ms-band};
@@ -51,6 +51,7 @@ $ms-greek: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03
   --ms-mut: #{$ms-mut};
   --ms-rule: #{$ms-rule};
   --ms-acc: #{$ms-acc};
+  @for $i from 1 through length($ms-particles) { --ms-p#{$i - 1}: #{nth($ms-particles, $i)}; }
 }
 
 // ---- Base typography ----
@@ -450,7 +451,8 @@ footer.footer .nav-footer {
 .ms-thumb img { display: block; width: 100%; height: auto; }
 .ms-thumb.is-figure img { filter: $ms-figure-filter; mix-blend-mode: $ms-figure-blend; }
 .ms-thumb.is-picture img { filter: $ms-picture-filter; }
-.ms-thumb.is-framed img { border: 1px solid $ms-rule; border-radius: 3px; }
+.ms-thumb.is-picture.is-framed img,
+.ms-thumb.is-figure.is-framed { border: 1px solid $ms-rule; border-radius: 3px; }   // the link of a figure: the dark theme inverts its image
 @media (min-width: 576px) {
   .ms-thumb { width: 140px; margin-left: 24px; }
 }
@@ -632,4 +634,205 @@ main:has(.talk-page) .quarto-title-meta { display: none !important; }   // Quart
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: $ms-acc;
+}
+
+// ---- Notes (notes/index.qmd, the pages notes/*/index.qmd, and assets/filters/notes.lua) ----
+// Section page: the sentence under each topic.
+.note-topic { margin: 0.7rem 0 0; color: $ms-mut; font-size: 0.944rem; }
+
+// Title line: where the note belongs, and its date.
+.note-meta { margin: 0.25rem 0 0; color: $ms-mut; font-size: 0.944rem; }
+.note-meta .sep { padding: 0 2px 0 6px; }
+.note-meta span,
+.note-meta time { white-space: nowrap; }
+.note-page .title { text-wrap: balance; }
+.note-page h2 {
+  margin-top: 3.25rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.note-page h2 .header-section-number { margin-right: 0.35em; color: $ms-mut; font-weight: 400; }
+.note-page p:has(> span > .math.display),
+.note-page p:has(> .math.display) { max-width: none; }   // equation numbers at the edge of the column
+
+// Formulas: a little smaller than KaTeX's default. A formula that is wider than the column continues on the next line, after
+// a relation or an operator (braces in the source keep a part on one line); what cannot break scrolls inside its own box.
+.note-page .katex { font-size: 1.1em; }
+.note-together { white-space: nowrap; }   // a short formula, a formula and its comma (assets/filters/notes.lua), or a term with a hyphen
+.note-page .katex-display { margin: 0; overflow: auto hidden; }
+.note-page .katex-display > .katex { white-space: normal; }
+.note-page .katex-display .katex-base { margin-block: 0.2em; }   // space between the lines
+.note-page .katex-display > .katex > .katex-html:has(> .katex-tag) { padding-inline: 2.4em; }   // room for the number
+@media (max-width: 575.98px) {
+  .note-page .katex-display > .katex { font-size: 1em; }
+  .note-page .katex-display > .katex > .katex-html:has(> .katex-tag) { padding-left: 0; }
+}
+@media (max-width: 379.98px) {
+  .note-page .katex-display > .katex { font-size: 0.92em; }
+}
+
+// Contents: Quarto's list in the right margin, and below 992px a closed list under the title.
+.sidebar nav[role="doc-toc"] > ul a:not(.active) { border-left-color: $ms-rule; }
+.note-contents { margin: 1.5rem 0 1.6rem; padding: 10px 0; border-block: 1px solid $ms-rule; }
+.note-contents summary { cursor: pointer; font-weight: 600; font-size: 0.944rem; }
+.note-contents ol { list-style: none; margin: 8px 0 2px; padding: 0; font-size: 0.944rem; }
+.note-contents li { margin: 0; padding: 5px 0; }
+.note-contents a { text-decoration: none; }
+.note-contents .header-section-number { display: inline-block; min-width: 1.4em; color: $ms-mut; }
+@media (min-width: 992px) {
+  .note-contents { display: none; }
+}
+
+// Closed blocks: derivations and proofs, and the button that opens all of them.
+.note-tools { margin: 0; }
+.note-open-all {
+  min-height: 40px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.944rem;
+  color: $ms-acc;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+.note-open-all:focus-visible { outline: 2px solid $ms-acc; outline-offset: 2px; }
+.note-more { margin: 1.1rem 0 1.4rem; }
+.note-more > summary {
+  display: block;
+  width: fit-content;
+  padding-left: 1.05em;   // a long title continues under its first word
+  text-indent: -1.05em;
+  cursor: pointer;
+  color: $ms-acc;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  list-style: none;
+}
+.note-more > summary::-webkit-details-marker { display: none; }
+.note-more > summary::before {   // read by no screen reader, which announces the state of the block itself
+  content: "+";              // for older browsers, which do not know the next line
+  content: "+" / "";
+  display: inline-block;
+  width: 1.05em;
+  text-indent: 0;
+  text-decoration: none;
+  font-weight: 600;
+}
+.note-more[open] > summary::before { content: "\2212"; content: "\2212" / ""; color: $ms-acc; }
+.note-more:not([open]):has(+ .note-more) { margin-bottom: 0.45rem; }
+.note-more:not([open]) + .note-more { margin-top: 0.45rem; }
+.note-more > summary:focus-visible,
+.note-contents summary:focus-visible { outline: 2px solid $ms-acc; outline-offset: 2px; }
+.note-more[open] > summary { color: $ms-ink; }
+.note-more-body { margin-top: 0.8rem; padding: 2px 0 2px 18px; border-left: 2px solid $ms-acc; }
+@media (max-width: 575.98px) {
+  .note-more-body { padding-left: 13px; }
+}
+.note-more-body > :last-child,
+.note-more-body > .proof > :last-child { margin-bottom: 0; }
+
+// Propositions, theorems, and remarks.
+.note-page .theorem { margin: 1.6rem 0; padding: 14px 0 0; border-block: 1px solid $ms-rule; }
+
+// Tables and code.
+.note-page .table { font-size: 0.889rem; }
+.note-page figure.quarto-float-tbl > div { overflow-x: auto; }   // on a very narrow screen, the table scrolls and not the page
+@media (max-width: 575.98px) {
+  .note-page .table { font-size: 0.84rem; }
+  .note-page .table > :not(caption) > * > * { padding-inline: 5px; }
+}
+@media (max-width: 379.98px) {
+  .note-page .table { font-size: 0.78rem; }
+}
+.note-page figure.quarto-float-tbl figcaption.quarto-float-tbl { margin: 0 0 8px; text-align: left; }
+.note-page p code { padding: 0.1em 0.3em; color: $ms-ink; background: $ms-band; border-radius: 3px; }
+.note-page div.sourceCode {
+  margin: 1.2rem 0;
+  background: $ms-band;
+  border: 1px solid $ms-rule;
+  border-radius: 3px;
+}
+.note-page div.sourceCode pre { margin: 0; padding: 12px 14px; background: none; border: 0; font-size: 0.76rem; line-height: 1.55; }
+.note-page div.sourceCode code,
+.note-page div.sourceCode code span { color: $ms-ink; }
+.note-page div.sourceCode code span.co { color: $ms-mut; }
+
+// References.
+.note-page #refs { font-size: 0.889rem; line-height: 1.5; }
+.note-page #refs .csl-entry { display: flex; margin: 0 0 0.6rem; }
+.note-page #refs .csl-left-margin { flex: none; min-width: 2.1em; color: $ms-mut; }
+.note-page #refs .csl-right-inline { margin: 0; padding: 0; }
+
+// Figures (assets/js/notes.js); the drawings themselves are styled in note-figures.css.
+.note-page .quarto-figure { margin: 2.2rem 0 2.4rem; }
+.note-page .quarto-figure figure { margin: 0; }
+.note-page .quarto-figure figcaption {
+  margin-top: 10px;
+  text-align: left;
+  font-size: 0.833rem;
+  line-height: 1.5;
+  color: $ms-mut;
+}
+.note-page .quarto-figure figcaption strong { color: $ms-ink; font-weight: 600; }
+.nf { margin: 0; text-align: left; }
+.nf img { display: block; width: 100%; height: auto; }
+.nf-stage.is-draggable { cursor: ns-resize; }
+.note-caption,
+main.content .note-caption p { margin: 10px 0 0; font-size: 0.833rem; line-height: 1.5; color: $ms-mut; }   // under a figure in a closed block
+main.content .nf-readout {
+  max-width: none;
+  margin: 10px 0 0;
+  font-size: 0.833rem;
+  line-height: 1.45;
+  color: $ms-ink;
+  font-variant-numeric: tabular-nums;
+}
+.nf-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  font-size: 0.833rem;
+  color: $ms-ink;
+}
+.nf-choice-name { color: $ms-mut; }
+.nf-choice label { display: flex; align-items: center; gap: 7px; min-height: 40px; margin: 0; cursor: pointer; }
+.nf-choice input {   // drawn here, because the browser's own button is bright white in the dark theme
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  background: none;
+  border: 1.5px solid $ms-mut;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.nf-choice input:checked { border: 5px solid $ms-acc; }
+.nf-choice input:focus-visible { outline: 2px solid $ms-acc; outline-offset: 2px; }
+
+// Previews that Quarto shows next to a cross-reference or a citation.
+.note-page .tippy-content h2 { margin-top: 0; font-size: 1.2rem; }
+.note-page .tippy-content .hanging-indent { display: flex; margin: 0; text-indent: 0; }
+.note-page .tippy-content .csl-left-margin { flex: none; min-width: 2.1em; color: $ms-mut; }
+.note-page .tippy-content .csl-right-inline { margin: 0; padding: 0; }
+.note-page .tippy-content .nf-svg { width: 100%; height: auto; }   // the whole drawing at the width of the preview
+.note-page .tippy-content .nf-controls { display: none; }
+
+// On paper, where every closed block is open: no controls, and nothing that belongs together is split between two pages.
+@media print {
+  .note-page .nf-controls,
+  .note-page .note-tools,
+  .note-page .note-contents { display: none; }
+  .note-page .nf,
+  .note-page .katex-display,
+  .note-page .theorem,
+  .note-page figure { break-inside: avoid; }
+  .note-page h2,
+  .note-page .note-more > summary { break-after: avoid; }
 }

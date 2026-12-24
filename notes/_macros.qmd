@@ -1,0 +1,11 @@
+<!--
+@author: Mohammad Al-Jarrah
+
+Notation shared by all notes. A note loads it with an include right after its front matter (see _template/index.qmd).
+-->
+
+\newcommand{\PP}{\mathbf{P}}
+\newcommand{\QQ}{\mathbf{Q}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\|#1\right\|}

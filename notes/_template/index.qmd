@@ -1,0 +1,62 @@
+---
+# Starting point for a new note. Quarto neither renders nor lists this folder, because its name starts with an underscore.
+#
+# 1. Copy the folder; the new name becomes the address of the note:     cp -r notes/_template notes/<name>
+# 2. Write the note here, with its references in references.bib and its figures in figures.js.
+# 3. Write the still pictures of the figures:                           quarto run scripts/notes_stills.ts notes/<name>
+# 4. Save a picture for the list of notes as thumb-small.webp, 368 pixels wide.
+# 5. Make the picture for link previews, card.jpg:                    python scripts/note_card.py notes/<name> <figure> "Title|in lines"
+#
+# The note then appears on the Notes page, under its topic. A new topic appears by itself, after the others; to choose its
+# place and the sentence under it, add it to "topics" in notes/index.qmd.
+title: "Title of the note"
+description: "One or two sentences, for the list of notes and for link previews."
+date: 2026-12-23
+topic: "Optimal transport"      # notes with the same topic are listed together
+order: 2                        # place of the note within its topic
+thumb: thumb-small.webp         # picture in the list of notes (leave out these three lines if there is none)
+thumb_height: 276               # its height in pixels
+thumb_alt: "What the picture shows."
+image: card.jpg                 # picture of link previews (without these two lines, the card of the website appears)
+image-alt: "What that picture shows."
+bibliography: references.bib
+---
+
+{{< include ../_macros.qmd >}}
+
+The introduction states the question of the note and its goal. The notation of all notes, such as $\PP$, $\QQ$, $\EE$, $\RR$, and $\norm{z}$, is defined in `notes/_macros.qmd`.
+
+## Name of the first section {#sec-first}
+
+An equation has a number when the text or a reader may refer to it:
+
+$$
+T_\#\PP=\QQ .
+$$ {#eq-first}
+
+The text refers to an equation as (@eq-first), to a section as @sec-first, to a result as @thm-first, to a figure as @fig-first, and to a paper as [@brenier1991] or [@brenier1991, Theorem 1].
+
+::: {#thm-first}
+## Name of the result
+The statement. A proposition has a name that starts with `prp-` instead of `thm-`.
+:::
+
+::: {.more title="Proof of Theorem 1"}
+::: {.proof}
+This text stays closed until the reader selects its title. It can hold equations, which remain without a number, and figures.
+
+**Step 1 (what this step shows):** The first step.
+:::
+:::
+
+::: {#fig-first}
+::: {.nf figure="first" alt="What the figure shows, in one or two sentences, for readers who cannot see it."}
+:::
+
+The caption says what to look for. The drawing with the name `first` is described in `figures.js`.
+:::
+
+## References {.unnumbered}
+
+::: {#refs}
+:::

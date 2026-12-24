@@ -5,6 +5,7 @@ project:
   render:
     - "*.qmd"
     - "talks/**/*.qmd"
+    - "notes/**/*.qmd"
     - "!materials/"
   resources:
     - assets/fonts/OFL.txt
@@ -15,6 +16,7 @@ project:
     - assets/cv.pdf
     - assets/resume.pdf
     - talks/*/thumb-small.webp            # pictures of the Talks page
+    - notes/*/thumb-small.webp            # pictures of the Notes page
     - talks/2026-12-prime-video/slides/   # rendered deck, published as is
     - talks/2026-12-cdc-faculty/poster/   # interactive poster, published as is
 
@@ -40,6 +42,8 @@ website:
         text: Publications
       - href: talks/index.qmd
         text: Talks
+      - href: notes/index.qmd
+        text: Notes
       - href: teaching.qmd
         text: Teaching
       - href: cv.qmd

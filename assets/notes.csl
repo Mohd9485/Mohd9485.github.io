@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+@author: Mohammad Al-Jarrah
+
+Citation style of the notes: numbers in brackets, in the order of first citation, as in [4], [4, Theorem 5.10], [4, Chapter 9],
+and [4, p. 12].
+The reference list gives the authors, the title, the venue, and the year. Links to a preprint and to the code go in the
+"note" field of the entry, as \href{address}{arXiv}; the title is linked to the "doi" or the "url" by itself.
+-->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US">
+  <info>
+    <title>Notes (numbers in brackets)</title>
+    <id>https://mohd9485.github.io/assets/notes.csl</id>
+    <author><name>Mohammad Al-Jarrah</name></author>
+    <category citation-format="numeric"/>
+    <updated>2026-12-23T00:00:00+00:00</updated>
+  </info>
+
+  <!-- Parts of a reference -->
+  <macro name="authors">
+    <names variable="author">
+      <name initialize-with=". " delimiter=", " and="text" delimiter-precedes-last="contextual"/>
+    </names>
+  </macro>
+  <macro name="title">
+    <choose>
+      <if type="book"><text variable="title" font-style="italic"/></if>
+      <else><text variable="title"/></else>
+    </choose>
+  </macro>
+  <macro name="volume">
+    <group>
+      <text variable="volume"/>
+      <text variable="issue" prefix="(" suffix=")"/>
+    </group>
+  </macro>
+  <macro name="venue">
+    <group delimiter=", ">
+      <text variable="container-title" font-style="italic"/>
+      <group delimiter=" ">
+        <text variable="collection-title"/>
+        <text macro="volume"/>
+      </group>
+      <text variable="page"/>
+      <text variable="publisher"/>
+      <date variable="issued"><date-part name="year"/></date>
+    </group>
+  </macro>
+
+  <!-- Place in the cited work, such as "Chapter 9" or "p. 12" ("Theorem 5.10" is not a locator for Pandoc and is kept as it is) -->
+  <macro name="place">
+    <group delimiter=" ">
+      <choose>
+        <if locator="page"><label variable="locator" form="short"/></if>
+        <else><label variable="locator" text-case="capitalize-first"/></else>
+      </choose>
+      <text variable="locator"/>
+    </group>
+  </macro>
+
+  <citation collapse="citation-number">
+    <sort><key variable="citation-number"/></sort>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <group delimiter=", ">
+        <text variable="citation-number"/>
+        <text macro="place"/>
+      </group>
+    </layout>
+  </citation>
+  <bibliography second-field-align="flush" entry-spacing="0">
+    <layout>
+      <text variable="citation-number" prefix="[" suffix="] "/>
+      <group delimiter=". " suffix=".">
+        <text macro="authors"/>
+        <text macro="title"/>
+        <text macro="venue"/>
+      </group>
+      <text variable="note" prefix=" "/>
+    </layout>
+  </bibliography>
+</style>

@@ -1,0 +1,22 @@
+---
+title: "Notes"
+description: "Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with optimal transport and conditional distributions."
+toc: false
+number-sections: false
+body-classes: note-list
+listing:
+  id: all-notes
+  contents: ["*/index.qmd"]
+  template: ../assets/listings/notes.ejs
+  sort: false
+  date-format: "YYYY-MM"
+  template-params:
+    topics:   # order of the topics on the page; a note names its topic in its front matter
+      - title: "Optimal transport"
+        text: "Moving one distribution to another at the smallest average cost, and what this gives for inference."
+---
+
+These notes explain the ideas behind my research, one topic at a time. The main argument of each note is always visible; the derivations and proofs open when their titles are selected.
+
+::: {#all-notes}
+:::

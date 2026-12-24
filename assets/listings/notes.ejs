@@ -1,0 +1,54 @@
+```{=html}
+<%
+/* @author: Mohammad Al-Jarrah
+
+   Notes listing (notes/index.qmd). Items are the notes, notes/<slug>/index.qmd, grouped by the topic that each note names in its
+   front matter ("topic"). Within a topic, "order" sets the place of a note, so that the list reads from the first note to the last.
+   templateParams.topics, in notes/index.qmd, sets the order of the topics and the sentence under each one: { title, text }. A topic
+   that is not there yet still appears, after the others.
+   Quarto renders this with lodash templates, whose interpolation tag is raw (unescaped), so every value goes through esc(). */
+
+// --- Helpers ---
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ym = (d) => {   // year and month of a date
+  if (d instanceof Date && !isNaN(d)) return [d.getFullYear(), d.getMonth() + 1];
+  const m = /^(\d{4})-(\d{2})/.exec(String(d || ''));
+  return m ? [Number(m[1]), Number(m[2])] : null;
+};
+// A title breaks between words, not inside a word with a hyphen.
+const whole = (html) => html.replace(/[^\s-]+(?:-[^\s-]+)+/g, '<span class="note-together">$&</span>');
+// The picture (thumb, thumb_height, thumb_alt) has a path relative to the note. It repeats the title's link, so it is not a tab stop.
+const thumbHtml = (it) => !it.thumb ? '' : '<a class="ms-thumb is-figure is-framed" href="' + esc(it.path) + '" tabindex="-1">'
+  + '<img src="' + esc(String(it.path).replace(/[^\/]*$/, '') + it.thumb) + '" width="368" height="' + esc(it.thumb_height)
+  + '" loading="lazy" alt="' + esc(it.thumb_alt) + '"></a>';
+
+// --- One note ---
+const row = (it) => {
+  const d = ym(it.date);
+  let h = '<li class="talk-item">' + thumbHtml(it);
+  h += d ? '<time class="talk-date" datetime="' + d[0] + '-' + String(d[1]).padStart(2, '0') + '">' + MONTHS[d[1] - 1] + ' ' + d[0] + '</time>'
+         : '<span class="talk-date"></span>';
+  h += '<div class="talk-body"><p class="talk-title"><a href="' + esc(it.path) + '">' + whole(esc(it.title)) + '</a></p>';
+  if (it.description) h += '<p class="talk-text">' + esc(it.description) + '</p>';
+  return h + '</div></li>';
+};
+
+// --- Notes by topic ---
+const topics = ((templateParams || {}).topics || []).map((t) => ({ title: String(t.title), text: t.text || '' }));
+for (const it of items) {
+  const title = String(it.topic || 'More notes');
+  if (!topics.some((t) => t.title === title)) topics.push({ title: title, text: '' });
+}
+let out = '';
+for (const t of topics) {
+  const list = items.filter((it) => String(it.topic || 'More notes') === t.title).sort((a, b) => (a.order || 0) - (b.order || 0));
+  if (!list.length) continue;
+  const id = t.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  out += '<h2 class="pub-group" id="' + esc(id) + '">' + esc(t.title) + '</h2>';
+  if (t.text) out += '<p class="note-topic">' + esc(t.text) + '</p>';
+  out += '<ul class="talk-list">' + list.map(row).join('') + '</ul>';
+}
+%>
+<%= out %>
+```

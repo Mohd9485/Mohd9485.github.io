@@ -13,6 +13,7 @@ $ms-enkf: #D0AE46;      // EnKF in every figure (data/figures/palette.json)
 $ms-target: #3D5C40;    // Push-T figure: target, block, and the block's edge
 $ms-block: #8FA0B0;
 $ms-block-edge: #B7C4D0;
+$ms-particles: (#306a8e, #297b8e, #228d8d, #1f9f88, #2ab07f, #46c06f, #6ece58, #9dd93b, #d0e11c, #fde725);   // figures of the notes: viridis, cut where it stays readable on this background
 $ms-figure-blend: screen;     // small paper pictures: inverted, and their black becomes the page color
 $ms-figure-filter: invert(1) hue-rotate(180deg);
 $ms-picture-filter: brightness(0.88);   // slides, posters, and photos
