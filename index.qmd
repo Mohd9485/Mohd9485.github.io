@@ -36,7 +36,7 @@ listing:
 </div>
 <p class="ms-lede">I design nonlinear filters, built on <em>optimal transport</em> and <em>generative models</em>, that stay accurate when uncertainty is non-Gaussian or high-dimensional.</p>
 <p class="ms-avail">I am on the job market for postdoctoral, faculty, and industry research positions: <a href="mailto:mohd9485@uw.edu">mohd9485@uw.edu</a></p>
-<p class="ms-hero-links"><a href="https://github.com/Mohd9485">Code on GitHub</a><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><a href="assets/cv.pdf">CV (PDF)</a></p>
+<p class="ms-hero-links"><a href="https://github.com/Mohd9485">Code on GitHub</a><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><a href="assets/cv.pdf?v=2026-12-31">CV (PDF)</a></p>
 </div>
 <figure class="ms-figure">
 <dl class="otmap-setup">
@@ -154,9 +154,9 @@ The same transport maps can drive a robot. Trained on 206 human demonstrations, 
 <dt>Office</dt>
 <dd>Guggenheim Hall 217.12</dd>
 <dt>CV</dt>
-<dd><a href="cv.html">Web</a><span class="sep" aria-hidden="true">·</span><a href="assets/cv.pdf">PDF</a></dd>
+<dd><a href="cv.html">Web</a><span class="sep" aria-hidden="true">·</span><a href="assets/cv.pdf?v=2026-12-31">PDF</a></dd>
 <dt>Resume</dt>
-<dd><a href="assets/resume.pdf">PDF</a></dd>
+<dd><a href="assets/resume.pdf?v=2026-12-31">PDF</a></dd>
 </dl>
 <p class="ms-links-row"><a href="https://github.com/Mohd9485">GitHub</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://scholar.google.com/citations?user=dflm_C4AAAAJ">Google Scholar</a><span class="sep" aria-hidden="true">/</span><wbr><a href="https://www.linkedin.com/in/mohammad-al-jarrah-69b056134">LinkedIn</a></p>
 ```

@@ -13,8 +13,8 @@ css: assets/cv.css
 Office: Guggenheim Hall 217.12, 3940 Benton Ln NE, Seattle, WA 98195
 
 ::: {.cv-downloads}
-[Download the CV (PDF, 2 pages)](assets/cv.pdf){.btn .btn-outline-primary download="Al-Jarrah_CV.pdf"}
-[Download the resume (PDF, 2 pages)](assets/resume.pdf){.btn .btn-outline-primary download="Al-Jarrah_Resume.pdf"}
+[Download the CV (PDF, 2 pages)](assets/cv.pdf?v=2026-12-31){.btn .btn-outline-primary download="Al-Jarrah_CV.pdf"}
+[Download the resume (PDF, 2 pages)](assets/resume.pdf?v=2026-12-31){.btn .btn-outline-primary download="Al-Jarrah_Resume.pdf"}
 :::
 
 ## Research Interests
