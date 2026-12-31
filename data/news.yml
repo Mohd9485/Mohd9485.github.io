@@ -9,7 +9,7 @@
   text: 'Interactive poster for the Meet the Faculty Candidates session at IEEE CDC 2026 in Honolulu: “[Conditioning via Transport Maps](talks/2026-12-cdc-faculty/index.html)”.'
 
 - date: 2026-12
-  text: 'Our paper “[Generative models for simulation based filtering: Formulations and Empirical Comparisons](https://arxiv.org/abs/2609.16317)” was accepted in *IEEE Control Systems Letters* (L-CSS).'
+  text: 'Our paper “[Generative Models for Simulation-Based Filtering: Formulations and Empirical Comparisons](https://arxiv.org/abs/2609.16317)” was accepted in *IEEE Control Systems Letters* (L-CSS).'
 
 - date: 2026-12
   text: 'Invited talk at Prime Video, Amazon: “[Generative Models for Sequential Inference](talks/2026-12-prime-video/index.html)”.'
@@ -19,7 +19,7 @@
 
 - date: 2026-09
   home: false   # the December item is about the same paper
-  text: 'New preprint: “[Generative models for simulation based filtering: Formulations and Empirical Comparisons](https://arxiv.org/abs/2609.16317)”.'
+  text: 'New preprint: “[Generative Models for Simulation-Based Filtering: Formulations and Empirical Comparisons](https://arxiv.org/abs/2609.16317)”.'
 
 - date: 2026-07
   text: 'Received the UW Amazon Robotics Award for 2026–2027.'

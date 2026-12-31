@@ -54,7 +54,7 @@ Jordan University of Science and Technology, Irbid, Jordan; first in class (1st 
 ### Journal articles
 
 ::: {.cv-pubs}
-- **[J1]** **M. Al-Jarrah**, W. Deng, B. Hosseini, and A. Taghvaei. "Generative models for simulation based filtering: Formulations and Empirical Comparisons." *IEEE Control Systems Letters* (2026). [[DOI](https://doi.org/10.1109/LCSYS.2026.3761387)] [[arXiv](https://arxiv.org/abs/2609.16317)]
+- **[J1]** **M. Al-Jarrah**, W. Deng, B. Hosseini, and A. Taghvaei. "Generative Models for Simulation-Based Filtering: Formulations and Empirical Comparisons." *IEEE Control Systems Letters* 10 (2026), pp. 2863–2868. [[DOI](https://doi.org/10.1109/LCSYS.2026.3761387)] [[arXiv](https://arxiv.org/abs/2609.16317)]
 - **[J2]** **M. Al-Jarrah**, B. Hosseini, and A. Taghvaei. "Fast Filtering of Non-Gaussian Models Using Amortized Optimal Transport Maps." *IEEE Control Systems Letters* 9 (2025), pp. 1670–1675. [[DOI](https://doi.org/10.1109/LCSYS.2025.3583326)] [[arXiv](https://arxiv.org/abs/2503.12633)]
 - **[J3]** D. Grange, **M. Al-Jarrah**, R. Baptista, A. Taghvaei, T. T. Georgiou, S. Phillips, and A. Tannenbaum. "Computational Optimal Transport and Filtering on Riemannian Manifolds." *IEEE Control Systems Letters* 7 (2023), pp. 3495–3500. [[DOI](https://doi.org/10.1109/LCSYS.2023.3331834)] [[arXiv](https://arxiv.org/abs/2309.08847)]
 :::
@@ -150,6 +150,14 @@ Designed and taught a graduate course on machine learning, deep learning, and ge
 ## Talks and Presentations
 
 Slides and posters are on the [Talks](talks/index.qmd) page.
+
+::: {.cv-entry}
+[Poster, 65th IEEE CDC, Honolulu, Hawaii, USA]{} [Dec 2026]{.cv-date}
+:::
+
+::: {.cv-entry}
+[Poster, Meet the Faculty Candidates, IEEE CDC, Honolulu, Hawaii, USA]{} [Dec 2026]{.cv-date}
+:::
 
 ::: {.cv-entry}
 [Invited talk, Prime Video, Amazon]{} [Dec 2026]{.cv-date}

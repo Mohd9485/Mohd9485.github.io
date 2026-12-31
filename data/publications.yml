@@ -16,12 +16,12 @@
 #   mei2025flow has none: its experiments are in a coauthor's repository. TODO(Mohammad): name a figure if you want one.
 
 - id: alj2026generative
-  title: "Generative models for simulation based filtering: Formulations and Empirical Comparisons"
+  title: "Generative Models for Simulation-Based Filtering: Formulations and Empirical Comparisons"
   authors: [M. Al-Jarrah, W. Deng, B. Hosseini, A. Taghvaei]
   venue: IEEE Control Systems Letters
   venue_short: IEEE L-CSS
   year: 2026
-  status: published   # early access 2026-12-08; no volume/pages yet
+  status: published   # vol. 10, pp. 2863-2868 (CV of 2026-12-31)
   type: journal
   links:
     pdf: https://doi.org/10.1109/LCSYS.2026.3761387
