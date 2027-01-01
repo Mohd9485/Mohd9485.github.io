@@ -39,7 +39,7 @@ $$
 \EE\norm{X_t-\phi(Y_{1:t})}^2={\EE\norm{X_t-\widehat X_t}^2}+{\EE\norm{\widehat X_t-\phi(Y_{1:t})}^2}.
 $$
 
-Therefore, the posterior mean has the smallest mean squared error among all estimates. However, the mean alone can be misleading. If the posterior has two well-separated modes, the mean may lie between them, where the state is unlikely to be. The modes, and the probability of each one, are only visible in the whole distribution.
+Therefore, the posterior mean has the smallest mean squared error among all estimates. However, the mean alone can be misleading. If the posterior has two well-separated modes, the mean may lie between them, where the state is unlikely to be. The modes, and the probability near each one, are only visible in the whole distribution.
 :::
 
 ::: {.more title="Filtering, prediction, and smoothing"}
@@ -94,7 +94,7 @@ By (@eq-example), the variables $X_0,\dots,X_{t-1}$ and $Y_1,\dots,Y_{t-1}$ are 
 :::
 
 ::: {.more title="What if the state is not a Markov chain?"}
-The Markov property depends on what is included in the state. Suppose, for example, that the noise in the dynamics has a memory, $V_t=\beta V_{t-1}+\xi_t$ with a constant $\beta\neq0$ and variables $\xi_t$ that are independent of each other and of $(X_0,V_0)$. Then, $X_t$ alone is in general not a Markov chain, because the past states carry information about $V_{t-1}$, and hence about $V_t$. However, the pair $(X_t,V_t)$ is a Markov chain, and the same recursion applies to this larger state. The price is a higher dimension. (The kernel of this pair has no density, because $X_t$ is determined by $X_{t-1}$ and $V_t$; the forecast step is then written for distributions instead of densities, $\pi_{t\mid t-1}(B)=\int a(B\mid x')\,\pi_{t-1}(dx')$ for every set $B$.)
+The Markov property depends on what is included in the state. Suppose, for example, that the noise in the dynamics has a memory, $V_t=\beta V_{t-1}+\xi_t$ with a constant $\beta\neq0$ and variables $\xi_t$ that are independent of each other and of $(X_0,V_0)$. Then, $X_t$ alone is in general not a Markov chain, because the past states carry information about $V_{t-1}$, and hence about $V_t$. However, the pair $(X_t,V_t)$ is a Markov chain, and the same recursion applies to this larger state. The price is a higher dimension. (The kernel of this pair has no density, because $X_t$ is determined by $X_{t-1}$ and $V_t$; the forecast step is then written for distributions instead of densities, $\pi_{t\mid t-1}(B)=\int a(B\mid x')\,\pi_{t-1}(dx')$ for every measurable set $B$.)
 
 We also note that the observations alone are in general not a Markov chain: the earlier observations $Y_1,\dots,Y_{t-2}$ may carry information about $Y_t$ that is not contained in $Y_{t-1}$. For this reason, the filter must carry a distribution over the state from one step to the next, and not only the last observation.
 :::
@@ -130,7 +130,7 @@ $$ {#eq-analysis}
 whenever the denominator is positive and finite. Under the model, this holds with probability one.
 :::
 
-The *forecast step* moves the posterior through the dynamics. It uses the model and the previous posterior, but no new observation. The *analysis step* corrects the forecast with the new observation: it increases the density where the observation is likely and decreases it where the observation is unlikely. These two steps are also called *prediction* and *update*; the names forecast and analysis come from weather forecasting and *data assimilation*.
+The *forecast step* moves the posterior through the dynamics. It uses the model and the previous posterior, but no new observation. The *analysis step* corrects the forecast with the new observation: it increases the density where the likelihood $h(y^*_t\mid x)$ is larger than its average under the forecast, which is the denominator of (@eq-analysis), and it decreases the density where the likelihood is smaller than this average. These two steps are also called *prediction* and *update*; the names forecast and analysis come from weather forecasting and *data assimilation*.
 
 ::: {.more title="Derivation of the recursion"}
 The dependence on the fixed values $y^*_{1:t-1}$ is not written below; all distributions are conditional on $Y_{1:t-1}=y^*_{1:t-1}$.
@@ -154,7 +154,7 @@ and the conditional density of $X_t$ given $Y_t=y$ is the joint density divided 
 ::: {.nf figure="recursion" alt="The density of the position of the vehicle. The forecast is a wide density. The likelihood of the first observation has two peaks, one on each side of zero, and the posterior after the analysis step has two modes. The mode on the wrong side grows at the second step, then shrinks, and has almost disappeared after the fourth."}
 :::
 
-The recursion on a nonlinear example. In each forecast step, the density moves to the right and spreads; in each analysis step, it is multiplied by the likelihood of the new observation (thin line, not to scale) and normalized; the animation applies the likelihood gradually. In a forecast step, the faint curve is the density before the step. The first posterior has two modes, because the sensor does not see the side. In this run, which was chosen for illustration, the ambiguity lasts for a few steps, and the dynamics then resolve it: the vehicle is known to move to the right on average, and only the mode on the right agrees with the third and fourth observations. The triangle marks the true position. Toy example: $X_0\sim N(0,1)$, $X_t=X_{t-1}+0.4+0.3\,V_t$, and $Y_t=\tfrac12X_t^2+0.4\,W_t$, where all the noise variables are independent and have the distribution $N(0,1)$; the densities are computed on a grid.
+The recursion on a nonlinear example. In each forecast step, the density moves to the right and spreads; in each analysis step, it is multiplied by the likelihood of the new observation (thin line, not to scale) and normalized; the animation applies the likelihood gradually. In a forecast step, the faint curve is the density before the step. The first posterior has two modes, because the sensor does not see the side, and because the forecast covers both sides. In this run, which was chosen for illustration, the ambiguity lasts for a few steps, and the dynamics then resolve most of it: the vehicle is known to move to the right on average, and the third and fourth observations agree much better with the mode on the right. After the fourth step, about 1% of the probability remains to the left of zero. The triangle marks the true position. Toy example: $X_0\sim N(0,1)$, $X_t=X_{t-1}+0.4+0.3\,V_t$, and $Y_t=\tfrac12X_t^2+0.4\,W_t$, where all the noise variables are independent and have the distribution $N(0,1)$; the densities are computed on a grid.
 :::
 
 ## The analysis step is Bayes' rule {#sec-bayes}
@@ -261,10 +261,12 @@ $$
 
 If $y^*>\sigma^2$, the posterior has two modes, at $x=\pm\sqrt{2(y^*-\sigma^2)}$. By symmetry, its mean is zero, which is a local minimum of the density between the modes.
 
-Now consider the correction of the Kalman filter, with the gain $K=\mathrm{Cov}(X,Y)/\mathrm{Var}(Y)$, which is the general form of (@eq-gain) for real-valued $X$ and $Y$. Since $\mathrm{Cov}(X,Y)=\tfrac12\EE[X^3]=0$, the gain is zero. A filter that uses only means and covariances therefore leaves the prior unchanged for every value of the observation, although $Y$ contains much information about $|X|$.
+Now consider the correction of the Kalman filter, with the gain $K=\mathrm{Cov}(X,Y)/\mathrm{Var}(Y)$, which is the general form of (@eq-gain) for real-valued $X$ and $Y$. Since $\mathrm{Cov}(X,Y)=\tfrac12\EE[X^3]=0$, the gain is zero. This linear correction therefore changes neither the mean nor the variance of the prior, for any value of the observation, although $Y$ contains much information about $|X|$ when $\sigma$ is small.
+
+There are two reasons. The gain sees the relation between $X$ and $Y$ only through their covariance, which is zero here although $X$ and $Y$ are dependent. Moreover, the variance after a linear correction never depends on $y^*$. The difficulty is not that only a mean and a variance are used: the variance of the posterior does depend on $y^*$, and a Gaussian approximation with the mean and the variance of the posterior follows this change, although it cannot show the two modes. We also note that a gain computed from a finite number of samples, as in @sec-methods, is in general not exactly zero in this example; the difference is a sampling error.
 :::
 
-**High dimension.** In one dimension, the integrals in @thm-recursion can be computed on a grid, as we did for @fig-recursion. However, a grid with $100$ points along each axis has $100^n$ points in dimension $n$: one million points for $n=3$, and $10^{20}$ points for $n=10$. In addition, the forecast step requires, for each point $x$ of the grid, a sum over all points $x'$. This growth is known as the *curse of dimensionality*. In weather forecasting, where the state describes the atmosphere at many locations, $n$ is in the millions or more.
+**High dimension.** In one dimension, the integrals in @thm-recursion can be computed on a grid, as we did for @fig-recursion. However, a grid with $100$ points along each axis has $100^n$ points in dimension $n$: one million points for $n=3$, and $10^{20}$ points for $n=10$. In addition, a direct computation of the forecast step requires, for each point $x$ of the grid, a sum over all points $x'$. This growth is known as the *curse of dimensionality*. In weather forecasting, where the state describes the atmosphere at many locations, $n$ is in the millions or more.
 
 **The normalizing constant and the prior.** The evidence $c_t$ is itself an integral over $\RR^n$. Some sampling methods, such as Markov chain Monte Carlo (MCMC), do not need this constant, but they evaluate the prior density many times. In filtering, this density is the forecast (@eq-forecast), which is another integral and is rarely available as a formula; in practice, the prior is often known only through samples.
 
@@ -288,7 +290,25 @@ $$
 X^i\;\mapsto\;X^i+K\,(y^*-Y^i),
 $$ {#eq-enkf}
 
-where the gain $K$ is computed from the covariances of the samples $(X^i,Y^i)$. This method is used with large systems, such as those in weather forecasting, with a moderate number of particles, usually together with additional corrections of the sample covariances. As $N\to\infty$, it is exact when the prior is Gaussian and the observation is linear with Gaussian noise. In general, however, the correction is linear in the observation, and it does not give the exact posterior; in particular, it can miss a posterior with several modes.
+where the gain ${K=\widehat C_{XY}\,\widehat C_{YY}^{-1}}$ is computed from the samples: $\widehat C_{XY}$ is the sample covariance between the $X^i$ and the $Y^i$, and $\widehat C_{YY}$ is the sample covariance of the $Y^i$. This method is used with large systems, such as those in weather forecasting, with a moderate number of particles, usually together with additional corrections of the sample covariances. As $N\to\infty$, it is exact when the prior is Gaussian and the observation is linear with Gaussian noise. In general, however, the correction is linear in the observation, and it does not give the exact posterior; in particular, it can miss a posterior with several modes.
+
+::: {.more title="How the gain is computed from the samples"}
+Let $\widetilde X^i$ and $\widetilde Y^i$ be the differences between the samples and their averages, ${\widetilde X^i=X^i-\frac1N\sum_{j=1}^NX^j}$ and ${\widetilde Y^i=Y^i-\frac1N\sum_{j=1}^NY^j}$. The sample covariances are
+
+$$
+{\widehat C_{XY}=\frac1{N-1}\sum_{i=1}^N\widetilde X^i(\widetilde Y^i)^\top,}\qquad\allowbreak{\widehat C_{YY}=\frac1{N-1}\sum_{i=1}^N\widetilde Y^i(\widetilde Y^i)^\top.}
+$$
+
+The rank of $\widehat C_{YY}$ is at most $N-1$, because the $N$ vectors $\widetilde Y^i$ add up to zero. Therefore, when the observation has $N$ or more components, $\widehat C_{YY}$ is not invertible, and the gain is not defined in this form.
+
+Suppose now that the noise of the sensor is additive, $Y_t=H(X_t)+W_t$ as in (@eq-example), and that its covariance $R$ is known and positive definite. A common choice is then to use $R$ itself, instead of its estimate from the samples. With $U^i=H(X^i)$, and with $\widehat C_{XU}$ and $\widehat C_{UU}$ defined in the same way, the gain is
+
+$$
+K=\widehat C_{XU}\,\big(\widehat C_{UU}+R\big)^{-1}.
+$$
+
+The inverse exists for every $N\ge2$, because $\widehat C_{UU}$ is positive semidefinite. The observations $Y^i$ in (@eq-enkf) are still generated with their noise. Since $W$ is independent of $X$, we have $\mathrm{Cov}(X,Y)=\mathrm{Cov}(X,U)$ and $\mathrm{Cov}(Y)=\mathrm{Cov}(U)+R$. Therefore, when the $X^i$ are independent samples from the forecast and the covariances are finite, both gains have the same limit as $N\to\infty$, namely $K=\mathrm{Cov}(X,Y)\,\mathrm{Cov}(Y)^{-1}$. When the sensor is linear, this limit is the Kalman gain (@eq-gain).
+:::
 
 ::: {.more title="Why the correction is exact in the linear Gaussian case"}
 As $N\to\infty$, the gain computed from the samples converges to $K=\Sigma H^\top S^{-1}$, in the notation of the derivation in @sec-kalman. We use this gain, and we consider one particle $X\sim N(m,\Sigma)$ with its generated observation $Y=HX+W$. With $E=X-m-K\,(Y-Hm)$, the corrected particle is
@@ -298,6 +318,8 @@ X+K\,(y^*-Y)={m+K\,(y^*-Hm)+E}.
 $$
 
 The derivation in @sec-kalman shows that $E$ is Gaussian with zero mean and covariance $(I-KH)\,\Sigma$. Therefore, the corrected particle is Gaussian with mean $m+K(y^*-Hm)$ and covariance $(I-KH)\,\Sigma$, which is exactly the posterior.
+
+This argument is for one step. Over several steps, the particles are no longer independent, because they share the gain. The convergence to the Kalman filter as $N\to\infty$ still holds; it is proved in [@mandel2011] for linear dynamics without noise and for the gain with a known $R$.
 :::
 
 ## The particle filter and the proposal density {#sec-sir}
@@ -316,7 +338,7 @@ $$
 {\int f(x)\,p(x)\,dx\approx\sum_{i=1}^Nw^if(X^i),}\qquad\allowbreak{w^i=\frac{\gamma(X^i)/q(X^i)}{\sum_{j=1}^N\gamma(X^j)/q(X^j)}.}
 $$ {#eq-isweights}
 
-The unknown constant $c$ cancels when the weights are normalized. The weight corrects for the wrong density: it is large where $q$ places too few samples, and small where $q$ places too many. As $N\to\infty$, the sum converges to the integral with probability one, for every $q$ that is positive wherever $p$ is positive. For a finite $N$, the quality depends on the proposal: if $q$ is much smaller than $p$ in some region, for example in the tails, the few samples that fall there can receive almost all the weight.
+The unknown constant $c$ cancels when the weights are normalized. (The sum in the denominator must be positive: at least one sample must fall where $p$ is positive.) The weight corrects for the wrong density: it is large where $q$ places too few samples, and small where $q$ places too many. As $N\to\infty$, the sum converges to the integral with probability one, for every $q$ that is positive wherever $p$ is positive. For a finite $N$, the quality depends on the proposal: if $q$ is much smaller than $p$ in some region, for example in the tails, the few samples that fall there can receive almost all the weight.
 
 **The proposal density in the filter.** At time $t$, the density that we need is the posterior $\pi_t$. To evaluate it at a single point, even up to a constant, we need the forecast, which is an integral. This integral is avoided by considering the pair $(X_{t-1},X_t)$. Given the observations up to time $t$, the density of this pair at $(x',x)$ is
 
@@ -384,7 +406,7 @@ $$ {#eq-weights}
 
 This method is known as *sequential importance resampling* (SIR), or as the *bootstrap filter* [@gordon1993]. (The name SIR is also used for the method with other proposals.) It can be read directly from Bayes' rule (@eq-bayes): the forecast particles are samples from the prior, and the ratio of the posterior to the prior is the likelihood divided by $c_t$. The method is easy to use, because it only simulates the dynamics and evaluates the likelihood; the density $a(x\mid x')$ is never evaluated.
 
-**What a proposal is meant for.** The price of this choice is that the particles are moved without looking at the observation. When the observation is unlikely under the forecast, most particles land where the likelihood is almost zero, and they contribute almost nothing. A proposal that depends on $y^*_t$ can move the particles toward the region where the posterior is large, as shown in @fig-proposal.
+**What a proposal is meant for.** The price of this choice is that the particles are moved without looking at the observation. When the observation is accurate compared with the spread of the forecast, and in particular when it is also far from what the forecast predicts, most particles land where the likelihood is very small compared with its largest values, and they contribute almost nothing. A proposal that depends on $y^*_t$ can move the particles toward the region where the posterior is large, as shown in @fig-proposal.
 
 ::: {#fig-proposal}
 ::: {.nf figure="proposal" alt="At the start, three curves on a line: the proposal density, which is that of the dynamics, the likelihood of the observation on its right, and the posterior between them, close to the likelihood. Below the line, particles drawn from the proposal are discs whose area is proportional to their weight. At the start, a few particles on the right have most of the weight. As the proposal uses the observation, it moves to the posterior, a faint curve stays at the density of the dynamics, and the discs become equal."}
@@ -396,10 +418,10 @@ The role of the proposal density, for one step that starts from a known state $X
 **The optimal proposal.** Among the proposals of the form (@eq-propose), the one whose weights vary the least is the distribution of $X_t$ given both the old particle and the new observation,
 
 $$
-q^*(x\mid x',y^*_t)=\frac{h(y^*_t\mid x)\,a(x\mid x')}{\displaystyle\int h(y^*_t\mid z)\,a(z\mid x')\,dz}.
+q^*(x\mid x',y^*_t)=\frac{h(y^*_t\mid x)\,a(x\mid x')}{\displaystyle\int h(y^*_t\mid z)\,a(z\mid x')\,dz},
 $$ {#eq-optimal}
 
-With this choice, the last factor in (@eq-pfweights) is the denominator of (@eq-optimal) at $x'=X^i_{t-1}$, which does not depend on the new particle $X^i_t$. For every other proposal, this factor has the same mean over the new particle, but it varies around it. In this sense, $q^*$ is called the *optimal proposal* [@doucet2000]. The denominator is the density of the new observation given the old particle, so that an old particle that predicts the observation badly still receives a small weight.
+whenever the denominator is positive and finite. With this choice, the last factor in (@eq-pfweights) is the denominator of (@eq-optimal) at $x'=X^i_{t-1}$, which does not depend on the new particle $X^i_t$. For every other proposal, this factor has the same mean over the new particle, but it varies around it. In this sense, $q^*$ is called the *optimal proposal* [@doucet2000]. The denominator is the density of the new observation given the old particle, so that an old particle that predicts the observation badly still receives a small weight.
 
 However, (@eq-optimal) is Bayes' rule again, with the prior $a(\cdot\mid x')$, and in general neither its samples nor its denominator are available. An important exception is a model in which the noise in the dynamics is additive and Gaussian, and the sensor is linear with Gaussian noise; the function $F$ in (@eq-example) may be nonlinear. In other models, $q^*$ can be approximated by a Gaussian distribution, for example after a linearization of the sensor [@doucet2000]. The *auxiliary particle filter* uses the observation in a different way: it selects the old particles that agree with $y^*_t$ before it moves them [@pitt1999].
 
@@ -415,7 +437,15 @@ where $K=QH^\top(HQH^\top+R)^{-1}$. The denominator of (@eq-optimal) is the dens
 In @fig-proposal, we have $H=1$, $Q=1$, and $R=\tfrac14$, so that $K=\tfrac45$. The optimal proposal has the mean $F(x')+\tfrac45\cdot2.5=F(x')+2$ and the variance $\tfrac15$.
 :::
 
-**Weight degeneracy.** Under suitable conditions, the particle filter converges to the exact posterior as $N\to\infty$, for nonlinear and non-Gaussian models as well [@crisan2002]. The difficulty is the number of particles that this requires. We first consider one step of SIR, and we write again $X^i$ for the forecast particles, $w^i$ for their weights, and $y^*$ for the new observation. When the observation has many components, as is common in high dimension, or when it is very accurate, almost all the weight can fall on a few particles, and the resampling step then makes many copies of them. This is known as *weight degeneracy*, and it is shown in @fig-degeneracy. To avoid it, the number of particles must, in typical cases, grow exponentially with the variance of the logarithm of the likelihood under the prior, which increases with the number of independent components that are observed [@bengtsson2008; @snyder2008]. A better proposal can reduce the number of particles considerably, but it does not remove this growth: a similar result holds for the optimal proposal [@snyder2015]. Moreover, its advantage depends on the noise in the dynamics. When this noise is small compared with the noise of the sensor, the likelihood is almost constant over the points to which an old particle can move; the weights of the optimal proposal are then almost those of SIR, and no proposal of the form (@eq-propose) helps much [@snyder2015].
+::: {.more title="Can the denominators be zero?"}
+When the noise of the sensor is additive and Gaussian, as in (@eq-example), the likelihood is positive everywhere and bounded. The sum in (@eq-weights) and the denominator of (@eq-optimal) are then always positive and finite. (On a computer, very small values can still be rounded to zero; one therefore works with the logarithms of the weights.) However, the likelihood can be zero in some region, for example when the noise of the sensor is bounded. In this case, two problems can arise, even if the evidence $c_t$ is positive.
+
+**All the weights are zero:** Every particle may fall where the likelihood is zero. The sum in (@eq-weights) is then zero, and the weights are not defined. Suppose, for example, that each of $100$ independent particles has a probability of $0.01$ of falling where the likelihood is positive. Then, all of them miss this region with probability ${0.99^{100}\approx0.37}$. New particles must then be drawn, from a better proposal or in a larger number.
+
+**An old particle that cannot explain the observation:** The denominator of (@eq-optimal) may be zero for some old particles and positive for others. Suppose, for example, that there are two old particles, at $-1.5$ and $1.5$, that the dynamics move a particle at $x'$ to a uniformly distributed point of $[x'-\tfrac12,\,x'+\tfrac12]$, and that the sensor measures the position with an error that is uniformly distributed on $[-0.1,0.1]$. If $y^*_t=1.5$, the denominator is $1$ for the particle at $1.5$, and it is zero for the particle at $-1.5$. When the denominator is zero at $x'$, the product ${h(y^*_t\mid x)\,a(x\mid x')}$ is zero for almost every $x$. This old particle then receives the weight zero with probability one, whichever proposal is used, and (@eq-optimal) is only needed for the others.
+:::
+
+**Weight degeneracy.** Under suitable conditions, the particle filter converges to the exact posterior as $N\to\infty$, for nonlinear and non-Gaussian models as well [@crisan2002]. The difficulty is the number of particles that this requires. We first consider one step of SIR, and we write again $X^i$ for the forecast particles, $w^i$ for their weights, and $y^*$ for the new observation. When the observation has many components, as is common in high dimension, or when it is very accurate, almost all the weight can fall on a few particles, and the resampling step then makes many copies of them. This is known as *weight degeneracy*, and it is shown in @fig-degeneracy. To avoid it, the number of particles must, in typical cases, grow exponentially with the variance of the logarithm of the likelihood under the prior, which increases with the number of independent components that are observed [@bengtsson2008; @snyder2008]. A better proposal can reduce the number of particles considerably, but it does not remove this growth: for linear Gaussian models, a similar result holds for the optimal proposal [@snyder2015]. Moreover, its advantage depends on the noise in the dynamics, and it becomes negligible when this noise is small enough [@snyder2015]. Indeed, when the likelihood is almost constant over the points to which an old particle can move, the weights of the optimal proposal are almost those of SIR, and no proposal of the form (@eq-propose) helps much. For a linear Gaussian model, this requires $HQH^\top$ to be small compared with $R$. When this noise changes many components of the observation independently, $HQH^\top$ must be smaller still, because the changes of the logarithm of the likelihood add up over these components.
 
 ::: {#fig-degeneracy}
 ::: {.nf figure="degeneracy" alt="Particles in the plane, drawn as discs whose area is proportional to their weight. In low dimension, there are many discs of moderate size. As the dimension grows, one or a few large discs remain, and the others become too small to see."}
@@ -433,7 +463,13 @@ $$
 \rho=\frac{\EE[h(y^*\mid X)^2]}{\big(\EE[h(y^*\mid X)]\big)^2}.
 $$
 
-Therefore, when $N$ is large enough for both averages to be close to their limits, the effective number of particles is approximately $N/\rho$: only a fraction $1/\rho$ of the particles is effective. This requires $N$ to be much larger than $\rho$; for smaller $N$, the approximation does not apply.
+Therefore, when $N$ is large enough for both averages to be close to their limits, the effective number of particles is approximately $N/\rho$: only a fraction $1/\rho$ of the particles is effective. When $N$ is smaller than $\rho$, the value $N/\rho$ is too small, because the effective number of particles is never less than one. Moreover, a value of $N$ that is much larger than $\rho$ does not guarantee that the approximation is accurate. The variance of the average of $h(y^*\mid X^i)^2$, divided by the square of its mean, is
+
+$$
+{\frac{\kappa-1}N,}\qquad\allowbreak{\kappa=\frac{\EE[h(y^*\mid X)^4]}{\big(\EE[h(y^*\mid X)^2]\big)^2},}
+$$
+
+and $\kappa$ can be much larger than $\rho$.
 
 We compute $\rho$. Since the components are independent, $\rho$ is a product of $n$ factors, one for each component $y$ of $y^*$. For one component, $\EE[h(y\mid X)]$ is the density of $N(0,2)$ at $y$, namely $\tfrac1{\sqrt{4\pi}}e^{-y^2/4}$. Moreover, $h(y\mid x)^2=\tfrac1{2\pi}e^{-(y-x)^2}$ is $\tfrac1{2\sqrt\pi}$ times the density of $N(x,\tfrac12)$ at $y$; hence $\EE[h(y\mid X)^2]$ is $\tfrac1{2\sqrt\pi}$ times the density of $N(0,\tfrac32)$ at $y$, namely $\tfrac1{2\sqrt\pi}\cdot\tfrac1{\sqrt{3\pi}}e^{-y^2/3}$. The ratio is
 
@@ -447,7 +483,7 @@ $$
 \rho=\Big(\frac2{\sqrt3}\Big)^n\,e^{\norm{y^*}^2/6}.
 $$
 
-Each component of the observation has variance $2$, so that the mean of $\norm{Y}^2$ is $2n$. For an observation with $\norm{y^*}^2=2n$, we have $\rho=\big(\tfrac2{\sqrt3}e^{1/3}\big)^n\approx1.61^n$. This is about $120$ for $n=10$, and more than $10^{10}$ for $n=50$. In this example, the posterior is simply $N(\tfrac12y^*,\tfrac12I_n)$; the difficulty comes from the reweighting, and not from the posterior.
+Each component of the observation has variance $2$, so that the mean of $\norm{Y}^2$ is $2n$. For an observation with $\norm{y^*}^2=2n$, we have $\rho=\big(\tfrac2{\sqrt3}e^{1/3}\big)^n\approx1.61^n$. This is about $120$ for $n=10$, and more than $10^{10}$ for $n=50$. For the same observation, a similar computation gives $\kappa=\big(\tfrac3{\sqrt5}e^{8/15}\big)^n\approx2.29^n$, which is about $3900$ for $n=10$. In this example, the posterior is simply $N(\tfrac12y^*,\tfrac12I_n)$; the difficulty comes from the reweighting, and not from the posterior.
 :::
 
 @tbl-methods summarizes the methods of this note.

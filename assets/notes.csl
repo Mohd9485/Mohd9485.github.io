@@ -13,7 +13,7 @@ The reference list gives the authors, the title, the venue, and the year. Links 
     <id>https://mohd9485.github.io/assets/notes.csl</id>
     <author><name>Mohammad Al-Jarrah</name></author>
     <category citation-format="numeric"/>
-    <updated>2026-12-23T00:00:00+00:00</updated>
+    <updated>2026-12-31T00:00:00+00:00</updated>
   </info>
 
   <!-- Parts of a reference -->
@@ -43,6 +43,10 @@ The reference list gives the authors, the title, the venue, and the year. Links 
       </group>
       <text variable="page"/>
       <text variable="publisher"/>
+      <group delimiter=" ">
+        <number variable="edition" form="ordinal"/>
+        <text value="ed."/>
+      </group>
       <date variable="issued"><date-part name="year"/></date>
     </group>
   </macro>
