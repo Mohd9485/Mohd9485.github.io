@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with optimal transport and conditional distributions.">
+<meta name="description" content="Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with nonlinear filtering, optimal transport, and conditional distributions.">
 
 <title>Notes – Mohammad Al-Jarrah</title>
 <style>
@@ -46,9 +46,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-9918acda184065c732b488ee28b18a50.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-e52f595b20e037beb6bb72abbba5c5da.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-e1c773c0c252e44d7e295be59c05fff7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-e52f595b20e037beb6bb72abbba5c5da.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-0b23b6a1e0c9ef00e89e48ffefaf7d11.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-9c2b24bb31d752ad59f46af21b4c5470.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-0b23b6a1e0c9ef00e89e48ffefaf7d11.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
@@ -133,14 +133,14 @@ window.Quarto = {
 </script>
 
 <meta property="og:title" content="Notes – Mohammad Al-Jarrah">
-<meta property="og:description" content="Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with optimal transport and conditional distributions.">
+<meta property="og:description" content="Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with nonlinear filtering, optimal transport, and conditional distributions.">
 <meta property="og:image" content="https://mohd9485.github.io/assets/img/og-card.jpg">
 <meta property="og:site_name" content="Mohammad Al-Jarrah">
 <meta property="og:image:height" content="630">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:alt" content="Mohammad Al-Jarrah's home page: portrait, research summary, and a figure of an optimal transport map.">
 <meta name="twitter:title" content="Notes – Mohammad Al-Jarrah">
-<meta name="twitter:description" content="Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with optimal transport and conditional distributions.">
+<meta name="twitter:description" content="Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with nonlinear filtering, optimal transport, and conditional distributions.">
 <meta name="twitter:image" content="https://mohd9485.github.io/assets/img/og-card.jpg">
 <meta name="twitter:image:alt" content="Mohammad Al-Jarrah's home page: portrait, research summary, and a figure of an optimal transport map.">
 <meta name="twitter:card" content="summary_large_image">
@@ -386,7 +386,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with optimal transport and conditional distributions.
+    Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with nonlinear filtering, optimal transport, and conditional distributions.
   </div>
 </div>
 
@@ -397,7 +397,7 @@ window.Quarto = {
 <p>These notes explain the ideas behind my research, one topic at a time. The main argument of each note is always visible; the derivations and proofs open when their titles are selected.</p>
 <div id="listing-all-notes" class="quarto-listing quarto-listing-container-custom">
 
-<h2 class="pub-group" id="optimal-transport">Optimal transport</h2><p class="note-topic">Moving one distribution to another at the smallest average cost, and what this gives for inference.</p><ul class="talk-list"><li class="talk-item"><a class="ms-thumb is-figure is-framed" href="../notes/triangular-transport/index.html" tabindex="-1"><img src="../notes/triangular-transport/thumb-small.webp" width="368" height="276" loading="lazy" alt="Joint samples in the plane, with a horizontal slice on which the marked particles gather in two groups."></a><time class="talk-date" datetime="2026-12">Dec 2026</time><div class="talk-body"><p class="talk-title"><a href="../notes/triangular-transport/index.html">From the Monge problem to conditional distributions via <span class="note-together">block-triangular</span> transport</a></p><p class="talk-text">How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.</p></div></li></ul>
+<h2 class="pub-group" id="nonlinear-filtering">Nonlinear filtering</h2><p class="note-topic">Estimating the state of a dynamical system from noisy observations, one observation at a time.</p><ul class="talk-list"><li class="talk-item"><a class="ms-thumb is-figure is-framed" href="../notes/nonlinear-filtering/index.html" tabindex="-1"><img src="../notes/nonlinear-filtering/thumb-small.webp" width="368" height="276" loading="lazy" alt="A wide forecast density, a likelihood with two peaks, and the posterior density, which has two modes."></a><time class="talk-date" datetime="2026-12">Dec 2026</time><div class="talk-body"><p class="talk-title"><a href="../notes/nonlinear-filtering/index.html">Nonlinear filtering</a></p><p class="talk-text">What the filtering problem is, how the posterior is computed recursively with a forecast step and an analysis step, and why the analysis step, which is Bayes' rule, is hard in practice.</p></div></li></ul><h2 class="pub-group" id="optimal-transport">Optimal transport</h2><p class="note-topic">Moving one distribution to another at the smallest average cost, and what this gives for inference.</p><ul class="talk-list"><li class="talk-item"><a class="ms-thumb is-figure is-framed" href="../notes/triangular-transport/index.html" tabindex="-1"><img src="../notes/triangular-transport/thumb-small.webp" width="368" height="276" loading="lazy" alt="Joint samples in the plane, with a horizontal slice on which the marked particles gather in two groups."></a><time class="talk-date" datetime="2026-12">Dec 2026</time><div class="talk-body"><p class="talk-title"><a href="../notes/triangular-transport/index.html">From the Monge problem to conditional distributions via <span class="note-together">block-triangular</span> transport</a></p><p class="talk-text">How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.</p></div></li></ul>
 <div class="listing-no-matching d-none">No matching items</div>
 </div>
 

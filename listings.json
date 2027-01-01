@@ -4,18 +4,19 @@
     "items": []
   },
   {
-    "listing": "/notes/index.html",
-    "items": [
-      "/notes/triangular-transport/index.html"
-    ]
+    "listing": "/news.html",
+    "items": []
   },
   {
     "listing": "/index.html",
     "items": []
   },
   {
-    "listing": "/news.html",
-    "items": []
+    "listing": "/notes/index.html",
+    "items": [
+      "/notes/nonlinear-filtering/index.html",
+      "/notes/triangular-transport/index.html"
+    ]
   },
   {
     "listing": "/talks/index.html",
