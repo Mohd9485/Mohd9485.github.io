@@ -1,6 +1,6 @@
 ---
 title: "Notes"
-description: "Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with optimal transport and conditional distributions."
+description: "Notes by Mohammad Al-Jarrah that explain the ideas behind his research step by step, starting with nonlinear filtering, optimal transport, and conditional distributions."
 toc: false
 number-sections: false
 body-classes: note-list
@@ -12,6 +12,8 @@ listing:
   date-format: "YYYY-MM"
   template-params:
     topics:   # order of the topics on the page; a note names its topic in its front matter
+      - title: "Nonlinear filtering"
+        text: "Estimating the state of a dynamical system from noisy observations, one observation at a time."
       - title: "Optimal transport"
         text: "Moving one distribution to another at the smallest average cost, and what this gives for inference."
 ---

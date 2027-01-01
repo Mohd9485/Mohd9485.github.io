@@ -1,0 +1,478 @@
+---
+title: "Nonlinear filtering"
+description: "What the filtering problem is, how the posterior is computed recursively with a forecast step and an analysis step, and why the analysis step, which is Bayes' rule, is hard in practice."
+date: 2026-12-31
+topic: "Nonlinear filtering"
+order: 1
+thumb: thumb-small.webp
+thumb_height: 276
+thumb_alt: "A wide forecast density, a likelihood with two peaks, and the posterior density, which has two modes."
+image: card.jpg
+image-alt: "The title of the note next to one of its figures: the forecast density, the likelihood of the observation, and the posterior density, which has two modes."
+bibliography: references.bib
+---
+
+{{< include ../_macros.qmd >}}
+
+Many systems have a state that cannot be measured directly. The position of a vehicle, the orbit of a satellite, and the state of the atmosphere are only seen through sensors that are noisy and that measure a part of the state, or a function of it. *Filtering* is the problem of finding the distribution of the current state given all the observations received so far. The goal of this note is to state this problem, to derive the recursion that solves it, and to explain why this recursion, although it takes only two lines to write, is hard to carry out in practice.
+
+To this end, we first describe the model, a Markov chain that is observed with noise (Sections [-@sec-problem] and [-@sec-chain]). We then derive the recursion, which alternates between a *forecast step* and an *analysis step* (@sec-recursion). The analysis step is Bayes' rule (@sec-bayes); it has a closed form when the model is linear and Gaussian (@sec-kalman), and it is the source of the difficulty when the model is nonlinear or the dimension is high (@sec-hard). Finally, we describe how the common particle methods approximate it: the ensemble Kalman filter (@sec-methods) and the particle filter, whose weights follow from the choice of a *proposal density* (@sec-sir).
+
+The derivations and a few remarks are closed; each one opens when its title is selected.
+
+## The filtering problem {#sec-problem}
+
+Let $X_t\in\RR^n$ denote the state of a system at time $t=0,1,2,\dots$, and let $Y_t\in\RR^m$ denote the observation received at time $t=1,2,\dots$. The state is *hidden*: only the observations are available. We write $Y_{1:t}=(Y_1,\dots,Y_t)$ for the observations up to time $t$, and $y^*_{1:t}=(y^*_1,\dots,y^*_t)$ for their observed values. The *filtering problem* is to find, at each time $t$, the conditional distribution
+
+$$
+\pi_t=\PP_{X_t\mid Y_{1:t}=y^*_{1:t}},
+$$ {#eq-filter}
+
+which is called the *posterior*, or the *filtering distribution*. The posterior contains all the information that the observations carry about the current state. In particular, it gives an estimate of the state, such as its mean, together with the uncertainty of this estimate, such as its covariance or the probability that the state lies in a given region.
+
+In many applications, the observations arrive one after another, and the posterior is needed as soon as each one arrives. For this reason, we look for a *recursive* solution, which computes $\pi_t$ from $\pi_{t-1}$ and the new observation $y^*_t$, without returning to the earlier observations.
+
+::: {.more title="Why the whole distribution, and not only an estimate"}
+Suppose that $\EE\norm{X_t}^2<\infty$, and consider an estimate $\phi(Y_{1:t})$ of the state, where $\phi$ is any measurable function with $\EE\norm{\phi(Y_{1:t})}^2<\infty$. Let $\widehat X_t=\EE[X_t\mid Y_{1:t}]$ be the mean of the posterior. The error $X_t-\widehat X_t$ is uncorrelated with every such function of the observations, so that
+
+$$
+\EE\norm{X_t-\phi(Y_{1:t})}^2={\EE\norm{X_t-\widehat X_t}^2}+{\EE\norm{\widehat X_t-\phi(Y_{1:t})}^2}.
+$$
+
+Therefore, the posterior mean has the smallest mean squared error among all estimates. However, the mean alone can be misleading. If the posterior has two well-separated modes, the mean may lie between them, where the state is unlikely to be. The modes, and the probability of each one, are only visible in the whole distribution.
+:::
+
+::: {.more title="Filtering, prediction, and smoothing"}
+Three related problems differ in the observations that are used to describe the state $X_t$. *Filtering* uses the observations up to time $t$, *prediction* uses only the observations up to an earlier time $s<t$, and *smoothing* uses the observations up to a later time $s>t$. Filtering and prediction can be done while the system runs, whereas smoothing requires observations from after time $t$. The forecast step in @sec-recursion solves the prediction problem for $s=t-1$.
+:::
+
+## The Markov chain and the observations {#sec-chain}
+
+To solve the filtering problem, we need a model of how the state evolves and of how the observations are generated. The model has three parts.
+
+**Initial distribution:** The state at time zero has the distribution $\pi_0=\PP_{X_0}$, which describes what is known before any observation.
+
+**Dynamics:** The states form a *Markov chain*: given the present state, the next state does not depend on the past,
+
+$$
+\PP_{X_t\mid X_0,\dots,X_{t-1}}=\PP_{X_t\mid X_{t-1}}=a(\cdot\mid X_{t-1}).
+$$ {#eq-markov}
+
+Here, $a(\cdot\mid x')$ is the *transition kernel*, namely the distribution of the next state when the present state is $x'$.
+
+**Observation model:** Given the present state, the observation does not depend on the earlier states or on the earlier observations,
+
+$$
+\PP_{Y_t\mid X_0,\dots,X_t,\,Y_1,\dots,Y_{t-1}}={\PP_{Y_t\mid X_t}}={h(\cdot\mid X_t)}.
+$$ {#eq-observation}
+
+Moreover, the observations do not influence the dynamics: (@eq-markov) also holds when $Y_1,\dots,Y_{t-1}$ are added to the conditions. Together, these assumptions define a *hidden Markov model*, also called a *state-space model*, which is drawn in @fig-chain.
+
+::: {#fig-chain}
+::: {.nf figure="chain" alt="A row of circles, X-zero, X-one, X-two, and so on up to X-t, joined by arrows from left to right. The arrows are labeled with the transition kernel a. From each state after X-zero, an arrow labeled h points down to a shaded circle, the observation at the same time."}
+:::
+
+The hidden Markov model. Each arrow points from a variable to one that is generated from it: the next state is drawn from $a(\cdot\mid X_{t-1})$, and the observation is drawn from $h(\cdot\mid X_t)$. The states are hidden, and only the shaded variables are observed. Every path from the past to the future passes through the present state.
+:::
+
+We assume that $\pi_0$, $a(\cdot\mid x')$, and $h(\cdot\mid x)$ have densities, and we use the same symbol for a distribution and for its density. The joint density of the states and the observations up to time $t$ is then the product of the factors in @fig-chain,
+
+$$
+\pi_0(x_0)\,\prod_{s=1}^{t}a(x_s\mid x_{s-1})\,h(y_s\mid x_s).
+$$ {#eq-joint}
+
+A typical example is a dynamical system with noise, observed through a sensor with noise:
+
+$$
+{X_t=F(X_{t-1})+V_t,}\qquad\allowbreak{Y_t=H(X_t)+W_t,}
+$$ {#eq-example}
+
+where $F$ describes the dynamics, $H$ describes the sensor, and the noise variables $V_1,V_2,\dots$ and $W_1,W_2,\dots$ are independent of each other and of $X_0$. All the $V_t$ have the same density, and so do all the $W_t$. In this case, $a(x\mid x')$ is the density of $V_t$ at the point $x-F(x')$, and $h(y\mid x)$ is the density of $W_t$ at the point $y-H(x)$. The model is *nonlinear* when $F$ or $H$ is a nonlinear function.
+
+::: {.more title="Why the example satisfies the assumptions"}
+By (@eq-example), the variables $X_0,\dots,X_{t-1}$ and $Y_1,\dots,Y_{t-1}$ are functions of $X_0$, $V_1,\dots,V_{t-1}$, and $W_1,\dots,W_{t-1}$. Therefore, $V_t$ is independent of all of them. Given their values, $X_t=F(X_{t-1})+V_t$ has the distribution of $F(x')+V_t$, where $x'$ is the value of $X_{t-1}$. This distribution depends on $x'$ only, which is the Markov property (@eq-markov), also when the observations are added to the conditions. In the same way, $W_t$ is independent of $X_0,\dots,X_t$ and $Y_1,\dots,Y_{t-1}$, and (@eq-observation) follows.
+:::
+
+::: {.more title="What if the state is not a Markov chain?"}
+The Markov property depends on what is included in the state. Suppose, for example, that the noise in the dynamics has a memory, $V_t=\beta V_{t-1}+\xi_t$ with a constant $\beta\neq0$ and variables $\xi_t$ that are independent of each other and of $(X_0,V_0)$. Then, $X_t$ alone is in general not a Markov chain, because the past states carry information about $V_{t-1}$, and hence about $V_t$. However, the pair $(X_t,V_t)$ is a Markov chain, and the same recursion applies to this larger state. The price is a higher dimension. (The kernel of this pair has no density, because $X_t$ is determined by $X_{t-1}$ and $V_t$; the forecast step is then written for distributions instead of densities, $\pi_{t\mid t-1}(B)=\int a(B\mid x')\,\pi_{t-1}(dx')$ for every set $B$.)
+
+We also note that the observations alone are in general not a Markov chain: the earlier observations $Y_1,\dots,Y_{t-2}$ may carry information about $Y_t$ that is not contained in $Y_{t-1}$. For this reason, the filter must carry a distribution over the state from one step to the next, and not only the last observation.
+:::
+
+## The recursion: forecast and analysis {#sec-recursion}
+
+The structure of the model gives a recursion for the posterior. Between two observations, the recursion passes through the *forecast distribution*
+
+$$
+\pi_{t\mid t-1}=\PP_{X_t\mid Y_{1:t-1}=y^*_{1:t-1}},
+$$ {#eq-forecastdist}
+
+which describes the state at time $t$ before the observation $y^*_t$ is used. Each time step then consists of two steps,
+
+$$
+\pi_{t-1}\;\xrightarrow{\;\text{forecast}\;}\;\pi_{t\mid t-1}\;\xrightarrow{\;\text{analysis}\;}\;\pi_t .
+$$
+
+::: {#thm-recursion}
+## Filtering recursion
+Starting from $\pi_0$, for $t=1,2,\dots$, the forecast step is
+
+$$
+\pi_{t\mid t-1}(x)=\int a(x\mid x')\,\pi_{t-1}(x')\,dx',
+$$ {#eq-forecast}
+
+and the analysis step is
+
+$$
+\pi_t(x)=\frac{h(y^*_t\mid x)\,\pi_{t\mid t-1}(x)}{\displaystyle\int h(y^*_t\mid x')\,\pi_{t\mid t-1}(x')\,dx'},
+$$ {#eq-analysis}
+
+whenever the denominator is positive and finite. Under the model, this holds with probability one.
+:::
+
+The *forecast step* moves the posterior through the dynamics. It uses the model and the previous posterior, but no new observation. The *analysis step* corrects the forecast with the new observation: it increases the density where the observation is likely and decreases it where the observation is unlikely. These two steps are also called *prediction* and *update*; the names forecast and analysis come from weather forecasting and *data assimilation*.
+
+::: {.more title="Derivation of the recursion"}
+The dependence on the fixed values $y^*_{1:t-1}$ is not written below; all distributions are conditional on $Y_{1:t-1}=y^*_{1:t-1}$.
+
+**Step 1 (forecast):** The joint density of $(X_{t-1},X_t)$ is the density of $X_{t-1}$, which is $\pi_{t-1}(x')$, times the density of $X_t$ given $X_{t-1}=x'$. The latter is $a(x\mid x')$, because the Markov property (@eq-markov) also holds when the earlier observations are added to the conditions. Integrating the product $a(x\mid x')\,\pi_{t-1}(x')$ over $x'$ gives the density of $X_t$, which is (@eq-forecast).
+
+**Step 2 (analysis):** The joint density of $(X_t,Y_t)$ is the density of $X_t$, which is $\pi_{t\mid t-1}(x)$, times the density of $Y_t$ given $X_t=x$. By (@eq-observation), the latter is $h(y\mid x)$, because the earlier observations add no information once $X_t$ is known. The density of $Y_t$ is therefore
+
+$$
+c_t(y)=\int h(y\mid x')\,\pi_{t\mid t-1}(x')\,dx',
+$$
+
+and the conditional density of $X_t$ given $Y_t=y$ is the joint density divided by $c_t(y)$. Taking $y=y^*_t$ gives (@eq-analysis).
+
+**Step 3 (the denominator):** Since $c_t$ is a probability density, it is finite almost everywhere, and the set of values $y$ at which $c_t(y)=0$ has probability zero under this density. Therefore, the denominator is positive and finite with probability one when the observation comes from the model.
+:::
+
+@fig-recursion follows the recursion on an example in one dimension. A vehicle moves on a line, with position $X_t$, and a sensor measures $\tfrac12X_t^2$ with noise. The observation carries information about the distance from the origin, but not about the side on which the vehicle is.
+
+::: {#fig-recursion}
+::: {.nf figure="recursion" alt="The density of the position of the vehicle. The forecast is a wide density. The likelihood of the first observation has two peaks, one on each side of zero, and the posterior after the analysis step has two modes. The mode on the wrong side grows at the second step, then shrinks, and has almost disappeared after the fourth."}
+:::
+
+The recursion on a nonlinear example. In each forecast step, the density moves to the right and spreads; in each analysis step, it is multiplied by the likelihood of the new observation (thin line, not to scale) and normalized; the animation applies the likelihood gradually. In a forecast step, the faint curve is the density before the step. The first posterior has two modes, because the sensor does not see the side. In this run, which was chosen for illustration, the ambiguity lasts for a few steps, and the dynamics then resolve it: the vehicle is known to move to the right on average, and only the mode on the right agrees with the third and fourth observations. The triangle marks the true position. Toy example: $X_0\sim N(0,1)$, $X_t=X_{t-1}+0.4+0.3\,V_t$, and $Y_t=\tfrac12X_t^2+0.4\,W_t$, where all the noise variables are independent and have the distribution $N(0,1)$; the densities are computed on a grid.
+:::
+
+## The analysis step is Bayes' rule {#sec-bayes}
+
+The analysis step (@eq-analysis) is Bayes' rule, applied once at each time step. The forecast $\pi_{t\mid t-1}$ plays the role of the *prior*, the function $x\mapsto h(y^*_t\mid x)$ is the *likelihood*, and the posterior is
+
+$$
+\underbrace{\pi_t(x)}_{\text{posterior}}=\frac1{c_t}\;\underbrace{h(y^*_t\mid x)}_{\text{likelihood}}\;\underbrace{\pi_{t\mid t-1}(x)}_{\text{prior}},
+$$ {#eq-bayes}
+
+where the constant $c_t=\int h(y^*_t\mid x)\,\pi_{t\mid t-1}(x)\,dx$, called the *evidence*, makes the density integrate to one. The posterior then goes through the dynamics and becomes the prior of the next step. In other words, a filter applies Bayes' rule again and again, each time with a new prior.
+
+The two steps have a different character. The forecast step is *linear* in $\pi_{t-1}$: the forecast of a mixture of two distributions is the same mixture of the two forecasts. Moreover, it is easy to simulate: if $X$ is a sample from $\pi_{t-1}$, then drawing a new point from $a(\cdot\mid X)$ gives a sample from $\pi_{t\mid t-1}$. The analysis step, in contrast, is *nonlinear* in $\pi_{t\mid t-1}$, because the constant $c_t$ depends on it as well, and there is no equally simple rule that turns a sample from the prior into a sample from the posterior. This is where most of the difficulty of filtering lies.
+
+::: {.more title="What the evidence is used for"}
+The constant $c_t$ is the density of $Y_t$ given $Y_{1:t-1}=y^*_{1:t-1}$, evaluated at the observed value $y^*_t$. As a result, the product $c_1c_2\cdots c_t$ is the joint density of the observations $Y_{1:t}$ at $y^*_{1:t}$. When the model contains unknown parameters, this product is their likelihood, and it can be used to estimate them or to compare different models.
+:::
+
+::: {.more title="Does an observation always reduce the uncertainty?"}
+Measured by the variance, an observation never increases the uncertainty on average, but it can do so for a particular value. Let $X$ have the prior distribution, with a finite variance, let $n=1$, and let $Y$ be the observation. The law of total variance states that
+
+$$
+\mathrm{Var}(X)={\EE\big[\mathrm{Var}(X\mid Y)\big]}+{\mathrm{Var}\big(\EE[X\mid Y]\big)},
+$$
+
+so that the variance of the posterior, averaged over the observation, is never larger than the variance of the prior. However, for a particular value $y^*$, the variance of the posterior can be larger. For example, let $X$ take the value $0$ with probability $0.98$ and each of the values $\pm1$ with probability $0.01$, so that $\mathrm{Var}(X)=0.02$, and suppose that $Y=|X|$. When $y^*=1$, which happens with probability $0.02$, the posterior gives probability $\tfrac12$ to each of $\pm1$, and its variance is $1$.
+:::
+
+## A case with a closed form: the Kalman filter {#sec-kalman}
+
+There is an important case in which both steps can be computed exactly. Suppose that the model is linear and Gaussian,
+
+$$
+{X_t=AX_{t-1}+V_t,}\qquad\allowbreak{Y_t=HX_t+W_t,}
+$$ {#eq-linear}
+
+where $A$ and $H$ are matrices, $V_t\sim N(0,Q)$ and $W_t\sim N(0,R)$ are independent of each other, over time, and of $X_0\sim N(m_0,\Sigma_0)$, and $R$ is positive definite. (The matrices $Q$ and $\Sigma_0$ may be singular; the derivation below does not use densities.) Then, the forecast and the posterior are Gaussian at every step, $\pi_{t\mid t-1}=N(m_{t\mid t-1},\Sigma_{t\mid t-1})$ and $\pi_t=N(m_t,\Sigma_t)$, and the recursion reduces to a recursion for a mean and a covariance, which is the *Kalman filter* (KF) [@kalman1960]. The forecast step is
+
+$$
+{m_{t\mid t-1}=Am_{t-1},}\qquad\allowbreak{\Sigma_{t\mid t-1}=A\Sigma_{t-1}A^\top+Q,}
+$$ {#eq-kfforecast}
+
+and the analysis step is
+
+$$
+\begin{aligned}
+m_t&=m_{t\mid t-1}+K_t\,(y^*_t-Hm_{t\mid t-1}),\\
+\Sigma_t&=(I-K_tH)\,\Sigma_{t\mid t-1},
+\end{aligned}
+$$ {#eq-kfanalysis}
+
+with the *Kalman gain*
+
+$$
+K_t=\Sigma_{t\mid t-1}H^\top\big(H\Sigma_{t\mid t-1}H^\top+R\big)^{-1}.
+$$ {#eq-gain}
+
+The gain determines how far the difference between the observation and its forecast, $y^*_t-Hm_{t\mid t-1}$, moves the mean.
+
+::: {.more title="Derivation of the Kalman filter"}
+Suppose that $\pi_{t-1}=N(m_{t-1},\Sigma_{t-1})$. This holds for $t=1$. All distributions below are conditional on $Y_{1:t-1}=y^*_{1:t-1}$.
+
+**Step 1 (forecast):** The state $X_t=AX_{t-1}+V_t$ is a sum of two independent Gaussian variables. Therefore, it is Gaussian, with the mean and the covariance in (@eq-kfforecast).
+
+**Step 2 (joint distribution):** To simplify the notation, let $m=m_{t\mid t-1}$, $\Sigma=\Sigma_{t\mid t-1}$, and $K=K_t$. The pair $(X_t,Y_t)$ is jointly Gaussian, because it is a linear function of the independent Gaussian variables $X_t$ and $W_t$. The mean of $Y_t$ is $Hm$, its covariance is $S=H\Sigma H^\top+R$, which is invertible, and the covariance between $X_t$ and $Y_t$ is $\Sigma H^\top$.
+
+**Step 3 (the error is independent of the observation):** Consider
+
+$$
+E=X_t-m-K\,(Y_t-Hm),
+$$
+
+which has zero mean. Since $K=\Sigma H^\top S^{-1}$, its covariance with $Y_t$ is ${\Sigma H^\top-KS}=0$. As $E$ and $Y_t$ are jointly Gaussian, it follows that they are independent. The covariance of $E$ is
+
+$$
+{\Sigma-\Sigma H^\top K^\top-KH\Sigma+KSK^\top}={(I-KH)\,\Sigma},
+$$
+
+because $KSK^\top=\Sigma H^\top K^\top$.
+
+**Step 4 (analysis):** By the definition of $E$, we have $X_t=m+K\,(Y_t-Hm)+E$. Given $Y_t=y^*_t$, the distribution of $E$ does not change, because it is independent of $Y_t$. Therefore, $X_t$ is Gaussian, with the mean and the covariance in (@eq-kfanalysis), and the argument can be repeated at the next step.
+:::
+
+Two properties make this solution simple. First, the distribution is described by finitely many numbers, those in $m_t$ and $\Sigma_t$, at every step. Second, the covariance $\Sigma_t$ does not depend on the observed values. In a nonlinear model, neither property holds in general.
+
+## Why it is hard in practice {#sec-hard}
+
+@thm-recursion holds for every model that satisfies the assumptions of @sec-chain, but it is a recursion for a *function* on $\RR^n$. In general, it cannot be computed exactly, for the following reasons.
+
+**Nonlinear dynamics and sensors.** When $F$ or $H$ is nonlinear, the forecast and the posterior are in general not Gaussian, and they do not stay in any family with a fixed number of parameters. The posterior can have several modes, as in @fig-recursion. In such a case, a mean and a covariance do not describe it.
+
+::: {.more title="An example in which a linear correction learns nothing"}
+Let the prior be $X\sim N(0,1)$, and let $Y=\tfrac12X^2+\sigma W$, where $\sigma>0$ and $W\sim N(0,1)$ is independent of $X$. By Bayes' rule, the logarithm of the posterior density at $y^*$ is, up to a constant,
+
+$$
+\ell(x)=-\frac{x^2}2-\frac{(y^*-\frac12x^2)^2}{2\sigma^2},
+$$
+
+and its derivative is
+
+$$
+\ell'(x)=\frac{x}{\sigma^2}\Big(y^*-\sigma^2-\frac{x^2}2\Big).
+$$
+
+If $y^*>\sigma^2$, the posterior has two modes, at $x=\pm\sqrt{2(y^*-\sigma^2)}$. By symmetry, its mean is zero, which is a local minimum of the density between the modes.
+
+Now consider the correction of the Kalman filter, with the gain $K=\mathrm{Cov}(X,Y)/\mathrm{Var}(Y)$, which is the general form of (@eq-gain) for real-valued $X$ and $Y$. Since $\mathrm{Cov}(X,Y)=\tfrac12\EE[X^3]=0$, the gain is zero. A filter that uses only means and covariances therefore leaves the prior unchanged for every value of the observation, although $Y$ contains much information about $|X|$.
+:::
+
+**High dimension.** In one dimension, the integrals in @thm-recursion can be computed on a grid, as we did for @fig-recursion. However, a grid with $100$ points along each axis has $100^n$ points in dimension $n$: one million points for $n=3$, and $10^{20}$ points for $n=10$. In addition, the forecast step requires, for each point $x$ of the grid, a sum over all points $x'$. This growth is known as the *curse of dimensionality*. In weather forecasting, where the state describes the atmosphere at many locations, $n$ is in the millions or more.
+
+**The normalizing constant and the prior.** The evidence $c_t$ is itself an integral over $\RR^n$. Some sampling methods, such as Markov chain Monte Carlo (MCMC), do not need this constant, but they evaluate the prior density many times. In filtering, this density is the forecast (@eq-forecast), which is another integral and is rarely available as a formula; in practice, the prior is often known only through samples.
+
+**One step after another.** The analysis step must be repeated at each observation, often in real time, and each step starts from the approximation computed in the previous one. As a result, errors can accumulate over time.
+
+**An unknown likelihood.** In some applications, the observation is produced by a simulator or by a complex sensor, from which one can generate samples of $Y_t$ given $X_t$, whereas the density $h(y\mid x)$ has no formula. In this case, (@eq-analysis) cannot even be evaluated.
+
+## Particles and the ensemble Kalman filter {#sec-methods}
+
+Because of these difficulties, many methods for nonlinear systems represent the distributions by $N$ samples, called *particles*. The forecast step is then direct: each particle $X^i_{t-1}$ is moved by the dynamics,
+
+$$
+{X^i_{t\mid t-1}\sim a(\cdot\mid X^i_{t-1}),}\qquad\allowbreak{i=1,\dots,N.}
+$$ {#eq-particles}
+
+If the particles $X^i_{t-1}$ are samples from $\pi_{t-1}$, the new particles are samples from $\pi_{t\mid t-1}$, in any dimension and for any dynamics that can be simulated. The methods differ in the analysis step, in which the particles must become samples from the posterior. To describe the first method, we consider one analysis step, and we write $X^i$ for the forecast particles and $y^*$ for the new observation.
+
+**The ensemble Kalman filter (EnKF)** shifts the particles [@evensen1994; @burgers1998]. In its stochastic form, it generates an observation $Y^i\sim h(\cdot\mid X^i)$ for each particle, and it applies the correction of the Kalman filter,
+
+$$
+X^i\;\mapsto\;X^i+K\,(y^*-Y^i),
+$$ {#eq-enkf}
+
+where the gain $K$ is computed from the covariances of the samples $(X^i,Y^i)$. This method is used with large systems, such as those in weather forecasting, with a moderate number of particles, usually together with additional corrections of the sample covariances. As $N\to\infty$, it is exact when the prior is Gaussian and the observation is linear with Gaussian noise. In general, however, the correction is linear in the observation, and it does not give the exact posterior; in particular, it can miss a posterior with several modes.
+
+::: {.more title="Why the correction is exact in the linear Gaussian case"}
+As $N\to\infty$, the gain computed from the samples converges to $K=\Sigma H^\top S^{-1}$, in the notation of the derivation in @sec-kalman. We use this gain, and we consider one particle $X\sim N(m,\Sigma)$ with its generated observation $Y=HX+W$. With $E=X-m-K\,(Y-Hm)$, the corrected particle is
+
+$$
+X+K\,(y^*-Y)={m+K\,(y^*-Hm)+E}.
+$$
+
+The derivation in @sec-kalman shows that $E$ is Gaussian with zero mean and covariance $(I-KH)\,\Sigma$. Therefore, the corrected particle is Gaussian with mean $m+K(y^*-Hm)$ and covariance $(I-KH)\,\Sigma$, which is exactly the posterior.
+:::
+
+## The particle filter and the proposal density {#sec-sir}
+
+The *particle filter* takes another approach: it gives each particle a *weight*, and it can represent posteriors of any shape. To see where the weights come from, we start with importance sampling, and we then apply it to one step of the filter.
+
+**Importance sampling.** Suppose that we need to represent a density $p$ from which we cannot draw samples, and which we can only evaluate up to a constant, $p(x)=\gamma(x)/c$. We choose a second density $q$, the *proposal density*, from which we can draw samples, and which is positive wherever $p$ is positive. For every function $f$ that is integrable under $p$, we have
+
+$$
+\int f(x)\,p(x)\,dx=\int f(x)\,\frac{p(x)}{q(x)}\,q(x)\,dx .
+$$ {#eq-is}
+
+Therefore, samples from $q$ can represent $p$, if each of them receives a weight that is proportional to the ratio $p/q$. With independent samples $X^1,\dots,X^N$ from $q$, this gives
+
+$$
+{\int f(x)\,p(x)\,dx\approx\sum_{i=1}^Nw^if(X^i),}\qquad\allowbreak{w^i=\frac{\gamma(X^i)/q(X^i)}{\sum_{j=1}^N\gamma(X^j)/q(X^j)}.}
+$$ {#eq-isweights}
+
+The unknown constant $c$ cancels when the weights are normalized. The weight corrects for the wrong density: it is large where $q$ places too few samples, and small where $q$ places too many. As $N\to\infty$, the sum converges to the integral with probability one, for every $q$ that is positive wherever $p$ is positive. For a finite $N$, the quality depends on the proposal: if $q$ is much smaller than $p$ in some region, for example in the tails, the few samples that fall there can receive almost all the weight.
+
+**The proposal density in the filter.** At time $t$, the density that we need is the posterior $\pi_t$. To evaluate it at a single point, even up to a constant, we need the forecast, which is an integral. This integral is avoided by considering the pair $(X_{t-1},X_t)$. Given the observations up to time $t$, the density of this pair at $(x',x)$ is
+
+$$
+\frac1{c_t}\,h(y^*_t\mid x)\,a(x\mid x')\,\pi_{t-1}(x'),
+$$ {#eq-pair}
+
+and integrating it over $x'$ gives $\pi_t(x)$. Suppose that the particles $X^i_{t-1}$, with the weights $w^i_{t-1}$, represent $\pi_{t-1}$. From each of them, we draw a new particle from a proposal density, which may depend on the old particle and on the new observation, and which is positive wherever $h(y^*_t\mid x)\,a(x\mid x')$ is positive,
+
+$$
+X^i_t\sim q(\cdot\mid X^i_{t-1},y^*_t).
+$$ {#eq-propose}
+
+The weight is again the ratio of the density that we need to the density from which we draw. The factor $\pi_{t-1}(x')$ in (@eq-pair) is already represented by the old particles and their weights, and the other factors give
+
+$$
+w^i_t\;\propto\;w^i_{t-1}\;\allowbreak\frac{h(y^*_t\mid X^i_t)\;a(X^i_t\mid X^i_{t-1})}{q(X^i_t\mid X^i_{t-1},y^*_t)},
+$$ {#eq-pfweights}
+
+where the weights start from $w^i_0=1/N$ and are normalized at each step so that their sum is one. The likelihood accounts for the observation, and the ratio $a/q$ corrects for the fact that the particles were moved by $q$, and not by the dynamics. These weights belong to the pairs $(X^i_{t-1},X^i_t)$. Keeping only the new particle of each pair corresponds to the integration over $x'$, so that the particles $X^i_t$ with the weights $w^i_t$ represent $\pi_t$.
+
+::: {.more title="Derivation of the weights"}
+We apply importance sampling to the whole path $X_{0:t}=(X_0,\dots,X_t)$, so that no approximation is needed along the way.
+
+**Step 1 (the density that we need):** By (@eq-joint), the density of the path given $Y_{1:t}=y^*_{1:t}$ is
+
+$$
+p(x_{0:t})=\frac1{c_1\cdots c_t}\;\pi_0(x_0)\prod_{s=1}^ta(x_s\mid x_{s-1})\,h(y^*_s\mid x_s),
+$$
+
+where the product $c_1\cdots c_t$ is the joint density of the observations at $y^*_{1:t}$ (@sec-bayes). The last component of this path has the density $\pi_t$.
+
+**Step 2 (the density from which we draw):** The particles start from $X_0\sim\pi_0$ and move according to (@eq-propose). The density of the path of one particle is therefore
+
+$$
+q(x_{0:t})=\pi_0(x_0)\prod_{s=1}^tq(x_s\mid x_{s-1},y^*_s).
+$$
+
+It is positive wherever $p(x_{0:t})$ is positive, by the condition on $q$.
+
+**Step 3 (the ratio):** The initial density cancels, and
+
+$$
+\frac{p(x_{0:t})}{q(x_{0:t})}=\frac1{c_1\cdots c_t}\prod_{s=1}^t\frac{h(y^*_s\mid x_s)\,a(x_s\mid x_{s-1})}{q(x_s\mid x_{s-1},y^*_s)}.
+$$
+
+The constant disappears in the normalization. Going from time $t-1$ to time $t$ multiplies the product by one factor, which gives (@eq-pfweights), with $w^i_0=1/N$. Finally, we use (@eq-isweights) with a function of the last state only, $f(x_t)$; it shows that the particles $X^i_t$ with the weights $w^i_t$ represent $\pi_t$.
+
+This derivation is for particles that are never resampled, a method known as *sequential importance sampling* (SIS). Resampling, which is described next, makes the particles dependent, so that the law of large numbers for independent samples no longer applies directly; the convergence as $N\to\infty$ still holds under suitable conditions [@crisan2002].
+:::
+
+**Resampling.** The weights in (@eq-pfweights) are products of factors, one for each time step. As time passes, they typically become more and more unequal, until a single particle has almost all the weight. This is measured by the *effective number of particles*, $1/\sum_i(w^i_t)^2$, which is equal to $N$ when all the weights are equal, and to one when a single particle has all the weight. To prevent this collapse of the weights, $N$ new particles are drawn from the weighted ones, with probabilities equal to the weights, and all the weights are set to $1/N$. Particles with a large weight tend to be copied, and particles with a small weight tend to disappear. Resampling can be done at every step, or only when the effective number of particles is small. We keep the same symbols for the resampled particles.
+
+**The simplest proposal: the dynamics.** The simplest choice is $q(x\mid x',y^*_t)=a(x\mid x')$. Drawing from it is the forecast step (@eq-particles), and $X^i_t$ is the particle that was called $X^i_{t\mid t-1}$ there. The transition kernel then cancels in (@eq-pfweights):
+
+$$
+w^i_t\;\propto\;w^i_{t-1}\;\frac{h(y^*_t\mid X^i_t)\;\cancel{a(X^i_t\mid X^i_{t-1})}}{\cancel{a(X^i_t\mid X^i_{t-1})}}={w^i_{t-1}\;h(y^*_t\mid X^i_t).}
+$$ {#eq-cancel}
+
+When the particles are resampled at every time step, the old weights in (@eq-cancel) are all equal to $1/N$, and only the likelihood remains,
+
+$$
+w^i_t=\frac{h(y^*_t\mid X^i_t)}{\sum_{j=1}^Nh(y^*_t\mid X^j_t)}.
+$$ {#eq-weights}
+
+This method is known as *sequential importance resampling* (SIR), or as the *bootstrap filter* [@gordon1993]. (The name SIR is also used for the method with other proposals.) It can be read directly from Bayes' rule (@eq-bayes): the forecast particles are samples from the prior, and the ratio of the posterior to the prior is the likelihood divided by $c_t$. The method is easy to use, because it only simulates the dynamics and evaluates the likelihood; the density $a(x\mid x')$ is never evaluated.
+
+**What a proposal is meant for.** The price of this choice is that the particles are moved without looking at the observation. When the observation is unlikely under the forecast, most particles land where the likelihood is almost zero, and they contribute almost nothing. A proposal that depends on $y^*_t$ can move the particles toward the region where the posterior is large, as shown in @fig-proposal.
+
+::: {#fig-proposal}
+::: {.nf figure="proposal" alt="At the start, three curves on a line: the proposal density, which is that of the dynamics, the likelihood of the observation on its right, and the posterior between them, close to the likelihood. Below the line, particles drawn from the proposal are discs whose area is proportional to their weight. At the start, a few particles on the right have most of the weight. As the proposal uses the observation, it moves to the posterior, a faint curve stays at the density of the dynamics, and the discs become equal."}
+:::
+
+The role of the proposal density, for one step that starts from a known state $X_{t-1}=x'$. The particles below the axis are drawn from the proposal (gray), and the area of each disc is proportional to its weight. At $\lambda=0$, the proposal is the dynamics, as in SIR, and a few particles have most of the weight. As $\lambda$ increases, the proposal uses more of the observation; at $\lambda=1$, it is the optimal proposal (@eq-optimal), which is equal to the posterior of this step, and all the weights are equal. The faint curve that stays behind is the density of the dynamics, $a(x\mid x')$. Toy example: $X_t=F(x')+V_t$ and $Y_t=X_t+\tfrac12W_t$, where $V_t$ and $W_t$ are independent with the distribution $N(0,1)$, the observed value is $y^*=F(x')+2.5$, and the proposal is proportional to $a(x\mid x')\,h(y^*\mid x)^\lambda$. The likelihood is not drawn to scale.
+:::
+
+**The optimal proposal.** Among the proposals of the form (@eq-propose), the one whose weights vary the least is the distribution of $X_t$ given both the old particle and the new observation,
+
+$$
+q^*(x\mid x',y^*_t)=\frac{h(y^*_t\mid x)\,a(x\mid x')}{\displaystyle\int h(y^*_t\mid z)\,a(z\mid x')\,dz}.
+$$ {#eq-optimal}
+
+With this choice, the last factor in (@eq-pfweights) is the denominator of (@eq-optimal) at $x'=X^i_{t-1}$, which does not depend on the new particle $X^i_t$. For every other proposal, this factor has the same mean over the new particle, but it varies around it. In this sense, $q^*$ is called the *optimal proposal* [@doucet2000]. The denominator is the density of the new observation given the old particle, so that an old particle that predicts the observation badly still receives a small weight.
+
+However, (@eq-optimal) is Bayes' rule again, with the prior $a(\cdot\mid x')$, and in general neither its samples nor its denominator are available. An important exception is a model in which the noise in the dynamics is additive and Gaussian, and the sensor is linear with Gaussian noise; the function $F$ in (@eq-example) may be nonlinear. In other models, $q^*$ can be approximated by a Gaussian distribution, for example after a linearization of the sensor [@doucet2000]. The *auxiliary particle filter* uses the observation in a different way: it selects the old particles that agree with $y^*_t$ before it moves them [@pitt1999].
+
+::: {.more title="The optimal proposal for Gaussian noise and a linear sensor"}
+Let $X_t=F(X_{t-1})+V_t$ and $Y_t=HX_t+W_t$, where $F$ may be nonlinear, $V_t\sim N(0,Q)$ and $W_t\sim N(0,R)$ are independent as in (@eq-example), and $Q$ and $R$ are positive definite. Given $X_{t-1}=x'$, the prior of $X_t$ is $N(F(x'),Q)$. This is the analysis step of @sec-kalman, with $F(x')$ and $Q$ in place of $m_{t\mid t-1}$ and $\Sigma_{t\mid t-1}$. Therefore, $q^*(\cdot\mid x',y^*_t)$ is Gaussian with mean and covariance
+
+$$
+{F(x')+K\,\big(y^*_t-HF(x')\big),}\qquad\allowbreak{(I-KH)\,Q,}
+$$
+
+where $K=QH^\top(HQH^\top+R)^{-1}$. The denominator of (@eq-optimal) is the density of $Y_t$ given $X_{t-1}=x'$, which is the density of $N\big(HF(x'),\,HQH^\top+R\big)$ at $y^*_t$.
+
+In @fig-proposal, we have $H=1$, $Q=1$, and $R=\tfrac14$, so that $K=\tfrac45$. The optimal proposal has the mean $F(x')+\tfrac45\cdot2.5=F(x')+2$ and the variance $\tfrac15$.
+:::
+
+**Weight degeneracy.** Under suitable conditions, the particle filter converges to the exact posterior as $N\to\infty$, for nonlinear and non-Gaussian models as well [@crisan2002]. The difficulty is the number of particles that this requires. We first consider one step of SIR, and we write again $X^i$ for the forecast particles, $w^i$ for their weights, and $y^*$ for the new observation. When the observation has many components, as is common in high dimension, or when it is very accurate, almost all the weight can fall on a few particles, and the resampling step then makes many copies of them. This is known as *weight degeneracy*, and it is shown in @fig-degeneracy. To avoid it, the number of particles must, in typical cases, grow exponentially with the variance of the logarithm of the likelihood under the prior, which increases with the number of independent components that are observed [@bengtsson2008; @snyder2008]. A better proposal can reduce the number of particles considerably, but it does not remove this growth: a similar result holds for the optimal proposal [@snyder2015]. Moreover, its advantage depends on the noise in the dynamics. When this noise is small compared with the noise of the sensor, the likelihood is almost constant over the points to which an old particle can move; the weights of the optimal proposal are then almost those of SIR, and no proposal of the form (@eq-propose) helps much [@snyder2015].
+
+::: {#fig-degeneracy}
+::: {.nf figure="degeneracy" alt="Particles in the plane, drawn as discs whose area is proportional to their weight. In low dimension, there are many discs of moderate size. As the dimension grows, one or a few large discs remain, and the others become too small to see."}
+:::
+
+Weight degeneracy. The $200$ particles are samples from the prior, shown by their first two components, and the area of each disc is proportional to the weight of the particle. As the dimension $n$ increases, the weight tends to concentrate on a few particles. Toy example: $X\sim N(0,I_n)$ and $Y=X+W$, where $W\sim N(0,I_n)$ is independent of $X$.
+:::
+
+::: {.more title="How many particles are needed in this example"}
+Let $h(y\mid x)$ be the likelihood in the example of @fig-degeneracy, and let the observation $y^*$ be fixed. By the law of large numbers, as $N\to\infty$,
+
+$$
+\frac1N\cdot\frac1{\sum_i(w^i)^2}=\frac{\big(\frac1N\sum_ih(y^*\mid X^i)\big)^2}{\frac1N\sum_ih(y^*\mid X^i)^2}\;\longrightarrow\;\frac1\rho,
+\qquad\allowbreak
+\rho=\frac{\EE[h(y^*\mid X)^2]}{\big(\EE[h(y^*\mid X)]\big)^2}.
+$$
+
+Therefore, when $N$ is large enough for both averages to be close to their limits, the effective number of particles is approximately $N/\rho$: only a fraction $1/\rho$ of the particles is effective. This requires $N$ to be much larger than $\rho$; for smaller $N$, the approximation does not apply.
+
+We compute $\rho$. Since the components are independent, $\rho$ is a product of $n$ factors, one for each component $y$ of $y^*$. For one component, $\EE[h(y\mid X)]$ is the density of $N(0,2)$ at $y$, namely $\tfrac1{\sqrt{4\pi}}e^{-y^2/4}$. Moreover, $h(y\mid x)^2=\tfrac1{2\pi}e^{-(y-x)^2}$ is $\tfrac1{2\sqrt\pi}$ times the density of $N(x,\tfrac12)$ at $y$; hence $\EE[h(y\mid X)^2]$ is $\tfrac1{2\sqrt\pi}$ times the density of $N(0,\tfrac32)$ at $y$, namely $\tfrac1{2\sqrt\pi}\cdot\tfrac1{\sqrt{3\pi}}e^{-y^2/3}$. The ratio is
+
+$$
+\frac{\frac1{2\sqrt{3}\,\pi}\,e^{-y^2/3}}{\frac1{4\pi}\,e^{-y^2/2}}=\frac2{\sqrt3}\,e^{y^2/6},
+$$
+
+and multiplying over the components yields
+
+$$
+\rho=\Big(\frac2{\sqrt3}\Big)^n\,e^{\norm{y^*}^2/6}.
+$$
+
+Each component of the observation has variance $2$, so that the mean of $\norm{Y}^2$ is $2n$. For an observation with $\norm{y^*}^2=2n$, we have $\rho=\big(\tfrac2{\sqrt3}e^{1/3}\big)^n\approx1.61^n$. This is about $120$ for $n=10$, and more than $10^{10}$ for $n=50$. In this example, the posterior is simply $N(\tfrac12y^*,\tfrac12I_n)$; the difficulty comes from the reweighting, and not from the posterior.
+:::
+
+@tbl-methods summarizes the methods of this note.
+
+|  | Analysis step | Exact | Main difficulty |
+|:---|:---|:---|:---|
+| KF | formula for mean and covariance | linear Gaussian model | nonlinear models |
+| EnKF | shifts the particles | linear Gaussian model, as $N\to\infty$ | posteriors far from Gaussian |
+| SIR | weights the particles by the likelihood, then resamples | general models, as $N\to\infty$ | weight degeneracy |
+
+: Three ways to carry out the analysis step. {#tbl-methods}
+
+## From reweighting to transport {#sec-transport}
+
+The two particle methods have complementary strengths: the EnKF moves the particles, but only by a linear correction, whereas the particle filter represents general posteriors, but it relies on weights, which degenerate when the forecast, or any other proposal, is far from the posterior. This suggests a third way: to move the particles with a *nonlinear map* $T$ that carries the prior to the posterior, so that
+
+$$
+X\sim\pi_{t\mid t-1}\quad\Longrightarrow\quad\allowbreak T(X,y^*_t)\sim\pi_t .
+$$ {#eq-transport}
+
+Such a map performs Bayes' rule on samples, without weights. It can be learned from samples of the state and the observation, without a formula for the likelihood. This is the approach of [@aljarrah2024], which selects the map by *optimal transport* (OT). How this map is defined, why it gives the posterior, and how it is learned are the subject of the next note, [From the Monge problem to conditional distributions via block-triangular transport](../triangular-transport/index.qmd).
+
+For a complete treatment of filtering, we refer to the books [@sarkka2023] and [@reich2015], and for particle filters to the book [@chopin2020].
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
