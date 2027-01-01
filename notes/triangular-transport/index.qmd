@@ -292,23 +292,23 @@ where "almost every $y$" always refers to the distribution $\PP_Y$ of the observ
 
 The remedy is to transport joint distributions. We call the conditional distribution of the first component given $Y=y$ the *slice* of a joint distribution at $y$, and we use the same word for the set of pairs $(x,y)$ with this value of $y$. The target is $\PP_{X,Y}$, whose slice at $y$ is the posterior $\PP_{X\mid Y=y}$. The source is the *independent coupling* $\PP_X\otimes\PP_Y$, namely the distribution of $(\overline X,Y)$, where $\overline X\sim\PP_X$ is independent of $(X,Y)$; its slice at every $y$ is the prior $\PP_X$. The two joint distributions have the same marginals, $\PP_X$ and $\PP_Y$, and they differ only in the dependence between the two components.
 
-Samples of the source are obtained by shuffling samples of the target. Let $\tau$ be a random permutation of the indices $1,\dots,N$, and let $\overline X{}^i=X^{\tau(i)}$. Up to a term of order $1/N$, which is described below, the shuffle removes the dependence between the two components, and the pairs $(\overline X{}^i,Y^i)$ serve as samples from $\PP_X\otimes\PP_Y$, as illustrated in @fig-shuffle.
+Samples of the source are obtained by shuffling samples of the target. Let $\tau$ be a permutation of the indices $1,\dots,N$, drawn uniformly at random and independently of the samples, and let $\overline X{}^i=X^{\tau(i)}$. Up to a term of order $1/N$, which is described below, the shuffle removes the dependence between the two components, and the pairs $(\overline X{}^i,Y^i)$ serve as samples from $\PP_X\otimes\PP_Y$, as illustrated in @fig-shuffle.
 
 ::: {#fig-shuffle}
 ::: {.nf figure="shuffle" alt="Samples of the joint distribution lie along a parabola. After the values of x are shuffled, the pairs fill the plane without any dependence between x and y, while the densities of x and y on the margins stay the same."}
 :::
 
-The joint samples $(X^i,Y^i)$ become the pairs $(\overline X{}^i,Y^i)$ when the values of $x$ are shuffled. The six marked samples exchange their values of $x$ and keep their values of $y$. Before and after the shuffle, the values of $x$ are the same, and so are the values of $y$; only the pairing changes.
+The joint samples $(X^i,Y^i)$ become the pairs $(\overline X{}^i,Y^i)$ when the values of $x$ are shuffled. The six marked samples were selected so that the change is easy to see; they exchange their values of $x$ among themselves and keep their values of $y$. The other samples are shuffled at random. Before and after the shuffle, the values of $x$ are the same, and so are the values of $y$; only the pairing changes.
 :::
 
 ::: {.more title="Why shuffling gives the independent coupling"}
-If $\tau(i)\neq i$, then $\overline X{}^i$ comes from another sample; it is therefore independent of $Y^i$, and the pair $(\overline X{}^i,Y^i)$ has the distribution $\PP_X\otimes\PP_Y$. If $\tau(i)=i$, the pair is an original sample with the distribution $\PP_{X,Y}$. For a permutation that is drawn uniformly at random, and independently of the samples, the second case has probability $1/N$, so that each pair has the distribution
+The permutation is drawn independently of the samples. If $\tau(i)\neq i$, then $\overline X{}^i$ comes from another sample; it is therefore independent of $Y^i$, and the pair $(\overline X{}^i,Y^i)$ has the distribution $\PP_X\otimes\PP_Y$. If $\tau(i)=i$, the pair is an original sample with the distribution $\PP_{X,Y}$. For a permutation that is drawn uniformly at random, the second case has probability $1/N$, so that each pair has the distribution
 
 $$
 \Big(1-\frac1N\Big)\,\PP_X\otimes\PP_Y+\frac1N\,\PP_{X,Y},
 $$
 
-which tends to $\PP_X\otimes\PP_Y$ as $N$ grows. If the permutation has no fixed point, each pair has exactly the distribution $\PP_X\otimes\PP_Y$. In general, the $N$ pairs are not independent of each other, because they share the same samples; however, the expectation of an average over the pairs only depends on the distribution of each pair.
+which tends to $\PP_X\otimes\PP_Y$ as $N$ grows. If the permutation has no fixed point, and is still drawn independently of the samples, each pair has exactly the distribution $\PP_X\otimes\PP_Y$. This is in general false when the permutation is chosen by looking at the samples, because the choice itself can create a dependence between $\overline X{}^i$ and $Y^i$. In general, the $N$ pairs are not independent of each other, because they share the same samples; however, the expectation of an average over the pairs only depends on the distribution of each pair.
 :::
 
 ## The block-triangular structure {#sec-triangular}
@@ -384,7 +384,7 @@ $$
 ::: {.nf figure="conditioning" alt="Samples of the independent coupling move in the plane to the joint distribution of x and y, which lies along a parabola. The marked particles on the horizontal line at the observed value y-star start spread like the prior. Under the block-triangular map, at the starting value of y-star, they end in two groups, one on each side of zero, and the density of the moved slice, drawn below, coincides with the posterior."}
 :::
 
-Conditioning by transport. Drag the line, or use its slider, to change the observed value $y^*$; the lower panel follows the particles that start on this line. Both maps carry the independent coupling to the joint distribution. The block-triangular map keeps every pair at its height $y$; as a result, the particles on the line start with the prior distribution and end with the posterior distribution, for each $y^*$. The general map moves particles from one slice to another, and the particles that start on the line do not end with the posterior distribution; for most positions of the line, the density of their first components has a high peak, which is cut at the top of the lower panel. The light region holds 90% of the joint distribution; it is the set ${x^2+w^2\le2\ln10}$, where ${w=(y-\tfrac12x^2)/0.4}$. Toy example: $X\sim N(0,1)$ and $Y=\tfrac12X^2+0.4\,W$, where $W\sim N(0,1)$ is independent of $X$. The method is developed in [@aljarrah2024] ([paper](https://arxiv.org/abs/2310.13886), [code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport)).
+Conditioning by transport. Drag the line, or use its slider, to change the observed value $y^*$; the lower panel follows the particles that start on this line. Both maps carry the independent coupling to the joint distribution. The block-triangular map keeps every pair at its height $y$; as a result, the particles on the line start with the prior distribution and end with the posterior distribution, for each $y^*$. Here, $T(\cdot,y)$ is the increasing map from the prior to the posterior, which is defined for every $y$. The general map moves particles from one slice to another, and the particles that start on the line do not end with the posterior distribution; for most positions of the line, the density of their first components has a high peak, which is cut at the top of the lower panel. The light region holds 90% of the joint distribution; it is the set ${x^2+w^2\le2\ln10}$, where ${w=(y-\tfrac12x^2)/0.4}$. Toy example: $X\sim N(0,1)$ and $Y=\tfrac12X^2+0.4\,W$, where $W\sim N(0,1)$ is independent of $X$. The method is developed in [@aljarrah2024] ([paper](https://arxiv.org/abs/2310.13886), [code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport)).
 :::
 
 ::: {.more title="Why the source is the independent coupling"}
@@ -554,14 +554,14 @@ $$
 \sup_{f\in\mathcal F}\;\inf_{T\in\mathcal T}\;\frac1N\sum_{i=1}^N\Big[f(X^i,Y^i)-f(T^i,Y^i)+\tfrac12\norm{T^i-\overline X{}^i}^2\Big],
 $$ {#eq-empirical}
 
-where $\mathcal F$ and $\mathcal T$ are the sets of functions that the two networks can represent. The training alternates between several updates of $T$, which decrease the objective, and one update of $f$, which increases it. In this way, the two networks are trained to approximate a solution of the max-min problem. Only samples enter the objective, and the likelihood is never evaluated. For the example of @fig-learned, in which $X$ and $Y$ are real numbers, one training step in PyTorch reads as follows; `update` takes one gradient step that decreases its first argument. In this example, new samples are drawn at every step. When only $N$ samples are available, as in a particle filter, the batches are drawn from these samples.
+where $\mathcal F$ and $\mathcal T$ are the sets of functions that the two networks can represent. The training alternates between several updates of $T$, which decrease the objective, and one update of $f$, which increases it. In this way, the two networks are trained to approximate a solution of the max-min problem. Only samples enter the objective, and the likelihood is never evaluated. For the example of @fig-learned, in which $X$ and $Y$ are real numbers, one training step in PyTorch reads as follows; `update` takes one gradient step that decreases its first argument, and `shuffle` applies a new random permutation, drawn uniformly and independently of the samples. As explained in @sec-joint, each shuffled pair is then an original sample with a probability of one over the batch size, which is $1/1000$ here. In this example, new samples are drawn at every step. When only $N$ samples are available, as in a particle filter, the batches are drawn from these samples.
 
 ```python
 x, y = joint_samples(BATCH)    # samples of the joint distribution
 
 # Inner problem: several updates of the map T
 for _ in range(INNER):
-    xbar = shuffle(x)          # samples of the independent coupling
+    xbar = shuffle(x)          # approximately independent of y
     moved = T(xbar, y)
     update((0.5 * (moved - xbar)**2 - f(moved, y)).mean(), optimizer_T)
 
@@ -570,13 +570,13 @@ moved = T(shuffle(x), y).detach()
 update((f(moved, y) - f(x, y)).mean(), optimizer_f)
 ```
 
-After training, a new observation $y^*$ requires no further optimization: if the $X^i$ are new samples from $\PP_X$, the points $T(X^i,y^*)$ are approximate samples from the posterior $\PP_{X\mid Y=y^*}$. This holds for the prior and the observation model that were used in the training, and for observations in the range that was seen during the training. In a filter, the prior changes from one time step to the next, and the optimal map changes with it.
+After training, a new observation $y^*$ requires no further optimization: if the $X^i$ are new samples from $\PP_X$, the points $T(X^i,y^*)$ are approximate samples from the posterior $\PP_{X\mid Y=y^*}$. This holds for the prior and the observation model that were used in the training, and for observations in the range that was seen during the training. Within this range, the accuracy can still vary with $y^*$, as @fig-learned shows. In a filter, the prior changes from one time step to the next, and the optimal map changes with it.
 
 ::: {#fig-learned}
 ::: {.nf figure="learned" alt="The prior particles on the line at y-star are moved by the learned map. At the end of the training, and at the starting value of y-star, the histogram of the moved particles has two groups, at the two modes of the exact posterior."}
 :::
 
-The learned map, with a running average of its weights, after different numbers of training steps, on the toy example of @fig-conditioning. The map is learned from samples only, by one pair of small networks for all values of $y$; the bars show the distribution of $T(\overline X,y^*)$, and the line is the exact posterior, which is not used in the training. Run through the training, and then change $y^*$. The $W_2$ distance below the figure is computed numerically, from $1000$ quantiles of each distribution. When the two modes are well separated, most of the remaining error comes from the particles that start near $x=0$, where the exact map is steep: the 8% of the particles with $|x|<0.1$ account for 86% of the mean squared error of the map at $y^*=1.2$, and for 98% at $y^*=3$. The error is largest at large values of $y^*$, where the two modes are far apart and the exact map is steepest. This example illustrates the method and does not reproduce a result of [@aljarrah2024] ([paper](https://arxiv.org/abs/2310.13886), [code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport), [training script of this example](train.py)).
+The learned map, with a running average of its weights, after different numbers of training steps, on the toy example of @fig-conditioning. The map is learned from samples only, by one pair of small networks for all values of $y$; the bars show the distribution of $T(\overline X,y^*)$, and the line is the exact posterior, which is not used in the training. Run through the training, and then change $y^*$. The $W_2$ distance below the figure is computed numerically, from $1000$ quantiles of each distribution. When the two modes are well separated, most of the error that remains at the end of the training comes from the particles that start near $x=0$, where the exact map is steep: the 8% of the particles with $|x|<0.1$ account for 86% of the mean squared error of the map at $y^*=1.2$, and for 98% at $y^*=3$. This error compares the learned map with the exact optimal map at the same starting points, whereas the $W_2$ distance compares only the two distributions. The error is largest at large values of $y^*$, where the two modes are far apart and the exact map is steepest. This example illustrates the method and does not reproduce a result of [@aljarrah2024] ([paper](https://arxiv.org/abs/2310.13886), [code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport), [training script of this example](train.py)).
 :::
 
 ::: {.more title="An error bound for the learned map"}
@@ -621,7 +621,7 @@ The construction replaces one source and one target by two joint distributions, 
 | Value | $\tfrac12W_2^2(\PP,\QQ)$ | $\EE\big[\tfrac12W_2^2(\PP_X,\PP_{X\mid Y})\big]$ |
 | Result | $T_\#\PP=\QQ$ | $T(\cdot,y)_\#\PP_X=\PP_{X\mid Y=y}$ |
 
-: The transport problem with one target, and the conditional problem. The result of the conditional problem holds for almost every $y$. {#tbl-comparison}
+: The transport problem with one target, and the conditional problem. The result of the conditional problem holds for almost every $y$. Under the assumptions of @thm-brenier and @thm-conditional, respectively, the optimal maps exist and the problems have the values given in the table. {#tbl-comparison}
 
 Three observations explain why the construction is useful. First, the max-min problem requires only samples from its source and from its target. Second, samples from the posterior are not available, whereas both joint distributions can be sampled, and the prior and the posterior are their slices. Third, a block-triangular map moves each pair within its own slice, so that one transport problem gives the map from the prior to the posterior for almost every observation. In nonlinear filtering, this step is repeated at each new measurement, where the prior is the previous posterior after it is propagated through the dynamics [@aljarrah2024].
 
