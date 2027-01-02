@@ -8,7 +8,7 @@
 
 <meta name="description" content="How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.">
 
-<title>From the Monge problem to conditional distributions via block-triangular transport – Mohammad Al-Jarrah</title>
+<title>Conditioning with optimal transport – Mohammad Al-Jarrah</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -99,9 +99,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-9918acda184065c732b488ee28b18a50.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-0b23b6a1e0c9ef00e89e48ffefaf7d11.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-9c2b24bb31d752ad59f46af21b4c5470.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-0b23b6a1e0c9ef00e89e48ffefaf7d11.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-224acf42db2d90fee4fce22b563e64ac.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-3c40cbef0f3d85edfda84f1766b55e56.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-224acf42db2d90fee4fce22b563e64ac.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../../site_libs/quarto-contrib/notes-1/note-figures.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "language": {
@@ -163,14 +163,14 @@ window.Quarto = {
 };
 </script>
 
-<meta property="og:title" content="From the Monge problem to conditional distributions via block-triangular transport – Mohammad Al-Jarrah">
+<meta property="og:title" content="Conditioning with optimal transport – Mohammad Al-Jarrah">
 <meta property="og:description" content="How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.">
 <meta property="og:image" content="https://mohd9485.github.io/notes/triangular-transport/card.jpg">
 <meta property="og:site_name" content="Mohammad Al-Jarrah">
 <meta property="og:image:height" content="630">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:alt" content="The title of the note next to its figure: joint samples in the plane, a horizontal slice at the observed value, and below it the prior and the posterior, which has two modes.">
-<meta name="twitter:title" content="From the Monge problem to conditional distributions via block-triangular transport – Mohammad Al-Jarrah">
+<meta name="twitter:title" content="Conditioning with optimal transport – Mohammad Al-Jarrah">
 <meta name="twitter:description" content="How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples.">
 <meta name="twitter:image" content="https://mohd9485.github.io/notes/triangular-transport/card.jpg">
 <meta name="twitter:image:alt" content="The title of the note next to its figure: joint samples in the plane, a horizontal slice at the observed value, and below it the prior and the posterior, which has two modes.">
@@ -429,7 +429,8 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">From the Monge problem to conditional distributions via <span class="note-together">block-triangular</span> transport</h1>
+<h1 class="title">Conditioning with optimal transport</h1>
+<p class="subtitle lead">From the Monge problem to conditional distributions via block‑triangular transport</p>
 </div>
 
 <div>
@@ -438,7 +439,7 @@ window.Quarto = {
   </div>
 </div>
 
-<p class="note-meta"><a href="../index.html">Notes</a><span class="sep" aria-hidden="true">·</span> <span>Optimal transport</span><span class="sep" aria-hidden="true">·</span> <time>December 2026</time></p>
+<p class="note-meta"><a href="../index.html">Notes</a><span class="sep" aria-hidden="true">·</span> <time>December 2026</time></p>
 </header>
 
 
@@ -888,7 +889,7 @@ f_K(x,y)=\begin{cases}h_{k(y)}(x)&amp;\text{if }k(y)\le K,\\0&amp;\text{otherwis
 <div class="nf" data-figure="learned" data-alt="The prior particles on the line at y-star are moved by the learned map. At the end of the training, and at the starting value of y-star, the histogram of the moved particles has two groups, at the two modes of the exact posterior."><noscript><img src="learned.svg" alt="The prior particles on the line at y-star are moved by the learned map. At the end of the training, and at the starting value of y-star, the histogram of the moved particles has two groups, at the two modes of the exact posterior." loading="lazy" class="figure-img"></noscript></div>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-learned-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<strong>Figure&nbsp;5.</strong> The learned map, with a running average of its weights, after different numbers of training steps, on the toy example of <a href="#fig-conditioning" class="quarto-xref">Figure&nbsp;4</a>. The map is learned from samples only, by one pair of small networks for all values of <span class="note-together"><span class="math inline">y</span>;</span> the bars show the distribution of <span class="note-together"><span class="math inline">T(\overline X,y^*)</span>,</span> and the line is the exact posterior, which is not used in the training. Run through the training, and then change <span class="note-together"><span class="math inline">y^*</span>.</span> The <span class="note-together"><span class="math inline">W_2</span></span> distance below the figure is computed numerically, from <span class="note-together"><span class="math inline">1000</span></span> quantiles of each distribution. When the two modes are well separated, most of the error that remains at the end of the training comes from the particles that start near <span class="note-together"><span class="math inline">x=0</span>,</span> where the exact map is steep: the 8% of the particles with <span class="note-together"><span class="math inline">|x|&lt;0.1</span></span> account for 86% of the mean squared error of the map at <span class="note-together"><span class="math inline">y^*=1.2</span>,</span> and for 98% at <span class="note-together"><span class="math inline">y^*=3</span>.</span> This error compares the learned map with the exact optimal map at the same starting points, whereas the <span class="note-together"><span class="math inline">W_2</span></span> distance compares only the two distributions. The error is largest at large values of <span class="note-together"><span class="math inline">y^*</span>,</span> where the two modes are far apart and the exact map is steepest. This example illustrates the method and does not reproduce a result of <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>]</span> (<a href="https://arxiv.org/abs/2310.13886">paper</a>, <a href="https://github.com/Mohd9485/Filtering-with-Optimal-Transport">code</a>, <a href="train.py">training script of this example</a>).
+<strong>Figure&nbsp;5.</strong> The learned map, with a running average of its weights, after different numbers of training steps, on the toy example of <a href="#fig-conditioning" class="quarto-xref">Figure&nbsp;4</a>. The map is learned from samples only, by one pair of small networks for all values of <span class="note-together"><span class="math inline">y</span>;</span> the bars show the distribution of <span class="note-together"><span class="math inline">T(\overline X,y^*)</span>,</span> and the dashed line is the exact posterior, which is not used in the training. Run through the training, and then change <span class="note-together"><span class="math inline">y^*</span>.</span> The <span class="note-together"><span class="math inline">W_2</span></span> distance below the figure is computed numerically, from <span class="note-together"><span class="math inline">1000</span></span> quantiles of each distribution. When the two modes are well separated, most of the error that remains at the end of the training comes from the particles that start near <span class="note-together"><span class="math inline">x=0</span>,</span> where the exact map is steep: the 8% of the particles with <span class="note-together"><span class="math inline">|x|&lt;0.1</span></span> account for 86% of the mean squared error of the map at <span class="note-together"><span class="math inline">y^*=1.2</span>,</span> and for 98% at <span class="note-together"><span class="math inline">y^*=3</span>.</span> This error compares the learned map with the exact optimal map at the same starting points, whereas the <span class="note-together"><span class="math inline">W_2</span></span> distance compares only the two distributions. The error is largest at large values of <span class="note-together"><span class="math inline">y^*</span>,</span> where the two modes are far apart and the exact map is steepest. This example illustrates the method and does not reproduce a result of <span class="citation" data-cites="aljarrah2024">[<a href="#ref-aljarrah2024" role="doc-biblioref">1</a>]</span> (<a href="https://arxiv.org/abs/2310.13886">paper</a>, <a href="https://github.com/Mohd9485/Filtering-with-Optimal-Transport">code</a>, <a href="train.py">training script of this example</a>).
 </figcaption>
 </figure>
 </div>

@@ -1,7 +1,7 @@
 /*
 @author: Mohammad Al-Jarrah
 
-Figures of the note "From the Monge problem to conditional distributions". assets/js/notes.js draws them and explains the format.
+Figures of the note "Conditioning with optimal transport". assets/js/notes.js draws them and explains the format.
 
     maps          a cloud of particles moves to a target, by an arbitrary map or by the optimal one
     couplings     pairs with fixed marginals, from independent pairs to the optimal map
@@ -130,7 +130,9 @@ networks that train.py saved in data.js.
         nf.path('ghost', nf.dots(SOURCE.map(pixel), 0.8 * dot) + nf.dots(ends.map(pixel), 0.8 * dot)) +
         nf.path('trace', nf.segments(SOURCE.map(function (p, k) { return pixel(p).concat(pixel(ends[k])); }))) +
         groups.map(function (g, k) { return nf.path('c' + k, nf.dots(g, dot)); }).join('') +
-        nf.text(X(-1.15), 18, nf.b('P'), 'nf-mid nf-ink') + nf.text(X(1.25), 18, nf.b('Q'), 'nf-mid nf-accent'));
+        nf.text(X(-1.15), 18, nf.b('P'), 'nf-mid nf-blue') + nf.text(X(1.25), 18, nf.b('Q'), 'nf-mid nf-accent'),
+        [{ mark: 'colors', kind: ['c0', 'c4', 'c9'], name: 'particle (color: its height at the start)' },
+          { mark: 'dot', kind: 'ghost', radius: 3.5, name: 'start and end points' }, { mark: 'line', kind: 'trace', name: 'path' }]);
     },
     readout: function (s) {
       var cost = plan(s.target).cost, show = nf.fixed(2);
@@ -141,7 +143,7 @@ networks that train.py saved in data.js.
   // --- A plane with the two marginal densities, for "couplings" and "shuffle" ---
 
   // o.x, o.y: ranges; o.above, o.beside: marginal densities [[value, height between 0 and 1], ...] with their labels;
-  // o.shapes(X, Y): content of the plane.
+  // o.shapes(X, Y): content of the plane; o.legend: items of the legend.
   function planeWithMarginals(width, o) {
     var side = Math.min(74, 0.16 * width), left = 26;                     // room for the marginals, and for the axis label
     var right = width - side - 6, top = side, base = top + Math.max(200, Math.min(340, 0.56 * (right - left)));
@@ -153,8 +155,8 @@ networks that train.py saved in data.js.
       nf.path(o.kind + '-fill', nf.line(beside) + 'Z') + nf.path(o.kind, nf.line(beside)) +
       nf.path('axis', 'M' + left + ' ' + top + 'V' + base + 'H' + right) + o.shapes(X, Y) +
       nf.text(right, base + 18, o.nameX, 'nf-end') + nf.text(6, top + 12, o.nameY) +
-      nf.text(left + 4, top - 14, o.nameAbove, 'nf-ink') +
-      nf.text(right + 10, top + 12, o.nameBeside, o.kind === 'post' ? 'nf-accent' : 'nf-ink'));
+      nf.text(left + 4, top - 14, o.nameAbove, 'nf-blue') +
+      nf.text(right + 10, top + 12, o.nameBeside, o.kind === 'post' ? 'nf-accent' : 'nf-blue'), o.legend);
   }
 
   // --- Figures "couplings" and "potential": P = N(0, 1) and a target Q with two peaks, in one dimension ---
@@ -190,6 +192,8 @@ networks that train.py saved in data.js.
       var free = Math.sqrt(Math.max(0, 1 - s.rho * s.rho));               // weight of the part that is independent of Z
       return planeWithMarginals(width, {
         x: RANGE, y: RANGE_Q, nameX: nf.i('z'), nameY: nf.i('z′'), nameAbove: nf.b('P'), nameBeside: nf.b('Q'), kind: 'post',
+        legend: [{ mark: 'dot', kind: 'cloud', radius: 3, name: 'pair (' + nf.i('z') + ', ' + nf.i('z′') + ')' }, { mark: 'line', kind: 'map', name: 'optimal map' },
+          { mark: 'area', kind: 'prior-fill', edge: 'prior', name: 'density of ' + nf.b('P') }, { mark: 'area', kind: 'post-fill', edge: 'post', name: 'density of ' + nf.b('Q') }],
         above: grid(RANGE[0], RANGE[1], 121).map(function (z) { return [z, nf.npdf(z) / 0.4]; }),
         beside: grid(RANGE_Q[0], RANGE_Q[1], 161).map(function (z) { return [z, mixture(z) / 0.54]; }),
         shapes: function (X, Y) {
@@ -224,7 +228,7 @@ networks that train.py saved in data.js.
       { type: 'range', key: 'z', name: 'point <i>z</i>', min: -2, max: 2, step: 0.01, show: nf.fixed(2) }
     ],
     draw: function (s, width) {
-      var left = 26, gap = width < 480 ? 20 : 36, half = (width - left - gap) / 2, top = 28, base = top + Math.max(190, Math.min(300, half));
+      var left = 26, gap = width < 480 ? 20 : 36, half = (width - left - gap) / 2, top = 6, base = top + Math.max(190, Math.min(300, half));
       var X = nf.scale(RANGE[0], RANGE[1], left, left + half), Y = nf.scale(RANGE_Q[0], RANGE_Q[1], base, top);
       var zero = left + half + gap, L = nf.scale(0, 4, zero, width);      // horizontal axis of the second plane: the slack
       var heights = grid(RANGE_Q[0], RANGE_Q[1], 215), end = increasing(Q, s.z);
@@ -232,10 +236,12 @@ networks that train.py saved in data.js.
       return nf.svg(width, base + 24,
         nf.path('axis', 'M' + left + ' ' + top + 'V' + base + 'H' + (left + half) + 'M' + zero + ' ' + top + 'V' + base + 'H' + width) +
         graph(X, Y) + nf.path('trace', 'M' + X(s.z) + ' ' + base + 'V' + Y(end) + 'H' + zero) +
-        nf.window(zero - 4, top, width - zero + 4, base - top, nf.path('prior', nf.line(curve))) +              // cut off on the right
+        nf.window(zero - 4, top, width - zero + 4, base - top, nf.path('curve', nf.line(curve))) +              // cut off on the right
         nf.path('marked', nf.dots([[X(s.z), Y(end)], [zero, Y(end)]], 5)) +
         nf.text(6, top + 12, nf.i('z′')) + nf.text(left + half, base + 18, nf.i('z'), 'nf-end') +
-        nf.text(left + 6, 16, 'optimal map', 'nf-accent') + nf.text(zero, 16, 'slack at ' + nf.i('z')) + nf.text(zero, base + 18, '0', 'nf-mid'));
+        nf.text(zero, base + 18, '0', 'nf-mid') + nf.text(width, base + 18, 'slack', 'nf-end'),
+        [{ mark: 'line', kind: 'map', name: 'optimal map' }, { mark: 'line', kind: 'curve', name: 'slack at the point ' + nf.i('z') },
+          { mark: 'dot', kind: 'marked', radius: 5, name: 'image of ' + nf.i('z') + ', where the slack is zero' }]);
     }
   });
 
@@ -303,6 +309,8 @@ networks that train.py saved in data.js.
       var small = width < 480;
       return planeWithMarginals(width, {
         x: PLANE.x, y: PLANE.y, nameX: nf.i('x'), nameY: nf.i('y'), nameAbove: nf.P('X'), nameBeside: nf.P('Y'), kind: 'prior',
+        legend: [{ mark: 'dot', kind: 'cloud', radius: 3, name: 'pair (' + nf.i('x') + ', ' + nf.i('y') + ')' }, { mark: 'dot', kind: 'marked', radius: 5, name: 'marked pair' },
+          { mark: 'line', kind: 'marked-trace', name: 'its path' }, { mark: 'area', kind: 'prior-fill', edge: 'prior', name: 'densities of ' + nf.i('X') + ' and ' + nf.i('Y') }],
         above: grid(PLANE.x[0], PLANE.x[1], 121).map(function (x) { return [x, nf.npdf(x) / 0.4]; }),
         beside: grid(PLANE.y[0], PLANE.y[1], 161).map(function (y) { return [y, nf.interpolate(y, LAW_Y.x, LAW_Y.p) / 0.7]; }),
         shapes: function (X, Y) {
@@ -378,11 +386,16 @@ networks that train.py saved in data.js.
 
   // Two drawings on the same horizontal axis: the plane, and below it the densities on the slice.
   var HIGH = 1.45;                                                        // largest density in the drawing
-  function layout(width) {
-    var top = 12, left = 26, right = width - 6, base = top + Math.max(230, Math.min(330, 0.52 * width));
-    var lowTop = base + 46, lowBase = lowTop + Math.max(104, 0.2 * width);
+  var UPPER = [                                                           // legend of the plane
+    { mark: 'dot', kind: 'cloud', radius: 3, name: 'pair (' + nf.i('x') + ', ' + nf.i('y') + ')' },
+    { mark: 'dot', kind: 'few', radius: 3.5, name: 'pairs that start at ' + nf.i('y') + '*' },
+    { mark: 'area', kind: 'region', edge: 'region', name: '90% of the joint distribution' }
+  ];
+  function layout(width, lower) {                                         // lower: height of the legend of the densities
+    var top = 4 + nf.legend(0, 0, width, UPPER).height, left = 26, right = width - 6, base = top + Math.max(230, Math.min(330, 0.52 * width));
+    var lowTop = base + 24 + (lower || 0), lowBase = lowTop + Math.max(104, 0.2 * width);
     return {
-      top: top, left: left, right: right, base: base, lowTop: lowTop, lowBase: lowBase, legend: base + 32, height: lowBase + 24,
+      top: top, left: left, right: right, base: base, lowTop: lowTop, lowBase: lowBase, legend: base + 18, height: lowBase + 24,
       X: nf.scale(PLANE.x[0], PLANE.x[1], left, right), Y: nf.scale(PLANE.y[0], PLANE.y[1], base, top),
       value: nf.scale(base, top, PLANE.y[0], PLANE.y[1]),                 // y at a height of the drawing
       D: nf.scale(0, HIGH, lowBase, lowTop)                               // height of a density
@@ -392,7 +405,11 @@ networks that train.py saved in data.js.
   // o.cloud: the pairs; o.few: marked particles of the slice; o.y: the observed value; o.moved: density of the slice after
   // the map; o.target: the exact posterior; o.names: names of the prior, the moved slice, and the posterior.
   function planeWithSlice(width, o) {
-    var l = layout(width), small = width < 480;
+    var kinds = ['prior', 'post', 'exact'];                               // classes of the three densities
+    var items = o.names.map(function (name, k) {
+      return k < 2 ? { mark: 'area', kind: kinds[k] + '-fill', edge: kinds[k], name: name } : { mark: 'line', kind: kinds[k], name: name };
+    });
+    var l = layout(width, nf.legend(0, 0, width, items).height), small = width < 480;
     var pixel = function (p) { return [l.X(p[0]), l.Y(p[1])]; };
     var cloud = o.cloud.filter(function (p) { return inside(PLANE.x, p[0]) && inside(PLANE.y, p[1]); });
 
@@ -402,16 +419,6 @@ networks that train.py saved in data.js.
     var moved = curve(o.moved);
     var target = curve(STATES.map(function (x, k) { return [x, o.target.p[k]]; }).filter(function (p, k) { return k % 3 === 0 && inside(PLANE.x, p[0]); }));
 
-    var kinds = ['prior', 'post', 'exact'], colors = ['', 'nf-accent', 'nf-ink'];
-    var mark = small ? 15 : 20;                                           // length of the lines in the legend
-    var widths = o.names.map(function (name) { return mark + 6 + 7.5 * name.length; });           // of a line and its name
-    var total = widths[0] + widths[1] + widths[2];
-    var at = Math.min(l.left, Math.max(0, l.right - total - 24)), gap = Math.min(20, (l.right - at - total) / 2);
-    var legend = o.names.map(function (name, k) {
-      var from = at;
-      at += widths[k] + gap;
-      return nf.path(kinds[k], 'M' + from + ' ' + (l.legend - 5) + 'h' + mark) + nf.text(from + mark + 6, l.legend, name, colors[k]);
-    });
     return nf.svg(width, l.height,
       nf.path('region', nf.line(REGION.map(pixel)) + 'Z') +
       nf.path('axis', 'M' + l.left + ' ' + l.top + 'V' + l.base + 'H' + l.right + 'M' + l.left + ' ' + l.lowBase + 'H' + l.right) +
@@ -420,7 +427,7 @@ networks that train.py saved in data.js.
       nf.text(6, l.top + 12, nf.i('y')) + nf.text(l.right, l.Y(o.y) - 8, nf.i('Y') + ' = ' + nf.i('y') + '*', 'nf-end nf-accent nf-halo') +
       nf.window(0, l.lowTop, width, l.lowBase + 1 - l.lowTop,             // a density above HIGH leaves the drawing
         nf.path('prior-fill', prior + close) + nf.path('prior', prior) + nf.path('post-fill', moved + close) + nf.path('post', moved) +
-        nf.path('exact', target)) + legend.join('') + nf.text(l.right, l.lowBase + 18, nf.i('x'), 'nf-end'));
+        nf.path('exact', target)) + nf.legend(0, 0, width, UPPER).shapes + nf.legend(0, l.legend, width, items).shapes + nf.text(l.right, l.lowBase + 18, nf.i('x'), 'nf-end'));
   }
   var SLICE = { type: 'range', key: 'y', name: 'observed value <i>y</i>*', min: 0, max: 3, step: 0.01, show: nf.fixed(2) };
   var DRAG = {                                                            // the slice follows the mouse inside the plane

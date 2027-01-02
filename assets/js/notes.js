@@ -14,7 +14,7 @@ Script of the notes; assets/filters/notes.lua loads it on the pages that need it
              { type: 'range', key: 't', name: 'time <i>t</i>', min: 0, max: 1, step: 0.01, show: nf.fixed(2) },
              { type: 'choice', key: 'map', name: 'Map', options: { any: 'arbitrary', optimal: 'optimal' } }
            ],
-           draw: function (state, width) { ... return nf.svg(width, height, shapes); },   // same input, same picture
+           draw: function (state, width) { ... return nf.svg(width, height, shapes, legend); },   // same input, same picture
            readout: function (state) { return 'Average cost: ...'; },                     // optional line of text
            drag: { key: 'y', value: function (x, y, width) { return ...; } }              // optional, mouse and pen only
          });
@@ -45,7 +45,13 @@ Colors come from the page theme: assets/theme/note-figures.css for the drawings,
 
   function r(v) { return Math.round(v * 10) / 10; }                      // coordinates, to a tenth of a pixel
 
-  nf.svg = function (width, height, shapes) {
+  // items: an optional legend, drawn above the shapes (see nf.legend).
+  nf.svg = function (width, height, shapes, items) {
+    if (items) {
+      var legend = nf.legend(0, 0, width, items);
+      shapes = legend.shapes + '<g transform="translate(0 ' + legend.height + ')">' + shapes + '</g>';
+      height += legend.height;
+    }
     return '<svg class="nf-svg" xmlns="http://www.w3.org/2000/svg" width="' + r(width) + '" height="' + r(height) +
       '" viewBox="0 0 ' + r(width) + ' ' + r(height) + '" aria-hidden="true">' + shapes + '</svg>';
   };
@@ -68,6 +74,35 @@ Colors come from the page theme: assets/theme/note-figures.css for the drawings,
   nf.window = function (x, y, width, height, shapes) {                    // shapes, cut off outside a rectangle
     var frame = [x, y, width, height].map(r);
     return '<svg x="' + frame[0] + '" y="' + frame[1] + '" width="' + frame[2] + '" height="' + frame[3] + '" viewBox="' + frame.join(' ') + '">' + shapes + '</svg>';
+  };
+  // Estimated width of a label in pixels: a browser can measure text, but the script of the still pictures cannot.
+  function textWidth(label) {
+    var width = 0;
+    var small = label.replace(/<tspan class="nf-sub"[^>]*>(.*?)<\/tspan>/g, function (all, s) { width += 6.2 * s.length; return ''; });   // subscripts
+    small.replace(/<[^>]*>/g, '').replace(/&[^;]*;/g, '').split('').forEach(function (c) {
+      width += /[ijltfr|(),.:′ ]/.test(c) ? 4.9 : /[mwMW%]/.test(c) ? 11.6 : /[A-Z]/.test(c) ? 10 : 7.7;
+    });
+    return width;
+  }
+  // Legend with its top left corner at (x, y); it starts a new row when the width is used up. Returns { shapes, height }.
+  // Each item is { mark, kind, name }: mark is 'line', 'area', 'dot', 'colors', or 'triangle', and kind is the class of the
+  // shape, without 'nf-' (for 'colors', a list of classes). An area has its outline in the class o.edge, if there is one.
+  nf.legend = function (x, y, width, items) {
+    var ROW = 23, GAP = 20, MARK = 24;                                     // height of a row, space between items, width of a mark
+    var left = x, row = 0, shapes = '';
+    items.forEach(function (o) {
+      var size = MARK + 7 + textWidth(o.name);
+      if (left > x && left + size > x + width) { left = x; row++; }
+      var middle = y + ROW * row + 11, box = 'M' + r(left) + ' ' + (middle - 6) + 'h' + MARK + 'v12h' + (-MARK) + 'Z';
+      if (o.mark === 'line') shapes += nf.path(o.kind, 'M' + r(left) + ' ' + middle + 'h' + MARK);
+      if (o.mark === 'area') shapes += nf.path(o.kind, box) + (o.edge ? nf.path(o.edge, box) : '');
+      if (o.mark === 'dot') shapes += nf.path(o.kind, nf.dots([[left + MARK / 2, middle]], o.radius || 4)) + (o.edge ? nf.path(o.edge, nf.dots([[left + MARK / 2, middle]], o.radius || 4)) : '');
+      if (o.mark === 'colors') shapes += o.kind.map(function (kind, k) { return nf.path(kind, nf.dots([[left + 4 + 8 * k, middle]], 3.5)); }).join('');
+      if (o.mark === 'triangle') shapes += nf.path(o.kind, 'M' + r(left + MARK / 2) + ' ' + (middle - 6) + 'l6 11h-12Z');
+      shapes += nf.text(left + MARK + 7, middle + 5, o.name, 'nf-ink');
+      left += size + GAP;
+    });
+    return { shapes: shapes, height: ROW * (row + 1) + 8 };
   };
   nf.i = function (s) { return '<tspan class="nf-i">' + s + '</tspan>'; };   // math italic
   nf.b = function (s) { return '<tspan class="nf-b">' + s + '</tspan>'; };   // bold

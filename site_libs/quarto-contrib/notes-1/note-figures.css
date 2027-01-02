@@ -3,7 +3,8 @@
 
 Drawings of the notes, for the shapes that assets/js/notes.js makes: nf.path('cloud', ...) has the class nf-cloud.
 Plain CSS on the color variables of the site (set in manuscript.scss), so that scripts/notes_stills.ts can put the same
-rules inside the still pictures. Source and prior are muted; target, posterior, map, and the observed value have the accent.
+rules inside the still pictures. One color per role: source, prior, and forecast are blue; the likelihood and the observations
+are ochre, the likelihood dashed; target, posterior, and map have the accent; particles without a role are muted.
 */
 
 /* --- Text --- */
@@ -14,6 +15,8 @@ rules inside the still pictures. Source and prior are muted; target, posterior, 
 .nf-svg .nf-mid { text-anchor: middle; }
 .nf-svg .nf-accent { fill: var(--ms-acc); }
 .nf-svg .nf-ink { fill: var(--ms-ink); }
+.nf-svg .nf-blue { fill: var(--ms-prior); }
+.nf-svg .nf-ochre { fill: var(--ms-like); }
 .nf-svg .nf-i { font-style: italic; }
 .nf-svg .nf-b { font-weight: 700; }
 .nf-svg .nf-sub { font-size: 12px; font-weight: 400; }
@@ -30,9 +33,10 @@ rules inside the still pictures. Source and prior are muted; target, posterior, 
 .nf-svg .nf-c8 { fill: var(--ms-p8); }
 .nf-svg .nf-c9 { fill: var(--ms-p9); }
 .nf-svg .nf-cloud { fill: var(--ms-mut); fill-opacity: 0.55; }
-.nf-svg .nf-ghost { fill: var(--ms-mut); fill-opacity: 0.22; }
+.nf-svg .nf-ghost { fill: var(--ms-mut); fill-opacity: 0.38; }
 .nf-svg .nf-marked { fill: var(--ms-acc); stroke: var(--ms-bg); stroke-width: 1.2; }
 .nf-svg .nf-few { fill: var(--ms-acc); }
+.nf-svg .nf-truth { fill: var(--ms-ink); }
 
 /* --- Lines --- */
 .nf-svg .nf-axis { fill: none; stroke: var(--ms-mut); stroke-width: 1; }
@@ -42,9 +46,15 @@ rules inside the still pictures. Source and prior are muted; target, posterior, 
 .nf-svg .nf-slice { fill: none; stroke: var(--ms-acc); stroke-width: 1.2; }
 
 /* --- Densities --- */
-.nf-svg .nf-prior { fill: none; stroke: var(--ms-mut); stroke-width: 1.5; stroke-linejoin: round; }
-.nf-svg .nf-prior-fill { fill: var(--ms-mut); fill-opacity: 0.13; }
+.nf-svg .nf-prior { fill: none; stroke: var(--ms-prior); stroke-width: 1.7; stroke-linejoin: round; }
+.nf-svg .nf-prior-fill { fill: var(--ms-prior); fill-opacity: 0.14; }
 .nf-svg .nf-post { fill: none; stroke: var(--ms-acc); stroke-width: 1.7; stroke-linejoin: round; }
 .nf-svg .nf-post-fill { fill: var(--ms-acc); fill-opacity: 0.16; }
 .nf-svg .nf-region { fill: var(--ms-acc); fill-opacity: 0.09; }
-.nf-svg .nf-exact { fill: none; stroke: var(--ms-ink); stroke-width: 1.3; stroke-linejoin: round; }
+.nf-svg .nf-exact { fill: none; stroke: var(--ms-ink); stroke-width: 1.5; stroke-dasharray: 5 3; stroke-linejoin: round; }
+.nf-svg .nf-curve { fill: none; stroke: var(--ms-ink); stroke-width: 1.5; stroke-linejoin: round; }
+.nf-svg .nf-proposal { fill: none; stroke: var(--ms-ink); stroke-width: 1.7; stroke-dasharray: 2 3; }
+.nf-svg .nf-proposal-fill { fill: var(--ms-ink); fill-opacity: 0.1; }
+.nf-svg .nf-like { fill: none; stroke: var(--ms-like); stroke-width: 1.8; stroke-dasharray: 7 4; stroke-linejoin: round; }
+.nf-svg .nf-seen { fill: none; stroke: var(--ms-like); stroke-width: 1.7; }
+.nf-svg .nf-seen-fill { fill: var(--ms-like); fill-opacity: 0.16; }
