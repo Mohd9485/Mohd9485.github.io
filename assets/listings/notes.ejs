@@ -2,10 +2,8 @@
 <%
 /* @author: Mohammad Al-Jarrah
 
-   Notes listing (notes/index.qmd). Items are the notes, notes/<slug>/index.qmd, grouped by the topic that each note names in its
-   front matter ("topic"). Within a topic, "order" sets the place of a note, so that the list reads from the first note to the last.
-   templateParams.topics, in notes/index.qmd, sets the order of the topics and the sentence under each one: { title, text }. A topic
-   that is not there yet still appears, after the others.
+   Notes listing (notes/index.qmd). Items are the notes, notes/<slug>/index.qmd, in one list; "order", in the front matter of a
+   note, sets its place, so that the list reads from the first note to the last.
    Quarto renders this with lodash templates, whose interpolation tag is raw (unescaped), so every value goes through esc(). */
 
 // --- Helpers ---
@@ -34,21 +32,9 @@ const row = (it) => {
   return h + '</div></li>';
 };
 
-// --- Notes by topic ---
-const topics = ((templateParams || {}).topics || []).map((t) => ({ title: String(t.title), text: t.text || '' }));
-for (const it of items) {
-  const title = String(it.topic || 'More notes');
-  if (!topics.some((t) => t.title === title)) topics.push({ title: title, text: '' });
-}
-let out = '';
-for (const t of topics) {
-  const list = items.filter((it) => String(it.topic || 'More notes') === t.title).sort((a, b) => (a.order || 0) - (b.order || 0));
-  if (!list.length) continue;
-  const id = t.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  out += '<h2 class="pub-group" id="' + esc(id) + '">' + esc(t.title) + '</h2>';
-  if (t.text) out += '<p class="note-topic">' + esc(t.text) + '</p>';
-  out += '<ul class="talk-list">' + list.map(row).join('') + '</ul>';
-}
+// --- All notes, in reading order ---
+const list = items.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+const out = '<ul class="talk-list">' + list.map(row).join('') + '</ul>';
 %>
 <%= out %>
 ```

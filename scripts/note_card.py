@@ -1,12 +1,12 @@
 """
 @author: Mohammad Al-Jarrah
 
-Picture for the link previews of a note, 1200 x 630 pixels: section, topic, title, and author on the left, one figure of the note
+Picture for the link previews of a note, 1200 x 630 pixels: section, title, and author on the left, one figure of the note
 on the right. It is saved as card.jpg in the folder of the note.
 
 Usage:   python scripts/note_card.py notes/<name> <figure> "First line|Second line|Third line"
 Example: python scripts/note_card.py notes/triangular-transport conditioning \
-             "From the Monge problem|to conditional distributions|via block-triangular transport"
+             "Conditioning with|optimal transport"
 The figure is one of the stills written by notes_stills.ts, and | separates the lines of the title. Needs Google Chrome, Pillow,
 and an internet connection for the font.
 """
@@ -28,7 +28,6 @@ BAND, INK, MUTED, ACCENT = "#F3EEE3", "#1E1C19", "#5C574F", "#8E2A33"     # colo
 # --- Text of the card ---
 note = Path(sys.argv[1])                                                  # folder of the note
 title = sys.argv[3].replace("|", "<br>")                                  # title, one line after another
-topic = re.search(r'^topic:\s*"([^"]*)"', (note / "index.qmd").read_text(encoding="utf-8"), re.M).group(1)   # topic of the note
 
 # --- Figure: the still in light colors, on the background of the card ---
 svg = (note / f"{sys.argv[2]}.svg").read_text(encoding="utf-8")           # still picture of the figure
@@ -49,7 +48,7 @@ html, body {{ margin: 0; background: {BAND}; color: {INK}; font-family: "Source 
 h1 {{ margin: 0 0 30px; font-size: 43.5px; line-height: 1.16; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }}
 .figure {{ position: absolute; right: 44px; top: {(HEIGHT - figure_height) // 2}px; }}
 </style>
-<div class="text"><p class="section"><b>Notes</b> · {topic}</p><h1>{title}</h1>
+<div class="text"><p class="section"><b>Notes</b></p><h1>{title}</h1>
 <p>Mohammad Al-Jarrah<span>University of Washington</span></p></div>
 <div class="figure">{svg}</div>"""
 

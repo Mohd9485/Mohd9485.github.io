@@ -41,7 +41,7 @@ page.NoteFigures.forEach((describe: any) => describe(page.nf));
 // Color variables of one theme (light or dark), read from its SCSS file, as CSS declarations.
 function colors(theme: string): string {
   const scss = Deno.readTextFileSync(`assets/theme/${theme}.scss`);
-  const single = [...scss.matchAll(/^\$ms-(bg|band|ink|mut|rule|acc):\s*([^;]+);/gm)].map((m) => `--ms-${m[1]}:${m[2].trim()}`);
+  const single = [...scss.matchAll(/^\$ms-(bg|band|ink|mut|rule|acc|prior|like):\s*([^;]+);/gm)].map((m) => `--ms-${m[1]}:${m[2].trim()}`);
   const particles = /\$ms-particles:\s*\(([^)]*)\)/.exec(scss)![1].split(",").map((c, k) => `--ms-p${k}:${c.trim()}`);
   return `:root{${single.concat(particles).join(";")}}`;
 }

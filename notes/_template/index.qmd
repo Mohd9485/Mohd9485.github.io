@@ -7,13 +7,12 @@
 # 4. Save a picture for the list of notes as thumb-small.webp, 368 pixels wide.
 # 5. Make the picture for link previews, card.jpg:                    python scripts/note_card.py notes/<name> <figure> "Title|in lines"
 #
-# The note then appears on the Notes page, under its topic. A new topic appears by itself, after the others; to choose its
-# place and the sentence under it, add it to "topics" in notes/index.qmd.
+# The note then appears on the Notes page, at the place that "order" gives it.
 title: "Title of the note"
+subtitle: "A longer title, if the note needs one (otherwise leave out this line)"
 description: "One or two sentences, for the list of notes and for link previews."
 date: 2026-12-23
-topic: "Optimal transport"      # notes with the same topic are listed together
-order: 2                        # place of the note within its topic
+order: 3                        # place of the note in the list
 thumb: thumb-small.webp         # picture in the list of notes (leave out these three lines if there is none)
 thumb_height: 276               # its height in pixels
 thumb_alt: "What the picture shows."

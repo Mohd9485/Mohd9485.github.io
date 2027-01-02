@@ -53,11 +53,11 @@ Figures of the note "Nonlinear filtering". assets/js/notes.js draws them and exp
         seen += nf.dots([[x, bottom]], radius);
         arrows += arrow(x, top + radius + 3, x, bottom - radius - 3);
         labels += nf.text(x + (k === 4 ? -7 : 7), (top + bottom) / 2 + 4, nf.i('h') + '(·|' + nf.i('X') + sub(name) + ')', k === 4 ? 'nf-end' : '') +
-          nf.text(x, bottom + 5, nf.i('Y') + sub(name), 'nf-mid nf-accent');
+          nf.text(x, bottom + 5, nf.i('Y') + sub(name), 'nf-mid nf-ochre');
       });
       return nf.svg(width, bottom + radius + 6,
-        nf.path('axis', arrows) + nf.path('prior', hidden) + nf.path('post-fill', seen) + nf.path('post', seen) + labels +
-        nf.text(left - radius, top + radius + 20, 'hidden') + nf.text(left - radius, bottom + 5, 'observed', 'nf-accent'));
+        nf.path('axis', arrows) + nf.path('prior', hidden) + nf.path('seen-fill', seen) + nf.path('seen', seen) + labels +
+        nf.text(left - radius, top + radius + 20, 'hidden', 'nf-blue') + nf.text(left - radius, bottom + 5, 'observed', 'nf-ochre'));
     }
   });
 
@@ -110,6 +110,18 @@ Figures of the note "Nonlinear filtering". assets/js/notes.js draws them and exp
     return { t: Math.floor(half / 2) + 1, analysis: half % 2 === 1, part: s - half };
   }
 
+  // Legend of the curves that are drawn at position s of the slider.
+  function legendOf(s) {
+    var p = place(s), pi = function (index) { return ' ' + nf.i('π') + sub(index); };
+    var filled = { mark: 'area', kind: 'post-fill', edge: 'post' }, truth = { mark: 'triangle', kind: 'truth', name: 'true position' };
+    if (s === 0) return [Object.assign(filled, { name: 'initial density' + pi('0') }), truth];
+    var ahead = 'forecast' + pi(p.t + '|' + (p.t - 1));
+    if (!p.analysis) return [{ mark: 'line', kind: 'post', name: (p.t === 1 ? 'initial density' : 'previous posterior') + pi(p.t - 1) },
+      { mark: 'area', kind: 'prior-fill', edge: 'prior', name: ahead }, truth];
+    return [{ mark: 'line', kind: 'prior', name: ahead }, { mark: 'line', kind: 'like', name: 'likelihood of ' + nf.i('y') + '*' },
+      Object.assign(filled, { name: 'posterior' + pi(p.t) }), truth];
+  }
+
   nf.add('recursion', {
     state: { s: 2 },
     controls: [
@@ -119,7 +131,9 @@ Figures of the note "Nonlinear filtering". assets/js/notes.js draws them and exp
         say: function (s) { var p = place(s); return s === 0 ? 'start' : (p.analysis ? 'analysis' : 'forecast') + ' step at time ' + p.t; } }
     ],
     draw: function (state, width) {
-      var p = place(state.s), top = 30, base = top + Math.max(170, Math.min(230, 0.36 * width));
+      var p = place(state.s), room = 0;                                  // room: height of the tallest legend, so that the drawing does not jump
+      [0, 1, 2, 3].forEach(function (s) { room = Math.max(room, nf.legend(0, 0, width, legendOf(s)).height); });
+      var top = 24 + room, base = top + Math.max(170, Math.min(230, 0.36 * width));
       var X = nf.scale(VIEW[0], VIEW[1], 0, width), Y = nf.scale(0, TALL, base, top);
       var curve = function (density) {                                    // density -> points of the drawing
         var points = [];
@@ -129,24 +143,21 @@ Figures of the note "Nonlinear filtering". assets/js/notes.js draws them and exp
       var area = function (points) { return nf.line([[points[0][0], base]].concat(points, [[points[points.length - 1][0], base]])) + 'Z'; };
       var before = p.analysis ? forecasts[p.t] : posteriors[p.t - 1];     // density at the start of this half step
       var now = p.analysis ? analysis(before, seen[p.t], p.part) : forecast(before, p.part);
-      var kind = p.analysis ? 'post' : 'prior', points = curve(now), shapes = '';
+      var kind = p.analysis || state.s === 0 ? 'post' : 'prior', points = curve(now), shapes = '';
       if (p.analysis) {
         shapes += nf.path('prior', nf.line(curve(before))) +
-          nf.path('exact', nf.line(curve(CELLS.map(function (x) { return 0.55 * TALL * likelihood(seen[p.t], x); }))));
+          nf.path('like', nf.line(curve(CELLS.map(function (x) { return 0.55 * TALL * likelihood(seen[p.t], x); }))));
       } else if (state.s > 0) {
-        shapes += nf.path('marked-trace', nf.line(curve(before)));
+        shapes += nf.path('post', nf.line(curve(before)));
       }
       shapes += nf.path(kind + '-fill', area(points)) + nf.path(kind, nf.line(points));
       var mark = X((p.analysis ? 1 : p.part) * truth[p.t] + (p.analysis ? 0 : 1 - p.part) * truth[p.t - 1]);   // true position
-      var name = state.s === 0 ? 'start: ' + nf.i('π') + sub('0')
-        : p.analysis ? 'analysis: ' + nf.i('π') + sub(p.t + '|' + (p.t - 1)) + ' → ' + nf.i('π') + sub(p.t)
-        : 'forecast: ' + nf.i('π') + sub(p.t - 1) + ' → ' + nf.i('π') + sub(p.t + '|' + (p.t - 1));
+      var name = state.s === 0 ? 'Start' : nf.b(p.analysis ? 'Analysis step' : 'Forecast step') + ', time ' + nf.i('t') + ' = ' + p.t;
       return nf.svg(width, base + 30,
         shapes + nf.path('axis', nf.line([[0, base], [width, base]])) +
-        nf.path('c0', nf.line([[mark, base + 2], [mark - 6, base + 13], [mark + 6, base + 13]]) + 'Z') +
+        nf.path('truth', nf.line([[mark, base + 2], [mark - 6, base + 13], [mark + 6, base + 13]]) + 'Z') +
         nf.text(X(0), base + 20, '0', 'nf-mid') + nf.text(width, base + 20, nf.i('x'), 'nf-end') +
-        nf.text(0, 16, name, p.analysis ? 'nf-accent' : 'nf-ink') +
-        (p.analysis ? nf.text(width, 16, 'forecast <tspan class="nf-ink">likelihood</tspan> <tspan class="nf-accent">posterior</tspan>', 'nf-end') : ''));
+        nf.text(0, 16, name, p.analysis ? 'nf-accent' : state.s > 0 ? 'nf-blue' : 'nf-ink') + nf.legend(0, 24, width, legendOf(state.s)).shapes);
     },
     readout: function (state) {
       var p = place(state.s);
@@ -188,7 +199,7 @@ Figures of the note "Nonlinear filtering". assets/js/notes.js draws them and exp
       { type: 'range', key: 'lambda', name: 'use of <i>y</i>*, <i>λ</i>', min: 0, max: 1, step: 0.01, show: nf.fixed(2) }
     ],
     draw: function (state, width) {
-      var top = 34, base = top + Math.max(150, Math.min(200, 0.32 * width)), band = 84;   // band: height of the row of particles
+      var top = 6, base = top + Math.max(150, Math.min(200, 0.32 * width)), band = 84;   // band: height of the row of particles
       var X = nf.scale(-3.4, 4.2, 0, width), Y = nf.scale(0, 0.95, base, top), xs = grid(-3.4, 4.2, 241);
       var curve = function (f) { return xs.map(function (x) { return [X(x), Y(f(x))]; }); };
       var gaussian = function (g) { return curve(function (x) { return density(x, g); }); };
@@ -200,14 +211,15 @@ Figures of the note "Nonlinear filtering". assets/js/notes.js draws them and exp
         if (radius >= 0.3) discs += nf.path('post-fill', nf.dots([point], radius)) + (radius >= 1.5 ? nf.path('post', nf.dots([point], radius)) : '');
       });
       return nf.svg(width, base + 30 + band,
-        nf.path('trace', nf.line(gaussian(proposal(0)))) +
-        nf.path('prior-fill', nf.line([[0, base]].concat(q, [[width, base]])) + 'Z') + nf.path('prior', nf.line(q)) +
-        nf.path('exact', nf.line(curve(function (x) { return 0.5 * sensor(x); }))) +
-        nf.path('post', nf.line(gaussian(proposal(1)))) +
+        nf.path('proposal-fill', nf.line([[0, base]].concat(q, [[width, base]])) + 'Z') + nf.path('prior', nf.line(gaussian(proposal(0)))) +
+        nf.path('like', nf.line(curve(function (x) { return 0.5 * sensor(x); }))) +
+        nf.path('post', nf.line(gaussian(proposal(1)))) + nf.path('proposal', nf.line(q)) +
         nf.path('axis', nf.line([[0, base], [width, base]]) + nf.segments([[X(0), base, X(0), base + 5], [X(SEEN), base, X(SEEN), base + 5]])) +
         nf.window(0, base + 24, width, band + 6, nf.path('ghost', nf.dots(at, 1.6)) + discs) +
-        nf.text(X(0), base + 20, nf.i('F') + '(' + nf.i('x') + '′)', 'nf-mid') + nf.text(X(SEEN), base + 20, nf.i('y') + '*', 'nf-mid nf-ink') +
-        nf.text(width, 16, 'proposal <tspan class="nf-ink">likelihood</tspan> <tspan class="nf-accent">posterior</tspan>', 'nf-end'));
+        nf.text(X(0), base + 20, nf.i('F') + '(' + nf.i('x') + '′)', 'nf-mid') + nf.text(X(SEEN), base + 20, nf.i('y') + '*', 'nf-mid nf-ochre'),
+        [{ mark: 'line', kind: 'prior', name: 'dynamics' }, { mark: 'line', kind: 'like', name: 'likelihood of ' + nf.i('y') + '*' },
+          { mark: 'line', kind: 'post', name: 'posterior' }, { mark: 'area', kind: 'proposal-fill', edge: 'proposal', name: 'proposal' },
+          { mark: 'dot', kind: 'ghost', radius: 2.5, name: 'particle' }, { mark: 'dot', kind: 'post-fill', edge: 'post', radius: 7, name: 'its weight (area)' }]);
     },
     readout: function (state) {
       var w = draws(state.lambda).w, square = w.reduce(function (sum, v) { return sum + v * v; }, 0);
@@ -255,7 +267,8 @@ Figures of the note "Nonlinear filtering". assets/js/notes.js draws them and exp
       return nf.svg(width, height + 6,
         nf.path('ghost', nf.dots(particles.map(place), 1.6)) + discs +
         nf.path('axis', nf.line([[0, 4], [0, height], [width, height]])) +
-        nf.text(8, 16, nf.i('x') + sub('2')) + nf.text(width, height - 8, nf.i('x') + sub('1'), 'nf-end'));
+        nf.text(8, 16, nf.i('x') + sub('2')) + nf.text(width, height - 8, nf.i('x') + sub('1'), 'nf-end'),
+        [{ mark: 'dot', kind: 'ghost', radius: 2.5, name: 'particle' }, { mark: 'dot', kind: 'post-fill', edge: 'post', radius: 7, name: 'its weight (area of the disc)' }]);
     },
     readout: function (state) {
       var w = weights(Math.round(state.n)), square = w.reduce(function (sum, v) { return sum + v * v; }, 0);

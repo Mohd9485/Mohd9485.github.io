@@ -1,9 +1,9 @@
 ---
-title: "From the Monge problem to conditional distributions via block-triangular transport"
+title: "Conditioning with optimal transport"
+subtitle: "From the Monge problem to conditional distributions via block‑triangular transport"
 description: "How an optimal transport map that keeps the observation fixed carries the prior to the posterior, for almost every observation, and how it is learned from joint samples."
 date: 2026-12-23
-topic: "Optimal transport"
-order: 1
+order: 2
 thumb: thumb-small.webp
 thumb_height: 276
 thumb_alt: "Joint samples in the plane, with a horizontal slice on which the marked particles gather in two groups."
@@ -576,7 +576,7 @@ After training, a new observation $y^*$ requires no further optimization: if the
 ::: {.nf figure="learned" alt="The prior particles on the line at y-star are moved by the learned map. At the end of the training, and at the starting value of y-star, the histogram of the moved particles has two groups, at the two modes of the exact posterior."}
 :::
 
-The learned map, with a running average of its weights, after different numbers of training steps, on the toy example of @fig-conditioning. The map is learned from samples only, by one pair of small networks for all values of $y$; the bars show the distribution of $T(\overline X,y^*)$, and the line is the exact posterior, which is not used in the training. Run through the training, and then change $y^*$. The $W_2$ distance below the figure is computed numerically, from $1000$ quantiles of each distribution. When the two modes are well separated, most of the error that remains at the end of the training comes from the particles that start near $x=0$, where the exact map is steep: the 8% of the particles with $|x|<0.1$ account for 86% of the mean squared error of the map at $y^*=1.2$, and for 98% at $y^*=3$. This error compares the learned map with the exact optimal map at the same starting points, whereas the $W_2$ distance compares only the two distributions. The error is largest at large values of $y^*$, where the two modes are far apart and the exact map is steepest. This example illustrates the method and does not reproduce a result of [@aljarrah2024] ([paper](https://arxiv.org/abs/2310.13886), [code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport), [training script of this example](train.py)).
+The learned map, with a running average of its weights, after different numbers of training steps, on the toy example of @fig-conditioning. The map is learned from samples only, by one pair of small networks for all values of $y$; the bars show the distribution of $T(\overline X,y^*)$, and the dashed line is the exact posterior, which is not used in the training. Run through the training, and then change $y^*$. The $W_2$ distance below the figure is computed numerically, from $1000$ quantiles of each distribution. When the two modes are well separated, most of the error that remains at the end of the training comes from the particles that start near $x=0$, where the exact map is steep: the 8% of the particles with $|x|<0.1$ account for 86% of the mean squared error of the map at $y^*=1.2$, and for 98% at $y^*=3$. This error compares the learned map with the exact optimal map at the same starting points, whereas the $W_2$ distance compares only the two distributions. The error is largest at large values of $y^*$, where the two modes are far apart and the exact map is steepest. This example illustrates the method and does not reproduce a result of [@aljarrah2024] ([paper](https://arxiv.org/abs/2310.13886), [code](https://github.com/Mohd9485/Filtering-with-Optimal-Transport), [training script of this example](train.py)).
 :::
 
 ::: {.more title="An error bound for the learned map"}

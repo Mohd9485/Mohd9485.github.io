@@ -51,6 +51,8 @@ $ms-greek: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03
   --ms-mut: #{$ms-mut};
   --ms-rule: #{$ms-rule};
   --ms-acc: #{$ms-acc};
+  --ms-prior: #{$ms-prior};
+  --ms-like: #{$ms-like};
   @for $i from 1 through length($ms-particles) { --ms-p#{$i - 1}: #{nth($ms-particles, $i)}; }
 }
 
@@ -626,7 +628,6 @@ main:has(.talk-page) .quarto-title-meta { display: none !important; }   // Quart
 
 // ---- Notes (notes/index.qmd, the pages notes/*/index.qmd, and assets/filters/notes.lua) ----
 // Section page: the sentence under each topic.
-.note-topic { margin: 0.7rem 0 0; color: $ms-mut; font-size: 0.944rem; }
 
 // Title line: where the note belongs, and its date.
 .note-meta { margin: 0.25rem 0 0; color: $ms-mut; font-size: 0.944rem; }
